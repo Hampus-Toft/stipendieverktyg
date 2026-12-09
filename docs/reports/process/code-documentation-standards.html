@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Code documentation standards · Stipendieverktyg</title>
+<style data-shared="template.css">
+/* Stipendieverktyg report styles. SOURCE OF TRUTH: docs/reports/_template/template.css.
+   Do not edit the copy inside a report: edit this file, then run `node docs/reports/_tools/reports.mjs sync`. */
+/* ---------- theme: light by default, dark when the device asks for it or the reader picks it ---------- */
+:root{--ink:#1d2530;--muted:#5a6270;--brand:#1f3a5f;--brand2:#2d5a8c;--line:#d7dde6;--bg:#f4f6f9;--card:#fff;--soft:#f7f8fa;--code-bg:#eef1f5;--top-bg:#1f3a5f;
+--warn:#b54708;--warn-bg:#fff4e5;--bad:#b42318;--bad-bg:#ffd7d7;--ok:#05603a;--ok-bg:#dff0d8;--info-bg:#e8f0fb;--eli5-bg:#f3f7ee;--eli5-line:#cfe0bf;
+color-scheme:light;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#e4e7ee;--muted:#a2abb9;--brand:#a9c4f2;--brand2:#8fb0ff;--line:#2e3846;--bg:#0f141b;--card:#171d26;--soft:#1d2430;--code-bg:#242c38;--top-bg:#13233a;
+--warn:#f0b35e;--warn-bg:#33240f;--bad:#f29b93;--bad-bg:#3a1c1a;--ok:#7fd3a4;--ok-bg:#16291f;--info-bg:#1b2a40;--eli5-bg:#16231a;--eli5-line:#2b4a35;color-scheme:dark}}
+:root[data-theme="dark"]{--ink:#e4e7ee;--muted:#a2abb9;--brand:#a9c4f2;--brand2:#8fb0ff;--line:#2e3846;--bg:#0f141b;--card:#171d26;--soft:#1d2430;--code-bg:#242c38;--top-bg:#13233a;
+--warn:#f0b35e;--warn-bg:#33240f;--bad:#f29b93;--bad-bg:#3a1c1a;--ok:#7fd3a4;--ok-bg:#16291f;--info-bg:#1b2a40;--eli5-bg:#16231a;--eli5-line:#2b4a35;color-scheme:dark}
+/* Mock-ups show the app as it looks (light), whatever the page theme is. */
+.win,.m-paper,.m-mail,.m-toast{--ink:#1d2530;--muted:#5a6270;--brand:#1f3a5f;--brand2:#2d5a8c;--line:#d7dde6;--bg:#f4f6f9;--card:#fff;--soft:#f7f8fa;--code-bg:#eef1f5;--top-bg:#1f3a5f;
+--warn:#b54708;--warn-bg:#fff4e5;--bad:#b42318;--bad-bg:#ffd7d7;--ok:#05603a;--ok-bg:#dff0d8;--info-bg:#e8f0fb;--eli5-bg:#f3f7ee;--eli5-line:#cfe0bf;color-scheme:light;color:var(--ink)}
+.theme-toggle{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));z-index:10;
+  min-width:44px;height:44px;padding:0 12px;border-radius:22px;border:1px solid rgba(255,255,255,.35);background:rgba(15,25,40,.55);color:#fff;
+  font:600 13px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:inline-flex;align-items:center;gap:6px;cursor:pointer;backdrop-filter:blur(6px)}
+.theme-toggle:focus-visible{outline:3px solid #8fb0ff;outline-offset:2px}
+.theme-toggle .ico{font-size:17px}
+@media print{.theme-toggle{display:none}}
+*{box-sizing:border-box}
+body{margin:0;line-height:1.55}
+.top{background:var(--top-bg);color:#fff;padding:28px 0 24px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+.top a{color:#cfe0f5}
+.top code{background:rgba(255,255,255,.18);color:#fff}
+.crumb{font-size:13px;opacity:.85;margin-bottom:8px}
+.top h1{margin:0 0 6px;font-size:30px;line-height:1.2}
+.top .lede{margin:0;font-size:17px;opacity:.92;max-width:820px}
+.top .wrap{padding-right:max(24px,env(safe-area-inset-right))}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.badge{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:3px 12px;font-size:13px}
+main.wrap{padding-top:24px;padding-bottom:60px}
+section.doc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px 28px;margin-bottom:18px}
+section.doc h2{margin:0 0 12px;font-size:21px;color:var(--brand)}
+section.doc h3{margin:18px 0 8px;font-size:16.5px}
+p,li{font-size:15px}
+code{background:var(--code-bg);padding:1px 5px;border-radius:4px;font-size:13px}
+pre{background:#0f1b2b;color:#e3ecf7;padding:14px 16px;border-radius:8px;overflow:auto;font-size:13px;line-height:1.45}
+pre code{background:none;padding:0;color:inherit}
+table.t{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}
+table.t th,table.t td{border-bottom:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+table.t th{background:var(--soft)}
+.callout{border-left:4px solid var(--brand2);background:var(--info-bg);padding:10px 14px;border-radius:0 8px 8px 0;margin:12px 0}
+.callout.warn{border-color:var(--warn);background:var(--warn-bg)}
+.toc{columns:2;font-size:14px}
+.toc a{color:var(--brand2)}
+.figure{margin:16px 0 8px}
+.caption{font-size:13px;color:var(--muted);margin-top:6px}
+/* ---------- mock-up kit ---------- */
+.win{border:1px solid #b9c3d1;border-radius:10px;overflow:hidden;box-shadow:0 8px 24px rgba(20,40,70,.12);background:var(--bg);font-size:13px}
+.win .bar{background:#e6eaf0;padding:7px 10px;display:flex;align-items:center;gap:6px;border-bottom:1px solid #cdd5e0}
+.win .bar i{width:11px;height:11px;border-radius:50%;background:#c9d1dc;display:inline-block}
+.win .bar span{margin-left:8px;color:#4a5566;font-size:12px}
+.m-head{background:var(--brand);color:#fff;padding:10px 16px;display:flex;align-items:center;gap:16px}
+.m-head b{font-size:15px}
+.m-tabs{display:flex;gap:2px;margin-left:auto}
+.m-tabs a{color:#cfe0f5;padding:4px 10px;border-radius:6px;text-decoration:none;font-size:12.5px}
+.m-tabs a.on{background:rgba(255,255,255,.18);color:#fff}
+.m-body{padding:14px;display:grid;gap:12px}
+.m-cols{display:grid;gap:12px}
+.m-card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.m-card h4{margin:0 0 8px;font-size:14px;display:flex;align-items:center;gap:8px}
+.m-help{color:var(--muted);font-size:12px;margin:0 0 8px}
+.m-btn{display:inline-block;border:1px solid var(--brand);background:var(--brand);color:#fff;border-radius:6px;padding:5px 12px;font-size:12.5px}
+.m-btn.sec{background:#fff;color:var(--brand)}
+.m-btn.ghost{border-color:var(--line);background:#fff;color:var(--ink)}
+.m-btn.danger{border-color:var(--bad);background:var(--bad);color:#fff}
+.m-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.m-input{border:1px solid #b9c3d1;border-radius:5px;background:#fff;padding:4px 8px;min-width:120px;color:#333}
+.m-input.wide{flex:1}
+.m-label{font-size:12px;color:var(--muted)}
+.m-table{border-collapse:collapse;width:100%;font-size:12.5px}
+.m-table th,.m-table td{border-bottom:1px solid var(--line);padding:5px 7px;text-align:left;vertical-align:top}
+.m-table th{background:#f7f8fa;font-weight:600}
+.m-table tr.sel td{background:#eaf2fd}
+.pill{display:inline-block;border-radius:999px;padding:1px 9px;font-size:11.5px;font-weight:600}
+.pill.ok{background:var(--ok-bg);color:var(--ok)}
+.pill.warn{background:var(--warn-bg);color:var(--warn)}
+.pill.bad{background:var(--bad-bg);color:var(--bad)}
+.pill.info{background:var(--info-bg);color:var(--brand2)}
+.pill.mute{background:var(--code-bg);color:var(--muted)}
+.m-paper{background:#fff;border:1px solid #c8ced8;box-shadow:0 2px 8px rgba(0,0,0,.08);padding:16px 18px;font-family:Helvetica,Arial,sans-serif;font-size:11.5px;color:#111}
+.m-paper .ttl{font-weight:700;font-size:14px;margin-bottom:8px}
+.m-paper .fld{display:flex;gap:8px;align-items:center;margin:5px 0}
+.m-paper .fld span{width:120px;color:#222}
+.m-paper .box{flex:1;height:18px;border:1px solid #6b7c93;background:#eef4ff}
+.m-paper .chk{width:12px;height:12px;border:1px solid #6b7c93;display:inline-block;background:#eef4ff;vertical-align:middle;margin-right:4px}
+.m-paper .foot{margin-top:12px;font-size:9px;color:#666;display:flex;justify-content:space-between}
+.m-list{list-style:none;margin:0;padding:0}
+.m-list li{padding:6px 8px;border-bottom:1px solid var(--line);font-size:12.5px;display:flex;justify-content:space-between;gap:8px}
+.m-list li.sel{background:#eaf2fd;border-left:3px solid var(--brand2)}
+.m-drop{border:2px dashed #9fb0c7;border-radius:8px;padding:18px;text-align:center;color:var(--muted);background:#fafcff}
+.m-crop{background:repeating-linear-gradient(0deg,#fbfbf7,#fbfbf7 14px,#eceee6 15px);border:1px solid #c8ced8;height:38px;font-family:"Segoe Script","Comic Sans MS",cursive;font-size:16px;padding:6px 10px;color:#1b2a6b}
+.m-bar{height:8px;background:#e6eaf0;border-radius:4px;overflow:hidden}
+.m-bar b{display:block;height:100%;background:var(--brand2)}
+.m-kbd{border:1px solid #b9c3d1;border-bottom-width:2px;border-radius:4px;padding:0 5px;font-size:11px;background:#fff}
+.m-toast{background:#10243d;color:#fff;border-radius:8px;padding:8px 12px;font-size:12.5px;display:inline-block}
+.m-split{display:grid;grid-template-columns:230px 1fr;gap:12px}
+.m-split3{display:grid;grid-template-columns:200px 1fr 260px;gap:12px}
+.m-mail{background:#fff;border:1px solid var(--line);border-radius:8px;font-size:12.5px}
+.m-mail .h{border-bottom:1px solid var(--line);padding:8px 12px;color:var(--muted)}
+.m-mail .b{padding:12px}
+.ann{background:#fff7d6;border:1px solid #e9cf6b;border-radius:6px;padding:2px 7px;font-size:11.5px;color:#6b5200}
+footer.f{color:var(--muted);font-size:13px;text-align:center;padding:24px}
+.grid-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.fcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;text-decoration:none;color:inherit;display:block}
+.fcard:hover{border-color:var(--brand2);box-shadow:0 4px 14px rgba(31,58,95,.12)}
+.fcard h3{margin:4px 0 6px;font-size:17px;color:var(--brand)}
+.fcard p{margin:0 0 10px;font-size:14px;color:var(--ink)}
+.fcard .meta{display:flex;gap:6px;flex-wrap:wrap}
+.num{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.04em}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:8px 0}
+.scroll>table{margin:0;min-width:560px}
+.win{max-width:100%}
+.m-card{overflow-x:auto}
+img,svg{max-width:100%;height:auto}
+/* ---------- explain kit: difficulty rating, plain-words box, diagrams ---------- */
+/* Difficulty 1-5 as filled/unfilled circles. Change only data-level (1-5) and the aria-label. */
+.difficulty{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.difficulty i{width:11px;height:11px;border-radius:50%;border:2px solid currentColor;display:inline-block}
+.difficulty[data-level="1"] i:nth-child(-n+1),.difficulty[data-level="2"] i:nth-child(-n+2),
+.difficulty[data-level="3"] i:nth-child(-n+3),.difficulty[data-level="4"] i:nth-child(-n+4),
+.difficulty[data-level="5"] i{background:currentColor}
+.difficulty b{font-weight:600;margin-left:4px}
+/* "In plain words": the beginner explanation with an everyday comparison */
+.eli5{background:var(--eli5-bg);border:1px solid var(--eli5-line);border-left:4px solid var(--ok);border-radius:0 8px 8px 0;padding:10px 14px;margin:12px 0}
+.eli5>b:first-child{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ok);margin-bottom:2px}
+/* Diagrams: inline SVG coloured by these classes. Core = unchanged, new = added, gone = removed. */
+.diagram{margin:16px 0 8px}
+.diagram .canvas{overflow-x:auto;-webkit-overflow-scrolling:touch;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+.diagram svg{display:block;width:100%;height:auto;margin:0 auto;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.diagram svg.wide{min-width:560px}
+.diagram .swipe{display:none;font-size:12px;color:var(--muted);margin-top:6px}
+.d-box{fill:var(--soft);stroke:var(--line);stroke-width:1.5}
+.d-core{fill:var(--info-bg);stroke:var(--brand2);stroke-width:2}
+.d-new{fill:var(--ok-bg);stroke:var(--ok);stroke-width:2}
+.d-gone{fill:var(--bad-bg);stroke:var(--bad);stroke-width:2;stroke-dasharray:6 4}
+.d-edge{fill:none;stroke:var(--muted);stroke-width:1.8}
+.d-edge.bad{stroke:var(--bad);stroke-dasharray:6 4}
+.d-head{fill:var(--muted)}
+.d-title{fill:var(--ink);font-size:15px;font-weight:700}
+.d-text{fill:var(--muted);font-size:13px}
+.d-label{fill:var(--muted);font-size:12px;font-style:italic}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);margin-top:8px}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;border:2px solid}
+.legend .core::before{background:var(--info-bg);border-color:var(--brand2)}
+.legend .new::before{background:var(--ok-bg);border-color:var(--ok)}
+.legend .gone::before{background:var(--bad-bg);border-color:var(--bad);border-style:dashed}
+@media (max-width:760px){
+.top .crumb{padding-right:96px;min-height:44px}
+.diagram .swipe{display:block}
+.m-split,.m-split3{grid-template-columns:1fr}.toc{columns:1}
+.wrap{padding:0 14px}
+.top{padding:20px 0 18px}.top h1{font-size:24px}.top .lede{font-size:15.5px}
+section.doc{padding:16px 16px;border-radius:10px}
+section.doc h2{font-size:19px}
+p,li{font-size:15.5px}
+.m-tabs{display:none}
+.grid-cards{grid-template-columns:1fr}
+}
+@media print{:root,:root[data-theme]{--ink:#1d2530;--muted:#5a6270;--brand:#1f3a5f;--brand2:#2d5a8c;--line:#d7dde6;--bg:#f4f6f9;--card:#fff;--soft:#f7f8fa;--code-bg:#eef1f5;--top-bg:#1f3a5f;
+--warn:#b54708;--warn-bg:#fff4e5;--bad:#b42318;--bad-bg:#ffd7d7;--ok:#05603a;--ok-bg:#dff0d8;--info-bg:#e8f0fb;--eli5-bg:#f3f7ee;--eli5-line:#cfe0bf}.top{background:none;color:var(--ink)}.top a,.badge{color:var(--ink)}section.doc{break-inside:avoid}}
+</style>
+<script data-shared="theme.js">
+/* Stipendieverktyg report theme toggle. SOURCE OF TRUTH: docs/reports/_template/theme.js.
+   Runs in <head> so the page never flashes the wrong theme. Follows the device setting until the
+   reader presses the button; the choice is then remembered for every report on this device. */
+(function () {
+  var KEY = "stipendieverktyg-report-theme";
+  var root = document.documentElement;
+  var saved = null;
+  try { saved = localStorage.getItem(KEY); } catch (e) { /* storage blocked: follow the device */ }
+  if (saved === "light" || saved === "dark") root.setAttribute("data-theme", saved);
+  function isDark() {
+    var t = root.getAttribute("data-theme");
+    return t ? t === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+  }
+  function paint(btn) {
+    var dark = isDark();
+    btn.innerHTML = '<span class="ico" aria-hidden="true">' + (dark ? "☀" : "☾") + "</span>" + (dark ? "Light" : "Dark");
+    btn.setAttribute("aria-pressed", String(dark));
+    btn.title = dark ? "Switch to light mode" : "Switch to dark mode";
+  }
+  document.addEventListener("DOMContentLoaded", function () {
+    var btn = document.createElement("button");
+    btn.type = "button"; btn.className = "theme-toggle"; btn.setAttribute("aria-label", "Dark mode");
+    btn.addEventListener("click", function () {
+      var next = isDark() ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      try { localStorage.setItem(KEY, next); } catch (e) { /* not remembered, still switches */ }
+      paint(btn);
+    });
+    paint(btn);
+    document.body.appendChild(btn);
+  });
+})();
+</script>
+<style>
+/* Page-only styles for the process reports (not shared). Mock-ups stay light like the real app and GitHub. */
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:10px 0}
+@media (max-width:760px){.pair{grid-template-columns:1fr}}
+.good,.bad{border-radius:8px;padding:2px 14px 8px}
+.good{background:var(--ok-bg);border:1px solid var(--ok)}
+.bad{background:var(--bad-bg);border:1px solid var(--bad)}
+.good h4,.bad h4{margin:10px 0 4px;font-size:13px;text-transform:uppercase;letter-spacing:.05em}
+.good h4{color:var(--ok)}.bad h4{color:var(--bad)}
+.sec-level{margin:-6px 0 10px;font-size:13px;color:var(--muted)}
+.mock,.gh{--ink:#1d2530;--muted:#5a6270;--line:#d7dde6;--soft:#f7f8fa;--code-bg:#eef1f5;--brand:#1f3a5f;--brand2:#2d5a8c;--ok:#05603a;--ok-bg:#dff0d8;--bad:#b42318;--bad-bg:#ffd7d7;--warn:#b54708;--warn-bg:#fff4e5;--info-bg:#e8f0fb;color-scheme:light;color:var(--ink)}
+.mock{border:1px solid #c5ccd9;border-radius:10px;overflow:hidden;margin:14px 0 22px;box-shadow:0 2px 8px rgba(20,30,60,.08)}
+.mock .bar{background:#e9edf4;padding:6px 12px;font-size:13px;color:#5a6270;border-bottom:1px solid #c5ccd9}
+.mock .body{padding:14px 18px;background:#fff;overflow-x:auto}
+.mock.dark .bar{background:#2d2f36;color:#b8bcc6;border-color:#1c1d22}
+.mock.dark .body{background:#1e1f24;color:#d5d8df;font:13.5px/1.55 ui-monospace,Consolas,monospace}
+.hover{background:#25262c;border:1px solid #454852;border-radius:6px;padding:10px 14px;margin:6px 0 0 20px;max-width:560px;font-family:system-ui,sans-serif;font-size:13.5px;color:#d5d8df}
+.hover .sig{font-family:ui-monospace,Consolas,monospace;color:#9cdcfe;border-bottom:1px solid #454852;padding-bottom:6px;margin-bottom:6px}
+.hover em{color:#c8c8c8}.hover b{color:#fff}
+.kw{color:#569cd6}.fn{color:#dcdcaa}.str{color:#ce9178}.cm{color:#6a9955}.ty{color:#4ec9b0}
+pre .cm{color:#8fbf7f}
+.tree{font:13px/1.6 ui-monospace,Consolas,monospace;white-space:nowrap}
+.tree .d{color:#2d5a8c;font-weight:600}.tree .c{color:#5a6270}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;background:var(--info-bg);color:var(--brand2);font-weight:600}
+.label{display:inline-block;font-size:12px;font-weight:600;line-height:18px;padding:0 8px;border-radius:12px;white-space:nowrap;color:#1d2530}
+.gh{border:1px solid #d0d7de;border-radius:8px;margin:14px 0 22px;font:14px/1.5 -apple-system,"Segoe UI",system-ui,sans-serif;overflow:hidden;background:#fff}
+.gh .chrome{background:#f6f8fa;border-bottom:1px solid #d0d7de;padding:8px 14px;color:#59636e;font-size:13px}
+.gh .content{padding:16px 18px;overflow-x:auto}
+.gh .field{margin-bottom:14px}
+.gh .field label{display:block;font-weight:600;margin-bottom:2px}
+.gh .field .req{color:#d1242f}
+.gh .field .help{color:#59636e;font-size:13px;margin-bottom:4px}
+.gh .input{border:1px solid #d0d7de;border-radius:6px;padding:6px 10px;background:#f6f8fa;color:#6e7781;min-height:34px}
+.gh .input.tall{min-height:74px}
+.gh .btn{display:inline-block;background:#1f883d;color:#fff;border-radius:6px;padding:5px 16px;font-weight:600}
+.gh .title{font-size:20px;margin:0 0 6px}
+.gh .state{display:inline-block;background:#1f883d;color:#fff;border-radius:16px;padding:2px 12px;font-weight:600;font-size:13px;margin-right:8px}
+.gh .meta{color:#59636e;font-size:13px}
+.gh .md h3{font-size:16px;margin:16px 0 4px;border-bottom:1px solid #eaeef2;padding-bottom:3px}
+.gh .checks{border:1px solid #d0d7de;border-radius:6px;margin-top:14px}
+.gh .checks div{padding:8px 12px;border-bottom:1px solid #eaeef2}
+.gh .checks div:last-child{border-bottom:0}
+.gh .callout{background:#fff4e5;border-color:#b54708}
+.ok{color:#1f883d;font-weight:700}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media (max-width:700px){.cards{grid-template-columns:1fr}}
+.cards .card{border:1px solid #d0d7de;border-radius:6px;padding:10px 14px}
+.cards .card b{display:block}.cards .card span{color:#59636e;font-size:13px}
+</style>
+</head>
+<body>
+<div class="top"><div class="wrap">
+  <div class="crumb"><a href="index.html">Process reports</a> / Code documentation standards</div>
+  <h1>Code documentation standards: making the code readable for a first-year student</h1>
+  <p class="lede">How the code and its documentation should be written so that a student in the first year of a computer science programme, who has never seen this project, can read it, understand why it is built the way it is, and safely change it if the app becomes part of the committee's work.</p>
+  <div class="badges">
+    <span class="badge">Status: proposal</span>
+    <span class="badge">Written: 2026-12-09</span>
+    <span class="badge difficulty" data-level="1" title="1 = a first-year student can follow it on first read; 5 = needs deep experience" aria-label="Difficulty 1 of 5"><i></i><i></i><i></i><i></i><i></i><b>Difficulty 1/5</b></span>
+  </div>
+</div></div>
+
+<main class="wrap">
+<section class="doc"><h2>On this page</h2>
+  <ul class="toc">
+    <li><a href="#reader">Who we are writing for</a></li>
+    <li><a href="#today">What exists today</a></li>
+    <li><a href="#structure">Proposal 1: organise docs by what the reader needs (Diátaxis)</a></li>
+    <li><a href="#onboarding">Proposal 2: a first-day tutorial</a></li>
+    <li><a href="#comments">Proposal 3: rules for comments inside the code</a></li>
+    <li><a href="#names">Proposal 4: rules for names</a></li>
+    <li><a href="#glossary">Proposal 5: a glossary of domain words</a></li>
+    <li><a href="#adr">Proposal 6: one decision per file (ADRs)</a></li>
+    <li><a href="#primer">Proposal 7: a concepts primer</a></li>
+    <li><a href="#reference">Proposal 8: a generated API reference</a></li>
+    <li><a href="#tests">Proposal 9: tests that read like specifications</a></li>
+    <li><a href="#style">Proposal 10: a writing style guide</a></li>
+    <li><a href="#enforce">Keeping it true: automatic checks</a></li>
+    <li><a href="#rollout">Rollout as small pull requests</a></li>
+    <li><a href="#sources">Sources</a></li>
+  </ul>
+</section>
+
+<section class="doc" id="summary"><h2>In short</h2>
+<p>The code is already well documented: every source file has a plain-language banner, every export has a TSDoc comment, and a test enforces both. What is missing is everything <em>around</em> the code that a beginner needs: a guided first day, a glossary for the Swedish domain words, short task recipes, decisions recorded one per file, and a browsable reference. This report proposes a small set of rules for writing comments and names, a documentation folder organised by what the reader is trying to do (the Diátaxis model), and automatic checks so the documentation cannot quietly go out of date.</p>
+</section>
+
+<section class="doc" id="reader"><h2>Who we are writing for</h2>
+<p class="sec-level"><span class="difficulty" data-level="1" aria-label="Difficulty 1 of 5"><i></i><i></i><i></i><i></i><i></i><b>Difficulty 1/5</b></span></p>
+<p>We assume the future maintainer is a student in the first year of a CS programme, helping the nation in their spare time. They probably:</p>
+<ul>
+  <li>know one language well enough (often Python or Java): variables, loops, functions, classes, lists and maps;</li>
+  <li>have used Git a little (clone, commit, push) but not pull requests, CI or rebasing;</li>
+  <li>have <b>not</b> met TypeScript's type system, <code>async</code>/<code>await</code> and promises, interfaces as contracts, dependency injection, or the ports and adapters architecture;</li>
+  <li>do not know the domain: what a <i>granskning</i> column is, why eduSign flattens forms, what a samordningsnummer is;</li>
+  <li>will read in short sessions, often weeks apart, and may be the <b>only</b> developer, so there is nobody to ask.</li>
+</ul>
+<p>That last point drives everything below: <b>the documentation is the only colleague they have</b>. Anything a new developer would have to ask a person must be written down.</p>
+</section>
+
+<section class="doc" id="today"><h2>What exists today</h2>
+<p class="sec-level"><span class="difficulty" data-level="1" aria-label="Difficulty 1 of 5"><i></i><i></i><i></i><i></i><i></i><b>Difficulty 1/5</b></span></p>
+<div class="scroll"><table class="t">
+  <tr><th>Already in place</th><th>Assessment</th></tr>
+  <tr><td>A banner at the top of every file in <code>app/src/</code> (<code># Name — Kind</code>, <i>What it does</i>, <i>Why it exists</i>, <i>What you will find here</i>)</td><td><b>Excellent.</b> Written in plain language. Keep it exactly as it is.</td></tr>
+  <tr><td>TSDoc comment on every export, enforced by <code>test/documentation.test.ts</code></td><td><b>Excellent.</b> Shows on hover in VS Code. Examples such as <code>personnummerProblem</code> include <code>@remarks</code> and <code>@example</code>.</td></tr>
+  <tr><td><code>docs/ARCHITECTURE.md</code>, 538 lines in 14 sections</td><td><b>Good content, hard to navigate.</b> It mixes explanation (why ports), reference (file formats, port list), how-to (replace a library, release) and troubleshooting in one page. A beginner who wants "how do I add a check?" must scroll through the history of the Python prototype first.</td></tr>
+  <tr><td><code>CLAUDE.md</code></td><td>Written for an AI assistant. Much of it (architecture rules, invariants, pitfalls) is equally valuable to humans but is not linked from any human-facing page.</td></tr>
+  <tr><td>Decisions in ARCHITECTURE.md section 10</td><td>Decisions are listed, but not dated and not linked from the code they affect. When one is reversed, the old reasoning is lost.</td></tr>
+  <tr><td>No guided start</td><td>The READMEs list commands but there is no "do this on your first day and you will have made a real change".</td></tr>
+  <tr><td>No glossary</td><td>The code mixes English identifiers with Swedish domain words that mirror the Excel columns (<code>namn</code>, <code>tid</code>, <code>granskning</code>, <code>etikettbredd</code>). This is reasonable but never explained in one place.</td></tr>
+  <tr><td>Some short names in tricky files</td><td>For example <code>M</code>, <code>CW</code> and <code>lw</code> in <code>kernel/build/layoutEngine.ts</code>. Each has a comment, but a beginner meets the name dozens of lines later without it.</td></tr>
+</table></div>
+<div class="callout warn"><b>Note on the Python prototype.</b> Other reports in this branch propose removing the Python prototype and the backwards-compatibility rules tied to it. The documentation proposals here do not depend on that decision, but the parts of ARCHITECTURE.md that describe the prototype should be moved to an ADR ("Why we ported from Python") when it is removed, rather than deleted, so the history is still explained.</div>
+</section>
+
+<section class="doc" id="structure"><h2>Proposal 1: organise the docs by what the reader needs (Diátaxis)</h2>
+<p class="sec-level"><span class="difficulty" data-level="1" aria-label="Difficulty 1 of 5"><i></i><i></i><i></i><i></i><i></i><b>Difficulty 1/5</b></span></p><div class="eli5"><b>In plain words</b>A cookbook has a beginner's lesson ("your first omelette"), recipes ("how to make pancakes"), a table of cooking times (reference) and a chapter on why dough rises (explanation). You would never hide the cooking times inside the chapter on chemistry.</div><div class="diagram"><div class="canvas">
+<svg viewBox="0 0 460 360" role="img" aria-labelledby="f1t f1d">
+<title id="f1t">The four kinds of documentation</title><desc id="f1d">A two by two grid. Studying and practical: tutorial. Working and practical: how-to guide. Studying and knowledge: explanation. Working and knowledge: reference.</desc>
+<defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="d-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<line x1="230" y1="30" x2="230" y2="330" class="d-edge"/><line x1="20" y1="180" x2="440" y2="180" class="d-edge"/><rect class="d-new" x="30" y="40" width="185" height="125" rx="10"/><text class="d-title" x="122.5" y="98.5" text-anchor="middle">Tutorial</text><text class="d-text" x="122.5" y="116.5" text-anchor="middle">learning by doing</text><text class="d-text" x="122" y="140" text-anchor="middle">"Your first day"</text><rect class="d-new" x="245" y="40" width="185" height="125" rx="10"/><text class="d-title" x="337.5" y="98.5" text-anchor="middle">How-to guide</text><text class="d-text" x="337.5" y="116.5" text-anchor="middle">doing a task</text><text class="d-text" x="337" y="140" text-anchor="middle">"Add a check"</text><rect class="d-new" x="30" y="195" width="185" height="125" rx="10"/><text class="d-title" x="122.5" y="253.5" text-anchor="middle">Explanation</text><text class="d-text" x="122.5" y="271.5" text-anchor="middle">understanding why</text><text class="d-text" x="122" y="295" text-anchor="middle">"Why ports?"</text><rect class="d-new" x="245" y="195" width="185" height="125" rx="10"/><text class="d-title" x="337.5" y="253.5" text-anchor="middle">Reference</text><text class="d-text" x="337.5" y="271.5" text-anchor="middle">looking up a fact</text><text class="d-text" x="337" y="295" text-anchor="middle">"What does X return?"</text><text class="d-label" x="122" y="24" text-anchor="middle">when you are studying</text><text class="d-label" x="337" y="24" text-anchor="middle">when you are working</text><text class="d-label" x="230" y="348" text-anchor="middle">top row: practical steps · bottom row: knowledge</text>
+</svg></div>
+<div class="caption">Figure 1. Each page answers one kind of question. Mixing them is what makes long documents hard to use.</div></div>
+<p><b>What.</b> Split the documentation into four kinds, following the <a href="https://diataxis.fr/">Diátaxis</a> framework used by Canonical (Ubuntu), Django, NumPy and many others. Each kind answers a different question, and mixing them is the most common reason documentation feels hard to use.</p>
+<div class="scroll"><table class="t">
+  <tr><th>Kind</th><th>The reader is…</th><th>The page…</th><th>Here, for example</th></tr>
+  <tr><td><span class="tag">Tutorial</span></td><td>learning, new to everything</td><td>takes them by the hand through a lesson that is guaranteed to work</td><td>"Your first day: run the app and change a warning text"</td></tr>
+  <tr><td><span class="tag">How-to</span></td><td>working, has a concrete goal</td><td>gives numbered steps for one task, nothing else</td><td>"Add a check on answers", "Replace a library", "Add a feature toggle", "Make a release"</td></tr>
+  <tr><td><span class="tag">Reference</span></td><td>working, needs a fact</td><td>describes precisely, like a dictionary</td><td>generated API reference, file formats, the list of ports, glossary</td></tr>
+  <tr><td><span class="tag">Explanation</span></td><td>studying, wants to understand</td><td>discusses why, alternatives, trade-offs</td><td>architecture overview, concepts primer, decision records</td></tr>
+</table></div>
+<p><b>Why.</b> A first-year student moves between all four modes. On day one they need a tutorial, not a 538-line explanation. On day thirty they need a how-to, not a lecture. Diátaxis gives a simple rule for where each new paragraph goes, so the structure survives several generations of maintainers.</p>
+
+<h3>Mock-up: the proposed <code>docs/</code> folder</h3>
+<div class="mock"><div class="bar">docs/</div><div class="body tree">
+<span class="d">docs/</span><br>
+├─ README.md <span class="c">                ← "Start here": who this is for, the four sections, reading order</span><br>
+├─ <span class="d">tutorial/</span><br>
+│  └─ 01-first-day.md <span class="c">       ← install, run tests, run app, change one text, open a PR</span><br>
+├─ <span class="d">how-to/</span><br>
+│  ├─ add-a-check.md<br>
+│  ├─ add-a-port-and-adapter.md<br>
+│  ├─ replace-a-library.md<br>
+│  ├─ add-a-feature-toggle.md <span class="c">  ← see the contribution standards report</span><br>
+│  ├─ update-dependencies.md<br>
+│  ├─ release.md<br>
+│  └─ troubleshooting.md<br>
+├─ <span class="d">reference/</span><br>
+│  ├─ glossary.md<br>
+│  ├─ file-formats.md <span class="c">       ← project folder, blankettdefinitioner.xlsx, mallar/index.json</span><br>
+│  ├─ ports.md <span class="c">              ← table of ports, adapters and libraries</span><br>
+│  └─ api/ <span class="c">                  ← generated by TypeDoc in CI, not committed</span><br>
+├─ <span class="d">explanation/</span><br>
+│  ├─ architecture.md <span class="c">       ← today's ARCHITECTURE.md sections 1–6, slimmed</span><br>
+│  ├─ concepts-primer.md <span class="c">    ← interfaces, async, DI, ports and adapters for beginners</span><br>
+│  └─ <span class="d">decisions/</span> <span class="c">           ← one ADR per decision, numbered</span><br>
+│     ├─ 0001-ports-and-adapters.md<br>
+│     ├─ 0002-tauri-instead-of-electron.md<br>
+│     └─ …<br>
+└─ <span class="d">reports/</span> <span class="c">                 ← proposals like this one</span>
+</div></div>
+<div class="diagram"><div class="canvas">
+<svg viewBox="0 0 360 275" role="img" aria-labelledby="f2t f2d">
+<title id="f2t">Splitting ARCHITECTURE.md into four folders</title><desc id="f2d">The single architecture document is split into tutorial, how-to, reference and explanation folders. Most content is moved, not rewritten.</desc>
+<defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="d-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="d-gone" x="40" y="10" width="280" height="64" rx="10"/><text class="d-title" x="180.0" y="38.0" text-anchor="middle">docs/ARCHITECTURE.md</text><text class="d-text" x="180.0" y="56.0" text-anchor="middle">one page, 538 lines, 14 sections</text><rect class="d-new" x="22" y="120" width="140" height="64" rx="10"/><text class="d-title" x="92.0" y="148.0" text-anchor="middle">tutorial/</text><text class="d-text" x="92.0" y="166.0" text-anchor="middle">new: first day</text><rect class="d-new" x="198" y="120" width="140" height="64" rx="10"/><text class="d-title" x="268.0" y="148.0" text-anchor="middle">how-to/</text><text class="d-text" x="268.0" y="166.0" text-anchor="middle">from §11–13</text><rect class="d-new" x="22" y="204" width="140" height="64" rx="10"/><text class="d-title" x="92.0" y="232.0" text-anchor="middle">reference/</text><text class="d-text" x="92.0" y="250.0" text-anchor="middle">§7–9 + glossary</text><rect class="d-new" x="198" y="204" width="140" height="64" rx="10"/><text class="d-title" x="268.0" y="232.0" text-anchor="middle">explanation/</text><text class="d-text" x="268.0" y="250.0" text-anchor="middle">§1–6, 14 + ADRs</text><path class="d-edge" d="M180,74 L180,100 M10,100 L350,100"/><path class="d-edge" d="M92,100 L92,118" marker-end="url(#a2)"/><path class="d-edge" d="M268,100 L268,118" marker-end="url(#a2)"/><path class="d-edge" d="M10,100 L10,236 L20,236" marker-end="url(#a2)"/><path class="d-edge" d="M350,100 L350,236 L340,236" marker-end="url(#a2)"/>
+</svg></div><div class="legend"><span class="gone">replaced</span><span class="new">new place</span></div>
+<div class="caption">Figure 2. The content stays; it moves to where a reader in each mode will look for it.</div></div>
+<p>Today's <code>ARCHITECTURE.md</code> maps cleanly onto this: sections 1–6 become <code>explanation/architecture.md</code>, 7–9 become reference pages, 10 becomes one ADR per bullet, 11–13 become how-to pages, and 14 moves to the explanation page. No content needs to be rewritten in the first step, only moved.</p>
+</section>
+
+<section class="doc" id="onboarding"><h2>Proposal 2: a first-day tutorial</h2>
+<p class="sec-level"><span class="difficulty" data-level="1" aria-label="Difficulty 1 of 5"><i></i><i></i><i></i><i></i><i></i><b>Difficulty 1/5</b></span></p><div class="diagram"><div class="canvas">
+<svg viewBox="50 0 320 342" role="img" aria-labelledby="f3t f3d">
+<title id="f3t">A newcomer's reading path</title><desc id="f3d">Five steps in order: first-day tutorial, concepts primer, architecture explanation, how-to guides, then reference and hover documentation.</desc>
+<defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="d-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="d-new" x="60" y="10" width="300" height="50" rx="10"/><text class="d-title" x="210.0" y="31.0" text-anchor="middle">1. First-day tutorial</text><text class="d-text" x="210.0" y="49.0" text-anchor="middle">run it, change one text</text><path class="d-edge" d="M210,60 L210,78" marker-end="url(#a3)"/><rect class="d-new" x="60" y="78" width="300" height="50" rx="10"/><text class="d-title" x="210.0" y="99.0" text-anchor="middle">2. Concepts primer</text><text class="d-text" x="210.0" y="117.0" text-anchor="middle">interfaces, ports, async</text><path class="d-edge" d="M210,128 L210,146" marker-end="url(#a3)"/><rect class="d-core" x="60" y="146" width="300" height="50" rx="10"/><text class="d-title" x="210.0" y="167.0" text-anchor="middle">3. Architecture</text><text class="d-text" x="210.0" y="185.0" text-anchor="middle">how the parts fit</text><path class="d-edge" d="M210,196 L210,214" marker-end="url(#a3)"/><rect class="d-core" x="60" y="214" width="300" height="50" rx="10"/><text class="d-title" x="210.0" y="235.0" text-anchor="middle">4. How-to guides</text><text class="d-text" x="210.0" y="253.0" text-anchor="middle">when you have a task</text><path class="d-edge" d="M210,264 L210,282" marker-end="url(#a3)"/><rect class="d-core" x="60" y="282" width="300" height="50" rx="10"/><text class="d-title" x="210.0" y="303.0" text-anchor="middle">5. Reference + hover docs</text><text class="d-text" x="210.0" y="321.0" text-anchor="middle">when you need a fact</text>
+</svg></div><div class="legend"><span class="new">new page</span><span class="core">exists today, reorganised</span></div>
+<div class="caption">Figure 3. The order a first-year student should read in. The first two pages are new.</div></div>
+<p><b>What.</b> One page, <code>docs/tutorial/01-first-day.md</code>, that a new developer can follow from an empty laptop to an opened pull request in about two hours. Every step says what they should see, so they know it worked.</p>
+<p><b>Why.</b> The biggest risk for a volunteer project is that the next person gives up in the first evening because the setup failed and nobody answered. A tutorial that ends with a real, small change turns "I don't know where to start" into "I have already contributed".</p>
+<div class="mock"><div class="bar">docs/tutorial/01-first-day.md (rendered on GitHub)</div><div class="body">
+<h3 style="margin-top:0">Your first day with Stipendieverktyg</h3>
+<p><b>You will:</b> install the tools, run the tests, open the app, change one warning text, and open your first pull request. <b>Time:</b> about 2 hours. <b>You need:</b> a computer, a GitHub account, and basic programming knowledge (any language).</p>
+<p><b>Step 1. Install Node.js 22.</b> Download the LTS version from nodejs.org. Check it worked:</p>
+<pre><code>node --version
+v22.x.x   ← you should see something like this</code></pre>
+<p><b>Step 2. Get the code and run the tests.</b></p>
+<pre><code>git clone https://github.com/…/stipendieverktyg.git
+cd stipendieverktyg/app
+npm ci
+npm test</code></pre>
+<p>✅ You should see <i>Test Files … passed</i>. ❌ If something fails, see <a>troubleshooting</a> before continuing.</p>
+<p><b>Step 3. Find the text you will change.</b> Open <code>src/kernel/import/checks.ts</code> in VS Code and hover over <code>personnummerProblem</code>. The box that appears is the documentation comment above the function. <i>Every</i> exported function has one…</p>
+<p style="color:var(--muted)">…Step 4 change the text, Step 5 run the one test that checks it, Step 6 create a branch, Step 7 commit, Step 8 open a pull request using the template…</p>
+<p><b>What you learned:</b> where the rules live (the kernel), how tests protect them, and how a change reaches <code>main</code>. <b>Next:</b> read <a>the concepts primer</a>.</p>
+</div></div>
+</section>
+
+<section class="doc" id="comments"><h2>Proposal 3: rules for comments inside the code</h2>
+<p class="sec-level"><span class="difficulty" data-level="1" aria-label="Difficulty 1 of 5"><i></i><i></i><i></i><i></i><i></i><b>Difficulty 1/5</b></span></p>
+<p>The banner and TSDoc rules stay exactly as they are. These rules cover the comments <em>inside</em> function bodies, which no test can check, so they belong in the review checklist.</p>
+
+<h3>Rule 3.1: a comment explains <em>why</em>, the code shows <em>what</em></h3>
+<div class="pair">
+<div class="bad"><h4>Avoid</h4>
+<pre><code><span class="cm">// add 60 to the day</span>
+day = day + 60;</code></pre>
+<p>Repeats the code. When the code changes, the comment becomes a lie.</p></div>
+<div class="good"><h4>Prefer</h4>
+<pre><code><span class="cm">// Coordination numbers (samordningsnummer)
+// store the day plus 60, so 61–91 are valid days.
+// Source: Skatteverket SKV 707.</span>
+day = day - 60;</code></pre>
+<p>Tells the reader something the code cannot: the reason and where to verify it.</p></div>
+</div>
+
+<h3>Rule 3.2: name the source of every outside rule</h3>
+<p>When code implements a rule from outside the project (Luhn check digits, PDF specification sections, eduSign behaviour, the nation's statutes), the comment names the source. A beginner can then check the rule themselves instead of trusting or fearing the code.</p>
+
+<h3>Rule 3.3: units on every number that has one</h3>
+<div class="pair">
+<div class="bad"><h4>Avoid</h4>
+<pre><code><span class="kw">const</span> BOTTOM = <span class="str">62</span>;
+<span class="kw">const</span> BOX_H = <span class="str">16</span>;</code></pre></div>
+<div class="good"><h4>Prefer</h4>
+<pre><code><span class="cm">/** Lowest y for content, leaves room for the footer. */</span>
+<span class="kw">const</span> CONTENT_BOTTOM_PT = <span class="str">62</span>;
+<span class="cm">/** Height of a one-line text box. */</span>
+<span class="kw">const</span> TEXT_BOX_HEIGHT_PT = <span class="str">16</span>;</code></pre></div>
+</div>
+<p>PDF code mixes points (1/72 inch), millimetres and pixels. A unit suffix (<code>_PT</code>, <code>_MM</code>, <code>_PX</code>) in the name prevents the classic beginner bug of adding millimetres to points.</p>
+
+<h3>Rule 3.4: no orphan TODOs, no commented-out code</h3>
+<ul>
+  <li>A TODO must point at an issue: <code>// TODO(#42): read .docx files once the Word import toggle is on</code>. A TODO without an issue is never done and never removed.</li>
+  <li>Never leave old code commented out "in case". Git keeps it. Commented-out code makes a reader wonder whether it matters.</li>
+</ul>
+
+<h3>Rule 3.5: warn about the traps</h3>
+<p>When code looks wrong but is right, say so, so the next person does not "fix" it. The project already does this well (for example the comment on <code>FOOTER_INSET</code>). Make it a habit, using a recognisable opening:</p>
+<pre><code><span class="cm">// Careful: looks redundant, but ExcelJS cannot read comment parts stored with
+// absolute paths, so the definitions workbook is read with read-excel-file.
+// See docs/explanation/decisions/0003-two-excel-libraries.md.</span></code></pre>
+
+<h3>Rule 3.6: long functions get signposts</h3>
+<p>A function over roughly 40 lines gets short step comments (<code>// 1. Read the fields</code>, <code>// 2. Check signatures</code> …) that match the steps in its TSDoc <code>@remarks</code>. Better still is to split it (see the refactoring reports), but signposts are a cheap first step.</p>
+</section>
+
+<section class="doc" id="names"><h2>Proposal 4: rules for names</h2>
+<p class="sec-level"><span class="difficulty" data-level="1" aria-label="Difficulty 1 of 5"><i></i><i></i><i></i><i></i><i></i><b>Difficulty 1/5</b></span></p>
+<div class="scroll"><table class="t">
+  <tr><th>Rule</th><th>Example</th></tr>
+  <tr><td>Whole words, no abbreviations except well-known ones (<code>pdf</code>, <code>id</code>, <code>url</code>, <code>qr</code>).</td><td><code>contentWidth</code>, not <code>CW</code>. <code>labelWidth</code>, not <code>lw</code>.</td></tr>
+  <tr><td>Functions are verbs, values are nouns, booleans are questions.</td><td><code>readFields()</code>, <code>applicant</code>, <code>isSigned</code>, <code>hasAttachments</code>.</td></tr>
+  <tr><td>English for code. Swedish only for words that mirror Swedish data the user sees (Excel columns, form ids), and each such word is in the glossary.</td><td><code>summary.namn</code> is fine because it is the <i>namn</i> column; <code>beräknaSumma()</code> is not.</td></tr>
+  <tr><td>Units in names of measured values.</td><td><code>markerMarginMm</code>, <code>fontSizePt</code>.</td></tr>
+  <tr><td>One word per concept, used everywhere: pick one and put it in the glossary.</td><td>Do not mix <i>form</i>, <i>blankett</i> and <i>template</i> for the same thing.</td></tr>
+</table></div>
+<p>Renaming the short names in <code>layoutEngine.ts</code> is a pure refactoring: one pull request, no behaviour change, the existing tests prove it.</p>
+</section>
+
+<section class="doc" id="glossary"><h2>Proposal 5: a glossary of domain words</h2>
+<p class="sec-level"><span class="difficulty" data-level="1" aria-label="Difficulty 1 of 5"><i></i><i></i><i></i><i></i><i></i><b>Difficulty 1/5</b></span></p>
+<p><b>What.</b> <code>docs/reference/glossary.md</code>: one table of every domain word, in Swedish and English, with where it appears in the code.</p>
+<p><b>Why.</b> A student from outside Uppsala's nation culture, or one who does not read Swedish fluently, otherwise has to guess what <i>granskning</i>, <i>intygare</i> or <i>samordningsnummer</i> mean. Misunderstood domain words are a common source of subtle bugs.</p>
+<div class="mock"><div class="bar">docs/reference/glossary.md (excerpt)</div><div class="body">
+<div class="scroll"><table class="t" style="margin:0">
+  <tr><th>Swedish</th><th>English</th><th>Meaning</th><th>In the code</th></tr>
+  <tr><td>blankett</td><td>form</td><td>One printable application form, e.g. the general scholarship form</td><td><code>FormDef</code>, <code>blankettdefinitioner.xlsx</code></td></tr>
+  <tr><td>termin</td><td>term</td><td>One application round; one folder of submitted files</td><td><code>importTerm()</code></td></tr>
+  <tr><td>granskning</td><td>review</td><td>The committee's own column in the review workbook. <b>Never overwritten by the app.</b></td><td><code>reviewBook.ts</code></td></tr>
+  <tr><td>samordningsnummer</td><td>coordination number</td><td>Swedish ID for people not registered in Sweden; day + 60</td><td><code>personnummerProblem()</code></td></tr>
+  <tr><td>versionskod</td><td>version code</td><td>Short hash printed on each form to find its template</td><td><code>versionHash.ts</code></td></tr>
+</table></div>
+</div></div>
+</section>
+
+<section class="doc" id="adr"><h2>Proposal 6: one decision per file (Architecture Decision Records)</h2>
+<p class="sec-level"><span class="difficulty" data-level="2" aria-label="Difficulty 2 of 5"><i></i><i></i><i></i><i></i><i></i><b>Difficulty 2/5</b></span></p><div class="eli5"><b>In plain words</b>An ADR is a dated note in a ship's logbook: "Changed course because of the storm." Later captains do not have to guess why the ship went the long way round, and the old note is never erased, only followed by a new one.</div>
+<p><b>What.</b> Each significant decision gets its own short, numbered, dated Markdown file in <code>docs/explanation/decisions/</code>, following Michael Nygard's widely used ADR format: <i>Context, Decision, Consequences</i>. ADRs are never edited after they are accepted; a later decision <i>supersedes</i> an earlier one and links back.</p>
+<p><b>Why.</b> The most common question a new maintainer has is "why on earth is it done like this?". Today the answers are in section 10 of ARCHITECTURE.md. With ADRs, a comment in the code can link straight to the reasoning, the history of changed decisions is kept, and a pull request that changes a decision adds one small file that is easy to review.</p>
+<div class="mock"><div class="bar">docs/explanation/decisions/0003-two-excel-libraries.md</div><div class="body">
+<h3 style="margin-top:0">3. Use two Excel libraries: one for reading, one for writing</h3>
+<p><b>Status:</b> Accepted · <b>Date:</b> 2026-12-08 · <b>Supersedes:</b> none</p>
+<p><b>Context.</b> The form definitions workbook contains comments stored with absolute part paths. ExcelJS, which we use to write the review workbook with colours and column widths, fails to read such files.</p>
+<p><b>Decision.</b> Read with <code>read-excel-file</code> (behind the <code>SpreadsheetReader</code> port) and write with ExcelJS (behind <code>ReviewWorkbookStore</code>).</p>
+<p><b>Consequences.</b> Two dependencies instead of one. Because each sits behind its own port, either can be replaced independently. If ExcelJS fixes the bug, this decision can be superseded and one dependency removed.</p>
+</div></div>
+<p>Rule: <b>a pull request that changes how the system is built, or adds or removes a dependency, includes an ADR.</b> The PR template has a checkbox for it.</p>
+</section>
+
+<section class="doc" id="primer"><h2>Proposal 7: a concepts primer</h2>
+<p class="sec-level"><span class="difficulty" data-level="2" aria-label="Difficulty 2 of 5"><i></i><i></i><i></i><i></i><i></i><b>Difficulty 2/5</b></span></p>
+<p><b>What.</b> <code>docs/explanation/concepts-primer.md</code>: about six short sections, each explaining one idea the codebase relies on that a first-year course usually does not cover, with a tiny example taken from this project.</p>
+<div class="scroll"><table class="t">
+  <tr><th>Concept</th><th>Explained with</th></tr>
+  <tr><td>Interfaces as promises</td><td>The <code>Clock</code> port: one method, <code>now()</code>. A real clock in the app, a fixed clock in tests.</td></tr>
+  <tr><td>Ports and adapters</td><td>A wall socket (port) and plugs from different manufacturers (adapters). Then <code>QrCodeReader</code> and <code>ZxingQrReader</code>.</td></tr>
+  <tr><td>Dependency injection</td><td>The kernel never says <code>new PdfLibFormRenderer()</code>; it is handed one. Show <code>composition/node.ts</code>.</td></tr>
+  <tr><td><code>async</code>/<code>await</code> and promises</td><td>Reading a file takes time; <code>await fs.read(path)</code> waits without freezing the window.</td></tr>
+  <tr><td>TypeScript types for Python/Java people</td><td>Union types (<code>"OK" | "OGILTIG"</code>), optional fields, <code>type</code> vs <code>interface</code>.</td></tr>
+  <tr><td>Contract tests</td><td>The same test run against every adapter of a port, so a replacement must behave identically.</td></tr>
+</table></div>
+<p><b>Why.</b> The architecture is the project's main defence against library breakage, but it is also the steepest part of the learning curve. A beginner who does not understand why the kernel may not import a library will see the architecture test as an obstacle and may try to work around it. A beginner who understands it will defend it.</p>
+</section>
+
+<section class="doc" id="reference"><h2>Proposal 8: a generated API reference</h2>
+<p class="sec-level"><span class="difficulty" data-level="2" aria-label="Difficulty 2 of 5"><i></i><i></i><i></i><i></i><i></i><b>Difficulty 2/5</b></span></p><div class="eli5"><b>In plain words</b>The comments above each function are already written. TypeDoc binds them into a book with a table of contents and links, like turning a box of index cards into a dictionary.</div>
+<p><b>What.</b> Use <a href="https://typedoc.org/">TypeDoc</a> (dev dependency only) to turn the existing TSDoc comments into a browsable website: one page per file and per export, with links between them. Build it in CI on every pull request with warnings treated as errors, so a broken <code>{@link}</code> fails the build. Publish it from <code>main</code> to GitHub Pages, or attach it as a CI artifact if the repository stays private.</p>
+<p><b>Why.</b> The comments already exist and are good; today they can only be read one at a time by hovering in an editor. A website lets a beginner browse the kernel like a book, starting from the use cases, and follow links to the ports they use. It costs almost nothing, because the content is already written.</p>
+<div class="mock dark"><div class="bar">VS Code: hovering a function shows the same text the reference site will show</div><div class="body">
+<span class="kw">const</span> problem = <span class="fn">personnummerProblem</span>(answers.pnr);
+<div class="hover">
+  <div class="sig"><span class="kw">function</span> <span class="fn">personnummerProblem</span>(pnr: <span class="ty">string</span>): <span class="ty">string</span></div>
+  Checks a Swedish personal identity number written as 12 digits (<code style="background:#333">YYYYMMDDNNNN</code>).<br><br>
+  Accepts coordination numbers (samordningsnummer), where 60 is added to the day. The last digit is checked with the Luhn formula used by the Swedish Tax Agency.<br><br>
+  <em>@param</em> <b>pnr</b> — The number as typed; "" means not given.<br>
+  <em>@returns</em> "" if fine or empty; otherwise a short Swedish description of the problem.
+</div>
+</div></div>
+<div class="callout warn"><b>Dependency note.</b> TypeDoc would be a dev-only dependency. It runs only on a developer's machine and in CI, never ships in the app, and reads only our own source files. Like every new dependency it should be added in its own PR with an ADR and should pass <code>npm audit</code> with no findings.</div>
+</section>
+
+<section class="doc" id="tests"><h2>Proposal 9: tests that read like specifications</h2>
+<p class="sec-level"><span class="difficulty" data-level="2" aria-label="Difficulty 2 of 5"><i></i><i></i><i></i><i></i><i></i><b>Difficulty 2/5</b></span></p>
+<p>For a beginner, the tests are often the fastest way to learn what code is supposed to do. Three rules make them readable:</p>
+<ol>
+  <li><b>Test names are sentences about behaviour</b>, readable without the code: <code>it("reports OGILTIG when the signed content was changed")</code>, not <code>it("works")</code> or <code>it("test 3")</code>.</li>
+  <li><b>Arrange, Act, Assert</b>, separated by a blank line, so the setup, the action and the check are visible at a glance.</li>
+  <li><b>One reason to fail per test.</b> A test that checks ten things gives a beginner ten places to look.</li>
+</ol>
+<pre><code><span class="fn">describe</span>(<span class="str">"signatureStatus"</span>, () => {
+  <span class="fn">it</span>(<span class="str">"reports OGILTIG when the signed content was changed"</span>, () => {
+    <span class="kw">const</span> facts = aSignature({ intact: <span class="kw">false</span> });   <span class="cm">// arrange</span>
+
+    <span class="kw">const</span> status = <span class="fn">signatureStatus</span>(facts);            <span class="cm">// act</span>
+
+    <span class="fn">expect</span>(status).toBe(<span class="str">"OGILTIG"</span>);                    <span class="cm">// assert</span>
+  });
+});</code></pre>
+<p>Today <code>test/kernel/kernel.test.ts</code> holds all kernel tests in one file. Splitting it to mirror <code>src/kernel/</code> (one test file next to each topic) lets a beginner find the tests for the file they are changing. That is a refactoring PR of its own.</p>
+</section>
+
+<section class="doc" id="style"><h2>Proposal 10: a writing style guide (one page)</h2>
+<p class="sec-level"><span class="difficulty" data-level="1" aria-label="Difficulty 1 of 5"><i></i><i></i><i></i><i></i><i></i><b>Difficulty 1/5</b></span></p>
+<p>The existing documentation already follows most of these. Writing them down keeps the next author consistent:</p>
+<ul>
+  <li><b>Short sentences, active voice.</b> "The adapter reads the file", not "The file is read by the adapter".</li>
+  <li><b>Define a term the first time</b> it appears on a page, or link to the glossary.</li>
+  <li><b>Show, then tell.</b> An example before the general rule.</li>
+  <li><b>Say what to do</b> when something goes wrong, not only what went wrong. (Already the rule for Swedish user-facing text; apply it to developer docs too.)</li>
+  <li><b>Code, comments and developer docs in English</b>; everything the user sees in Swedish. (Existing rule, kept.)</li>
+  <li><b>Link, do not copy.</b> One fact in one place. If the same command appears in three docs, two will be wrong after the next change.</li>
+</ul>
+</section>
+
+<section class="doc" id="enforce"><h2>Keeping it true: automatic checks</h2>
+<p class="sec-level"><span class="difficulty" data-level="2" aria-label="Difficulty 2 of 5"><i></i><i></i><i></i><i></i><i></i><b>Difficulty 2/5</b></span></p><div class="eli5"><b>In plain words</b>A rule nobody checks is a wish. The project already has a robot (a test) that fails when a file has no banner. We give the same robot a few more items on its checklist.</div>
+<p>Documentation that nobody checks drifts. The project already has the best kind of check: a test. Extend it in small steps:</p>
+<div class="scroll"><table class="t">
+  <tr><th>Check</th><th>How</th><th>Catches</th></tr>
+  <tr><td>Banner and TSDoc on every export</td><td>Existing <code>test/documentation.test.ts</code></td><td>Undocumented code (already enforced)</td></tr>
+  <tr><td>No TODO without an issue number</td><td>Add a case to the same test: fail on <code>TODO</code> not followed by <code>(#123)</code></td><td>Forgotten work</td></tr>
+  <tr><td>No broken links in TSDoc</td><td>TypeDoc build in CI with <code>--treatWarningsAsErrors</code></td><td>Renamed functions still mentioned in comments</td></tr>
+  <tr><td>No broken links in Markdown</td><td>A small test that resolves every relative link in <code>docs/**/*.md</code> (no extra dependency needed)</td><td>Moved or renamed docs</td></tr>
+  <tr><td>Docs updated with behaviour</td><td>Checkbox in the PR template, checked by the reviewer</td><td>Out-of-date how-tos and ADRs</td></tr>
+  <tr><td>Tutorial still works</td><td>Once per term, the person handing over runs it from a clean checkout</td><td>Setup steps that rotted</td></tr>
+</table></div>
+</section>
+
+<section class="doc" id="rollout"><h2>Rollout as small pull requests</h2>
+<p class="sec-level"><span class="difficulty" data-level="1" aria-label="Difficulty 1 of 5"><i></i><i></i><i></i><i></i><i></i><b>Difficulty 1/5</b></span></p>
+<p>Following the project's single-topic PR rule (see the <a href="contribution-standards.html">contribution standards report</a>), this can be delivered as independent PRs. None changes the app's behaviour, so none needs a feature toggle.</p>
+<div class="scroll"><table class="t">
+  <tr><th>#</th><th>Pull request</th><th>Size</th></tr>
+  <tr><td>1</td><td><code>docs: split ARCHITECTURE.md into the Diátaxis folders</code> (move only, no rewording)</td><td>Large but mechanical</td></tr>
+  <tr><td>2</td><td><code>docs: add glossary</code></td><td>Small</td></tr>
+  <tr><td>3</td><td><code>docs: turn section 10 decisions into ADRs</code></td><td>Medium</td></tr>
+  <tr><td>4</td><td><code>docs: add first-day tutorial</code></td><td>Small</td></tr>
+  <tr><td>5</td><td><code>docs: add concepts primer</code></td><td>Medium</td></tr>
+  <tr><td>6</td><td><code>test: forbid TODOs without an issue number</code></td><td>Small</td></tr>
+  <tr><td>7</td><td><code>build: generate API reference with TypeDoc in CI</code> (+ ADR)</td><td>Small</td></tr>
+  <tr><td>8</td><td><code>refactor: spell out short names in layoutEngine</code></td><td>Small, behaviour-neutral</td></tr>
+  <tr><td>9</td><td><code>test: split kernel tests by topic</code></td><td>Medium, behaviour-neutral</td></tr>
+</table></div>
+</section>
+
+<section class="doc" id="sources"><h2>Sources</h2>
+<ul class="sources">
+  <li>Daniele Procida, <a href="https://diataxis.fr/">Diátaxis: a systematic approach to technical documentation</a>, and Canonical's <a href="https://ubuntu.com/blog/diataxis-a-new-foundation-for-canonical-documentation">adoption write-up</a>.</li>
+  <li>Microsoft, <a href="https://tsdoc.org/">TSDoc</a>, the comment standard already used in this project, and the <a href="https://tsdoc.org/pages/tags/remarks/"><code>@remarks</code> tag</a>.</li>
+  <li><a href="https://typedoc.org/documents/Doc_Comments.TSDoc_Support.html">TypeDoc: TSDoc support</a>.</li>
+  <li>Michael Nygard, "Documenting Architecture Decisions" (2011), the origin of the ADR format.</li>
+  <li>Google, <a href="https://google.github.io/eng-practices/review/reviewer/looking-for">What to look for in a code review</a>, sections on comments and naming.</li>
+  <li>Robert C. Martin, <i>Clean Code</i>, chapters 2 (Meaningful Names) and 4 (Comments).</li>
+</ul>
+</section>
+
+</main>
+<footer class="f">Stipendieverktyg · Code documentation standards · 2026-12-09</footer>
+</body>
+</html>

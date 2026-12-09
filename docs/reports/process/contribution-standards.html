@@ -1,0 +1,715 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Contribution standards · Stipendieverktyg</title>
+<style data-shared="template.css">
+/* Stipendieverktyg report styles. SOURCE OF TRUTH: docs/reports/_template/template.css.
+   Do not edit the copy inside a report: edit this file, then run `node docs/reports/_tools/reports.mjs sync`. */
+/* ---------- theme: light by default, dark when the device asks for it or the reader picks it ---------- */
+:root{--ink:#1d2530;--muted:#5a6270;--brand:#1f3a5f;--brand2:#2d5a8c;--line:#d7dde6;--bg:#f4f6f9;--card:#fff;--soft:#f7f8fa;--code-bg:#eef1f5;--top-bg:#1f3a5f;
+--warn:#b54708;--warn-bg:#fff4e5;--bad:#b42318;--bad-bg:#ffd7d7;--ok:#05603a;--ok-bg:#dff0d8;--info-bg:#e8f0fb;--eli5-bg:#f3f7ee;--eli5-line:#cfe0bf;
+color-scheme:light;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#e4e7ee;--muted:#a2abb9;--brand:#a9c4f2;--brand2:#8fb0ff;--line:#2e3846;--bg:#0f141b;--card:#171d26;--soft:#1d2430;--code-bg:#242c38;--top-bg:#13233a;
+--warn:#f0b35e;--warn-bg:#33240f;--bad:#f29b93;--bad-bg:#3a1c1a;--ok:#7fd3a4;--ok-bg:#16291f;--info-bg:#1b2a40;--eli5-bg:#16231a;--eli5-line:#2b4a35;color-scheme:dark}}
+:root[data-theme="dark"]{--ink:#e4e7ee;--muted:#a2abb9;--brand:#a9c4f2;--brand2:#8fb0ff;--line:#2e3846;--bg:#0f141b;--card:#171d26;--soft:#1d2430;--code-bg:#242c38;--top-bg:#13233a;
+--warn:#f0b35e;--warn-bg:#33240f;--bad:#f29b93;--bad-bg:#3a1c1a;--ok:#7fd3a4;--ok-bg:#16291f;--info-bg:#1b2a40;--eli5-bg:#16231a;--eli5-line:#2b4a35;color-scheme:dark}
+/* Mock-ups show the app as it looks (light), whatever the page theme is. */
+.win,.m-paper,.m-mail,.m-toast{--ink:#1d2530;--muted:#5a6270;--brand:#1f3a5f;--brand2:#2d5a8c;--line:#d7dde6;--bg:#f4f6f9;--card:#fff;--soft:#f7f8fa;--code-bg:#eef1f5;--top-bg:#1f3a5f;
+--warn:#b54708;--warn-bg:#fff4e5;--bad:#b42318;--bad-bg:#ffd7d7;--ok:#05603a;--ok-bg:#dff0d8;--info-bg:#e8f0fb;--eli5-bg:#f3f7ee;--eli5-line:#cfe0bf;color-scheme:light;color:var(--ink)}
+.theme-toggle{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));z-index:10;
+  min-width:44px;height:44px;padding:0 12px;border-radius:22px;border:1px solid rgba(255,255,255,.35);background:rgba(15,25,40,.55);color:#fff;
+  font:600 13px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:inline-flex;align-items:center;gap:6px;cursor:pointer;backdrop-filter:blur(6px)}
+.theme-toggle:focus-visible{outline:3px solid #8fb0ff;outline-offset:2px}
+.theme-toggle .ico{font-size:17px}
+@media print{.theme-toggle{display:none}}
+*{box-sizing:border-box}
+body{margin:0;line-height:1.55}
+.top{background:var(--top-bg);color:#fff;padding:28px 0 24px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+.top a{color:#cfe0f5}
+.top code{background:rgba(255,255,255,.18);color:#fff}
+.crumb{font-size:13px;opacity:.85;margin-bottom:8px}
+.top h1{margin:0 0 6px;font-size:30px;line-height:1.2}
+.top .lede{margin:0;font-size:17px;opacity:.92;max-width:820px}
+.top .wrap{padding-right:max(24px,env(safe-area-inset-right))}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.badge{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:3px 12px;font-size:13px}
+main.wrap{padding-top:24px;padding-bottom:60px}
+section.doc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px 28px;margin-bottom:18px}
+section.doc h2{margin:0 0 12px;font-size:21px;color:var(--brand)}
+section.doc h3{margin:18px 0 8px;font-size:16.5px}
+p,li{font-size:15px}
+code{background:var(--code-bg);padding:1px 5px;border-radius:4px;font-size:13px}
+pre{background:#0f1b2b;color:#e3ecf7;padding:14px 16px;border-radius:8px;overflow:auto;font-size:13px;line-height:1.45}
+pre code{background:none;padding:0;color:inherit}
+table.t{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}
+table.t th,table.t td{border-bottom:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+table.t th{background:var(--soft)}
+.callout{border-left:4px solid var(--brand2);background:var(--info-bg);padding:10px 14px;border-radius:0 8px 8px 0;margin:12px 0}
+.callout.warn{border-color:var(--warn);background:var(--warn-bg)}
+.toc{columns:2;font-size:14px}
+.toc a{color:var(--brand2)}
+.figure{margin:16px 0 8px}
+.caption{font-size:13px;color:var(--muted);margin-top:6px}
+/* ---------- mock-up kit ---------- */
+.win{border:1px solid #b9c3d1;border-radius:10px;overflow:hidden;box-shadow:0 8px 24px rgba(20,40,70,.12);background:var(--bg);font-size:13px}
+.win .bar{background:#e6eaf0;padding:7px 10px;display:flex;align-items:center;gap:6px;border-bottom:1px solid #cdd5e0}
+.win .bar i{width:11px;height:11px;border-radius:50%;background:#c9d1dc;display:inline-block}
+.win .bar span{margin-left:8px;color:#4a5566;font-size:12px}
+.m-head{background:var(--brand);color:#fff;padding:10px 16px;display:flex;align-items:center;gap:16px}
+.m-head b{font-size:15px}
+.m-tabs{display:flex;gap:2px;margin-left:auto}
+.m-tabs a{color:#cfe0f5;padding:4px 10px;border-radius:6px;text-decoration:none;font-size:12.5px}
+.m-tabs a.on{background:rgba(255,255,255,.18);color:#fff}
+.m-body{padding:14px;display:grid;gap:12px}
+.m-cols{display:grid;gap:12px}
+.m-card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.m-card h4{margin:0 0 8px;font-size:14px;display:flex;align-items:center;gap:8px}
+.m-help{color:var(--muted);font-size:12px;margin:0 0 8px}
+.m-btn{display:inline-block;border:1px solid var(--brand);background:var(--brand);color:#fff;border-radius:6px;padding:5px 12px;font-size:12.5px}
+.m-btn.sec{background:#fff;color:var(--brand)}
+.m-btn.ghost{border-color:var(--line);background:#fff;color:var(--ink)}
+.m-btn.danger{border-color:var(--bad);background:var(--bad);color:#fff}
+.m-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.m-input{border:1px solid #b9c3d1;border-radius:5px;background:#fff;padding:4px 8px;min-width:120px;color:#333}
+.m-input.wide{flex:1}
+.m-label{font-size:12px;color:var(--muted)}
+.m-table{border-collapse:collapse;width:100%;font-size:12.5px}
+.m-table th,.m-table td{border-bottom:1px solid var(--line);padding:5px 7px;text-align:left;vertical-align:top}
+.m-table th{background:#f7f8fa;font-weight:600}
+.m-table tr.sel td{background:#eaf2fd}
+.pill{display:inline-block;border-radius:999px;padding:1px 9px;font-size:11.5px;font-weight:600}
+.pill.ok{background:var(--ok-bg);color:var(--ok)}
+.pill.warn{background:var(--warn-bg);color:var(--warn)}
+.pill.bad{background:var(--bad-bg);color:var(--bad)}
+.pill.info{background:var(--info-bg);color:var(--brand2)}
+.pill.mute{background:var(--code-bg);color:var(--muted)}
+.m-paper{background:#fff;border:1px solid #c8ced8;box-shadow:0 2px 8px rgba(0,0,0,.08);padding:16px 18px;font-family:Helvetica,Arial,sans-serif;font-size:11.5px;color:#111}
+.m-paper .ttl{font-weight:700;font-size:14px;margin-bottom:8px}
+.m-paper .fld{display:flex;gap:8px;align-items:center;margin:5px 0}
+.m-paper .fld span{width:120px;color:#222}
+.m-paper .box{flex:1;height:18px;border:1px solid #6b7c93;background:#eef4ff}
+.m-paper .chk{width:12px;height:12px;border:1px solid #6b7c93;display:inline-block;background:#eef4ff;vertical-align:middle;margin-right:4px}
+.m-paper .foot{margin-top:12px;font-size:9px;color:#666;display:flex;justify-content:space-between}
+.m-list{list-style:none;margin:0;padding:0}
+.m-list li{padding:6px 8px;border-bottom:1px solid var(--line);font-size:12.5px;display:flex;justify-content:space-between;gap:8px}
+.m-list li.sel{background:#eaf2fd;border-left:3px solid var(--brand2)}
+.m-drop{border:2px dashed #9fb0c7;border-radius:8px;padding:18px;text-align:center;color:var(--muted);background:#fafcff}
+.m-crop{background:repeating-linear-gradient(0deg,#fbfbf7,#fbfbf7 14px,#eceee6 15px);border:1px solid #c8ced8;height:38px;font-family:"Segoe Script","Comic Sans MS",cursive;font-size:16px;padding:6px 10px;color:#1b2a6b}
+.m-bar{height:8px;background:#e6eaf0;border-radius:4px;overflow:hidden}
+.m-bar b{display:block;height:100%;background:var(--brand2)}
+.m-kbd{border:1px solid #b9c3d1;border-bottom-width:2px;border-radius:4px;padding:0 5px;font-size:11px;background:#fff}
+.m-toast{background:#10243d;color:#fff;border-radius:8px;padding:8px 12px;font-size:12.5px;display:inline-block}
+.m-split{display:grid;grid-template-columns:230px 1fr;gap:12px}
+.m-split3{display:grid;grid-template-columns:200px 1fr 260px;gap:12px}
+.m-mail{background:#fff;border:1px solid var(--line);border-radius:8px;font-size:12.5px}
+.m-mail .h{border-bottom:1px solid var(--line);padding:8px 12px;color:var(--muted)}
+.m-mail .b{padding:12px}
+.ann{background:#fff7d6;border:1px solid #e9cf6b;border-radius:6px;padding:2px 7px;font-size:11.5px;color:#6b5200}
+footer.f{color:var(--muted);font-size:13px;text-align:center;padding:24px}
+.grid-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.fcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;text-decoration:none;color:inherit;display:block}
+.fcard:hover{border-color:var(--brand2);box-shadow:0 4px 14px rgba(31,58,95,.12)}
+.fcard h3{margin:4px 0 6px;font-size:17px;color:var(--brand)}
+.fcard p{margin:0 0 10px;font-size:14px;color:var(--ink)}
+.fcard .meta{display:flex;gap:6px;flex-wrap:wrap}
+.num{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.04em}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:8px 0}
+.scroll>table{margin:0;min-width:560px}
+.win{max-width:100%}
+.m-card{overflow-x:auto}
+img,svg{max-width:100%;height:auto}
+/* ---------- explain kit: difficulty rating, plain-words box, diagrams ---------- */
+/* Difficulty 1-5 as filled/unfilled circles. Change only data-level (1-5) and the aria-label. */
+.difficulty{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.difficulty i{width:11px;height:11px;border-radius:50%;border:2px solid currentColor;display:inline-block}
+.difficulty[data-level="1"] i:nth-child(-n+1),.difficulty[data-level="2"] i:nth-child(-n+2),
+.difficulty[data-level="3"] i:nth-child(-n+3),.difficulty[data-level="4"] i:nth-child(-n+4),
+.difficulty[data-level="5"] i{background:currentColor}
+.difficulty b{font-weight:600;margin-left:4px}
+/* "In plain words": the beginner explanation with an everyday comparison */
+.eli5{background:var(--eli5-bg);border:1px solid var(--eli5-line);border-left:4px solid var(--ok);border-radius:0 8px 8px 0;padding:10px 14px;margin:12px 0}
+.eli5>b:first-child{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ok);margin-bottom:2px}
+/* Diagrams: inline SVG coloured by these classes. Core = unchanged, new = added, gone = removed. */
+.diagram{margin:16px 0 8px}
+.diagram .canvas{overflow-x:auto;-webkit-overflow-scrolling:touch;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+.diagram svg{display:block;width:100%;height:auto;margin:0 auto;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.diagram svg.wide{min-width:560px}
+.diagram .swipe{display:none;font-size:12px;color:var(--muted);margin-top:6px}
+.d-box{fill:var(--soft);stroke:var(--line);stroke-width:1.5}
+.d-core{fill:var(--info-bg);stroke:var(--brand2);stroke-width:2}
+.d-new{fill:var(--ok-bg);stroke:var(--ok);stroke-width:2}
+.d-gone{fill:var(--bad-bg);stroke:var(--bad);stroke-width:2;stroke-dasharray:6 4}
+.d-edge{fill:none;stroke:var(--muted);stroke-width:1.8}
+.d-edge.bad{stroke:var(--bad);stroke-dasharray:6 4}
+.d-head{fill:var(--muted)}
+.d-title{fill:var(--ink);font-size:15px;font-weight:700}
+.d-text{fill:var(--muted);font-size:13px}
+.d-label{fill:var(--muted);font-size:12px;font-style:italic}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);margin-top:8px}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;border:2px solid}
+.legend .core::before{background:var(--info-bg);border-color:var(--brand2)}
+.legend .new::before{background:var(--ok-bg);border-color:var(--ok)}
+.legend .gone::before{background:var(--bad-bg);border-color:var(--bad);border-style:dashed}
+@media (max-width:760px){
+.top .crumb{padding-right:96px;min-height:44px}
+.diagram .swipe{display:block}
+.m-split,.m-split3{grid-template-columns:1fr}.toc{columns:1}
+.wrap{padding:0 14px}
+.top{padding:20px 0 18px}.top h1{font-size:24px}.top .lede{font-size:15.5px}
+section.doc{padding:16px 16px;border-radius:10px}
+section.doc h2{font-size:19px}
+p,li{font-size:15.5px}
+.m-tabs{display:none}
+.grid-cards{grid-template-columns:1fr}
+}
+@media print{:root,:root[data-theme]{--ink:#1d2530;--muted:#5a6270;--brand:#1f3a5f;--brand2:#2d5a8c;--line:#d7dde6;--bg:#f4f6f9;--card:#fff;--soft:#f7f8fa;--code-bg:#eef1f5;--top-bg:#1f3a5f;
+--warn:#b54708;--warn-bg:#fff4e5;--bad:#b42318;--bad-bg:#ffd7d7;--ok:#05603a;--ok-bg:#dff0d8;--info-bg:#e8f0fb;--eli5-bg:#f3f7ee;--eli5-line:#cfe0bf}.top{background:none;color:var(--ink)}.top a,.badge{color:var(--ink)}section.doc{break-inside:avoid}}
+</style>
+<script data-shared="theme.js">
+/* Stipendieverktyg report theme toggle. SOURCE OF TRUTH: docs/reports/_template/theme.js.
+   Runs in <head> so the page never flashes the wrong theme. Follows the device setting until the
+   reader presses the button; the choice is then remembered for every report on this device. */
+(function () {
+  var KEY = "stipendieverktyg-report-theme";
+  var root = document.documentElement;
+  var saved = null;
+  try { saved = localStorage.getItem(KEY); } catch (e) { /* storage blocked: follow the device */ }
+  if (saved === "light" || saved === "dark") root.setAttribute("data-theme", saved);
+  function isDark() {
+    var t = root.getAttribute("data-theme");
+    return t ? t === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+  }
+  function paint(btn) {
+    var dark = isDark();
+    btn.innerHTML = '<span class="ico" aria-hidden="true">' + (dark ? "☀" : "☾") + "</span>" + (dark ? "Light" : "Dark");
+    btn.setAttribute("aria-pressed", String(dark));
+    btn.title = dark ? "Switch to light mode" : "Switch to dark mode";
+  }
+  document.addEventListener("DOMContentLoaded", function () {
+    var btn = document.createElement("button");
+    btn.type = "button"; btn.className = "theme-toggle"; btn.setAttribute("aria-label", "Dark mode");
+    btn.addEventListener("click", function () {
+      var next = isDark() ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      try { localStorage.setItem(KEY, next); } catch (e) { /* not remembered, still switches */ }
+      paint(btn);
+    });
+    paint(btn);
+    document.body.appendChild(btn);
+  });
+})();
+</script>
+<style>
+/* Page-only styles for the process reports (not shared). Mock-ups stay light like the real app and GitHub. */
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:10px 0}
+@media (max-width:760px){.pair{grid-template-columns:1fr}}
+.good,.bad{border-radius:8px;padding:2px 14px 8px}
+.good{background:var(--ok-bg);border:1px solid var(--ok)}
+.bad{background:var(--bad-bg);border:1px solid var(--bad)}
+.good h4,.bad h4{margin:10px 0 4px;font-size:13px;text-transform:uppercase;letter-spacing:.05em}
+.good h4{color:var(--ok)}.bad h4{color:var(--bad)}
+.sec-level{margin:-6px 0 10px;font-size:13px;color:var(--muted)}
+.mock,.gh{--ink:#1d2530;--muted:#5a6270;--line:#d7dde6;--soft:#f7f8fa;--code-bg:#eef1f5;--brand:#1f3a5f;--brand2:#2d5a8c;--ok:#05603a;--ok-bg:#dff0d8;--bad:#b42318;--bad-bg:#ffd7d7;--warn:#b54708;--warn-bg:#fff4e5;--info-bg:#e8f0fb;color-scheme:light;color:var(--ink)}
+.mock{border:1px solid #c5ccd9;border-radius:10px;overflow:hidden;margin:14px 0 22px;box-shadow:0 2px 8px rgba(20,30,60,.08)}
+.mock .bar{background:#e9edf4;padding:6px 12px;font-size:13px;color:#5a6270;border-bottom:1px solid #c5ccd9}
+.mock .body{padding:14px 18px;background:#fff;overflow-x:auto}
+.mock.dark .bar{background:#2d2f36;color:#b8bcc6;border-color:#1c1d22}
+.mock.dark .body{background:#1e1f24;color:#d5d8df;font:13.5px/1.55 ui-monospace,Consolas,monospace}
+.hover{background:#25262c;border:1px solid #454852;border-radius:6px;padding:10px 14px;margin:6px 0 0 20px;max-width:560px;font-family:system-ui,sans-serif;font-size:13.5px;color:#d5d8df}
+.hover .sig{font-family:ui-monospace,Consolas,monospace;color:#9cdcfe;border-bottom:1px solid #454852;padding-bottom:6px;margin-bottom:6px}
+.hover em{color:#c8c8c8}.hover b{color:#fff}
+.kw{color:#569cd6}.fn{color:#dcdcaa}.str{color:#ce9178}.cm{color:#6a9955}.ty{color:#4ec9b0}
+pre .cm{color:#8fbf7f}
+.tree{font:13px/1.6 ui-monospace,Consolas,monospace;white-space:nowrap}
+.tree .d{color:#2d5a8c;font-weight:600}.tree .c{color:#5a6270}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;background:var(--info-bg);color:var(--brand2);font-weight:600}
+.label{display:inline-block;font-size:12px;font-weight:600;line-height:18px;padding:0 8px;border-radius:12px;white-space:nowrap;color:#1d2530}
+.gh{border:1px solid #d0d7de;border-radius:8px;margin:14px 0 22px;font:14px/1.5 -apple-system,"Segoe UI",system-ui,sans-serif;overflow:hidden;background:#fff}
+.gh .chrome{background:#f6f8fa;border-bottom:1px solid #d0d7de;padding:8px 14px;color:#59636e;font-size:13px}
+.gh .content{padding:16px 18px;overflow-x:auto}
+.gh .field{margin-bottom:14px}
+.gh .field label{display:block;font-weight:600;margin-bottom:2px}
+.gh .field .req{color:#d1242f}
+.gh .field .help{color:#59636e;font-size:13px;margin-bottom:4px}
+.gh .input{border:1px solid #d0d7de;border-radius:6px;padding:6px 10px;background:#f6f8fa;color:#6e7781;min-height:34px}
+.gh .input.tall{min-height:74px}
+.gh .btn{display:inline-block;background:#1f883d;color:#fff;border-radius:6px;padding:5px 16px;font-weight:600}
+.gh .title{font-size:20px;margin:0 0 6px}
+.gh .state{display:inline-block;background:#1f883d;color:#fff;border-radius:16px;padding:2px 12px;font-weight:600;font-size:13px;margin-right:8px}
+.gh .meta{color:#59636e;font-size:13px}
+.gh .md h3{font-size:16px;margin:16px 0 4px;border-bottom:1px solid #eaeef2;padding-bottom:3px}
+.gh .checks{border:1px solid #d0d7de;border-radius:6px;margin-top:14px}
+.gh .checks div{padding:8px 12px;border-bottom:1px solid #eaeef2}
+.gh .checks div:last-child{border-bottom:0}
+.gh .callout{background:#fff4e5;border-color:#b54708}
+.ok{color:#1f883d;font-weight:700}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media (max-width:700px){.cards{grid-template-columns:1fr}}
+.cards .card{border:1px solid #d0d7de;border-radius:6px;padding:10px 14px}
+.cards .card b{display:block}.cards .card span{color:#59636e;font-size:13px}
+</style>
+</head>
+<body>
+<div class="top"><div class="wrap">
+  <div class="crumb"><a href="index.html">Process reports</a> / Contribution standards</div>
+  <h1>Contribution standards: issues, pull requests, trunk-based development and feature toggles</h1>
+  <p class="lede">How a change should travel from "I found a problem" to "it is on <code>main</code>": how to write an issue, how to label it, how to cut work into small pull requests, what a pull request description must and must not contain, how CI guards <code>main</code>, and how feature toggles let an unfinished feature be merged safely in pieces. Based on published practice from Google, GitHub, Martin Fowler and the trunk-based development community, scaled down for a project with one or two volunteer maintainers.</p>
+  <div class="badges">
+    <span class="badge">Status: proposal; templates added</span>
+    <span class="badge">Written: 2026-12-09</span>
+    <span class="badge difficulty" data-level="2" title="1 = a first-year student can follow it on first read; 5 = needs deep experience" aria-label="Difficulty 2 of 5"><i></i><i></i><i></i><i></i><i></i><b>Difficulty 2/5</b></span>
+  </div>
+</div></div>
+
+<main class="wrap">
+<section class="doc"><h2>On this page</h2>
+  <ul class="toc">
+    <li><a href="#flow">The whole flow on one page</a></li>
+    <li><a href="#issues">Writing issues</a></li>
+    <li><a href="#labels">Labels</a></li>
+    <li><a href="#small">Small, single-topic pull requests</a></li>
+    <li><a href="#prtemplate">The pull request description</a></li>
+    <li><a href="#commits">Branch names, PR titles and commit messages</a></li>
+    <li><a href="#trunk">Trunk-based development against <code>main</code></a></li>
+    <li><a href="#ci">CI and branch protection</a></li>
+    <li><a href="#toggles">Feature toggles</a></li>
+    <li><a href="#word">Worked example: importing Word applications</a></li>
+    <li><a href="#review">Reviewing</a></li>
+    <li><a href="#data">Personal data and secrets</a></li>
+    <li><a href="#files">Files added in this branch</a></li>
+    <li><a href="#rollout">Rollout</a></li>
+    <li><a href="#sources">Sources</a></li>
+  </ul>
+</section>
+
+<section class="doc" id="summary"><h2>In short</h2>
+<ol>
+    <li><b>Every change starts as an issue</b>, written with one of four forms (bug, feature, improvement, documentation). Labels say <i>what kind</i>, <i>which part</i> and <i>what state</i>.</li>
+    <li><b>Every pull request does one thing</b> and is small enough to review in one sitting (aim for under 200 changed lines, excluding tests and generated files).</li>
+    <li><b>Everyone works against <code>main</code></b> with short-lived branches that live for hours or a few days. <code>main</code> is protected: changes arrive only through pull requests that pass CI.</li>
+    <li><b>A feature that needs several pull requests starts with a feature toggle</b>, off by default, so each later piece can be merged and reviewed on its own without the app showing half a feature.</li>
+    <li>The matching files are added in this branch: <code>.github/ISSUE_TEMPLATE/*</code>, <code>.github/pull_request_template.md</code>, <code>.github/labels.yml</code> and <code>CONTRIBUTING.md</code>.</li>
+  </ol>
+</section>
+
+<section class="doc" id="flow"><h2>The whole flow on one page</h2>
+<p class="sec-level"><span class="difficulty" data-level="1" aria-label="Difficulty 1 of 5"><i></i><i></i><i></i><i></i><i></i><b>Difficulty 1/5</b></span></p><div class="eli5"><b>In plain words</b>Think of <code>main</code> as the printed edition of a newspaper. You write your article on your own desk (a branch), an editor checks it (CI and review), and only then does it go to print (merge). Nobody scribbles directly on the printed paper.</div>
+<div class="diagram"><div class="canvas">
+<svg viewBox="80 0 345 504" role="img" aria-labelledby="f1t f1d">
+<title id="f1t">From issue to release</title><desc id="f1d">Seven steps from top to bottom: issue, branch, pull request, CI, review, squash merge into main, release. If the review asks for changes, the author pushes more commits to the same pull request.</desc>
+<defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="d-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="d-core" x="90" y="10" width="240" height="52" rx="10"/><text class="d-title" x="210.0" y="32.0" text-anchor="middle">Issue</text><text class="d-text" x="210.0" y="50.0" text-anchor="middle">a form + labels</text><path class="d-edge" d="M210,62 L210,82" marker-end="url(#a1)"/><rect class="d-core" x="90" y="82" width="240" height="52" rx="10"/><text class="d-title" x="210.0" y="104.0" text-anchor="middle">Branch</text><text class="d-text" x="210.0" y="122.0" text-anchor="middle">from main, lives hours–days</text><path class="d-edge" d="M210,134 L210,154" marker-end="url(#a1)"/><rect class="d-core" x="90" y="154" width="240" height="52" rx="10"/><text class="d-title" x="210.0" y="176.0" text-anchor="middle">Pull request</text><text class="d-text" x="210.0" y="194.0" text-anchor="middle">one topic, filled-in template</text><path class="d-edge" d="M210,206 L210,226" marker-end="url(#a1)"/><rect class="d-box" x="90" y="226" width="240" height="52" rx="10"/><text class="d-title" x="210.0" y="248.0" text-anchor="middle">CI</text><text class="d-text" x="210.0" y="266.0" text-anchor="middle">type check, tests, UI test</text><path class="d-edge" d="M210,278 L210,298" marker-end="url(#a1)"/><rect class="d-box" x="90" y="298" width="240" height="52" rx="10"/><text class="d-title" x="210.0" y="320.0" text-anchor="middle">Review</text><text class="d-text" x="210.0" y="338.0" text-anchor="middle">checklist</text><path class="d-edge" d="M210,350 L210,370" marker-end="url(#a1)"/><rect class="d-new" x="90" y="370" width="240" height="52" rx="10"/><text class="d-title" x="210.0" y="392.0" text-anchor="middle">Squash merge</text><text class="d-text" x="210.0" y="410.0" text-anchor="middle">one commit on main</text><path class="d-edge" d="M210,422 L210,442" marker-end="url(#a1)"/><rect class="d-new" x="90" y="442" width="240" height="52" rx="10"/><text class="d-title" x="210.0" y="464.0" text-anchor="middle">Release</text><text class="d-text" x="210.0" y="482.0" text-anchor="middle">tag v0.x.y on main</text><path class="d-edge bad" d="M330,324 C365,324 365,170 332,170" marker-end="url(#a1)"/><text class="d-label" x="392" y="256" text-anchor="middle">changes</text><text class="d-label" x="392" y="272" text-anchor="middle">requested</text>
+</svg></div><div class="legend"><span class="core">your work</span><span class="new">on main</span></div>
+<div class="caption">Figure 1. Every change takes the same path. Nothing reaches <code>main</code> without a pull request and green CI.</div></div>
+</section>
+
+<section class="doc" id="issues"><h2>Writing issues</h2>
+<p class="sec-level"><span class="difficulty" data-level="1" aria-label="Difficulty 1 of 5"><i></i><i></i><i></i><i></i><i></i><b>Difficulty 1/5</b></span></p>
+<p><b>What.</b> Four GitHub <i>issue forms</i> (YAML files in <code>.github/ISSUE_TEMPLATE/</code>) replace the blank issue box. Each form asks only the questions needed for that kind of issue, marks the essential ones as required, and applies the right labels automatically. Blank issues are switched off, and security problems are routed to GitHub's private vulnerability reporting instead of a public issue.</p>
+<p><b>Why.</b> A volunteer maintainer reading an issue months later has no one to ask "which version?" or "what did you expect?". Forms make the reporter answer those questions up front. The committee members who find bugs are not developers, so the forms are written in plain language and the bug form has Swedish hints.</p>
+
+<div class="scroll"><table class="t">
+  <tr><th>Form</th><th>Use it when…</th><th>Required fields</th><th>Labels added</th></tr>
+  <tr><td>🐞 Bug report</td><td>the app does something wrong or crashes</td><td>what happened, what you expected, steps to reproduce, app version, operating system</td><td><span class="label" style="background:#d73a4a;color:#fff">type: bug</span> <span class="label" style="background:#ededed">status: needs triage</span></td></tr>
+  <tr><td>✨ Feature request</td><td>you want the app to do something new</td><td>the problem (not the solution), who has it, how you handle it today</td><td><span class="label" style="background:#a2eeef">type: feature</span> <span class="label" style="background:#ededed">status: needs triage</span></td></tr>
+  <tr><td>🔧 Improvement / refactoring</td><td>the code works but should be cleaner, faster or easier to maintain</td><td>what is wrong with the current code, proposed change, how we know nothing broke</td><td><span class="label" style="background:#c5def5">type: refactor</span></td></tr>
+  <tr><td>📚 Documentation</td><td>docs are missing, wrong or confusing</td><td>which page, what is wrong, who got stuck</td><td><span class="label" style="background:#0075ca;color:#fff">type: docs</span></td></tr>
+</table></div>
+
+<h3>Mock-up: the new-issue chooser and the bug form</h3>
+<div class="gh"><div class="chrome">github.com/…/stipendieverktyg/issues/new/choose</div><div class="content">
+  <div class="cards">
+    <div class="card"><b>🐞 Bug report</b><span>Something in the app does not work as it should. (Något i appen fungerar inte.)</span></div>
+    <div class="card"><b>✨ Feature request</b><span>Suggest something new the app should do.</span></div>
+    <div class="card"><b>🔧 Improvement / refactoring</b><span>Make existing code cleaner, safer or easier to maintain.</span></div>
+    <div class="card"><b>📚 Documentation</b><span>Something in the docs is missing, wrong or hard to follow.</span></div>
+    <div class="card"><b>🔒 Report a security problem</b><span>Opens a private report. Do not use a public issue.</span></div>
+    <div class="card"><b>💬 Question</b><span>Not sure it is a bug? Ask in Discussions first.</span></div>
+  </div>
+</div></div>
+
+<div class="gh"><div class="chrome">New issue · 🐞 Bug report</div><div class="content">
+  <div class="field"><label>Title <span class="req">*</span></label><div class="input">[Bug]: </div></div>
+  <div class="callout warn" style="margin:0 0 14px">Thanks for reporting! <b>Never attach a real application or anything with a personnummer.</b> Use the files in <code>exempel/</code> or blank out personal details.</div>
+  <div class="field"><label>What happened? <span class="req">*</span></label><div class="help">Vad hände? Copy any error message exactly, including the Swedish text.</div><div class="input tall">Example: När jag importerar terminen står det "okänd blankettversion" för alla filer.</div></div>
+  <div class="field"><label>What did you expect to happen? <span class="req">*</span></label><div class="input"></div></div>
+  <div class="field"><label>Steps to reproduce <span class="req">*</span></label><div class="help">Numbered steps, starting from opening the app.</div><div class="input tall">1. Open the app&#10;2. Choose the project folder…</div></div>
+  <div class="field"><label>Which part of the app? <span class="req">*</span></label><div class="input">Select: Building forms · Importing applications · Paper scans · Excel review workbook · Installation · Other ▾</div></div>
+  <div class="field"><label>App version <span class="req">*</span></label><div class="help">The version in the installer file name, e.g. 0.1.0.</div><div class="input"></div></div>
+  <div class="field"><label>Operating system <span class="req">*</span></label><div class="input">Select: Windows · macOS · Linux ▾</div></div>
+  <div class="field"><label>Screenshots or anonymised files</label><div class="input"></div></div>
+  <span class="btn">Create</span>
+</div></div>
+
+<h3>What a good issue looks like</h3>
+<div class="pair">
+<div class="bad"><h4>Weak</h4><p><b>Title:</b> Import broken</p><p>It doesn't work with the new forms, please fix.</p><p>Nobody can act on this without asking three questions first.</p></div>
+<div class="good"><h4>Strong</h4><p><b>Title:</b> [Bug]: eduSign-signed forms import with all fields empty</p><p><b>Happened:</b> all answer columns are empty for 4 of 12 applications. All four were signed with eduSign after 1 Dec.<br><b>Expected:</b> answers appear as for the other 8.<br><b>Steps:</b> 1. … 2. … <br><b>Version:</b> 0.1.0, Windows 11. Anonymised sample attached.</p></div>
+</div>
+<p><b>Rules for issues:</b> one problem per issue; describe the <i>problem</i> before the solution; search for duplicates first; a feature request explains <i>who</i> needs it and <i>what they do today</i>, so the maintainer can judge whether it is worth the complexity.</p>
+</section>
+
+<section class="doc" id="labels"><h2>Labels</h2>
+<p class="sec-level"><span class="difficulty" data-level="1" aria-label="Difficulty 1 of 5"><i></i><i></i><i></i><i></i><i></i><b>Difficulty 1/5</b></span></p><div class="eli5"><b>In plain words</b>Labels are like the coloured tabs in a binder: one tab says what kind of paper it is, one says which subject, one says whether it is done.</div>
+<p><b>What.</b> A small, fixed set of labels in three prefixed groups, defined in <code>.github/labels.yml</code> so they can be recreated in a new repository. Each issue gets exactly one <code>type:</code> label, at least one <code>area:</code> label, and a <code>status:</code> label while it is not yet being worked on.</p>
+<p><b>Why.</b> Prefixes make the purpose of a label obvious and let GitHub's filter (<code>label:"type: bug" label:"area: import"</code>) answer questions like "what is broken in importing?". The repository is owned by a personal account, so GitHub's organisation-level <i>issue types</i> are not available; type labels do the same job.</p>
+<div class="scroll"><table class="t">
+  <tr><th>Group</th><th>Labels</th><th>Meaning</th></tr>
+  <tr><td><b>type:</b> what kind of work</td><td>
+    <span class="label" style="background:#d73a4a;color:#fff">type: bug</span>
+    <span class="label" style="background:#a2eeef">type: feature</span>
+    <span class="label" style="background:#c5def5">type: refactor</span>
+    <span class="label" style="background:#0075ca;color:#fff">type: docs</span>
+    <span class="label" style="background:#fef2c0">type: chore</span>
+    <span class="label" style="background:#0366d6;color:#fff">type: dependencies</span>
+    <span class="label" style="background:#b60205;color:#fff">type: security</span></td>
+    <td>Chore = build, CI, tooling. Dependencies = version bumps (also used by Dependabot). Security = a fix for a vulnerability (reported privately first).</td></tr>
+  <tr><td><b>area:</b> which part</td><td>
+    <span class="label" style="background:#bfd4f2">area: build-forms</span>
+    <span class="label" style="background:#bfd4f2">area: import</span>
+    <span class="label" style="background:#bfd4f2">area: scan</span>
+    <span class="label" style="background:#bfd4f2">area: review-workbook</span>
+    <span class="label" style="background:#bfd4f2">area: ui</span>
+    <span class="label" style="background:#bfd4f2">area: architecture</span>
+    <span class="label" style="background:#bfd4f2">area: ci-release</span></td>
+    <td>Matches the folders of the kernel and the jobs in ARCHITECTURE.md, so a beginner knows where to look.</td></tr>
+  <tr><td><b>status:</b> what happens next</td><td>
+    <span class="label" style="background:#ededed">status: needs triage</span>
+    <span class="label" style="background:#d4c5f9">status: needs info</span>
+    <span class="label" style="background:#0e8a16;color:#fff">status: ready</span>
+    <span class="label" style="background:#e99695">status: blocked</span></td>
+    <td>Triage = not yet looked at. Ready = understood and accepted, anyone may pick it up.</td></tr>
+  <tr><td><b>other</b></td><td>
+    <span class="label" style="background:#7057ff;color:#fff">good first issue</span>
+    <span class="label" style="background:#008672;color:#fff">help wanted</span>
+    <span class="label" style="background:#f9d0c4">feature-toggle</span>
+    <span class="label" style="background:#fbca04">breaking change</span></td>
+    <td><i>good first issue</i> and <i>help wanted</i> are GitHub's standard names and appear on the repository's Contribute page. <i>feature-toggle</i> marks work behind a toggle, including the final toggle removal. <i>breaking change</i> marks changes that make old forms or project folders unreadable.</td></tr>
+</table></div>
+<p>Priority labels are left out on purpose: with one maintainer, the order of the project board is the priority. Add <code>priority:</code> labels only if more people join.</p>
+</section>
+
+<section class="doc" id="small"><h2>Small, single-topic pull requests</h2>
+<p class="sec-level"><span class="difficulty" data-level="1" aria-label="Difficulty 1 of 5"><i></i><i></i><i></i><i></i><i></i><b>Difficulty 1/5</b></span></p><div class="eli5"><b>In plain words</b>A teacher can mark ten one-page essays carefully in an evening. A single 300-page essay gets skimmed. Small pull requests get real reviews.</div>
+<p><b>What.</b> A pull request (PR) changes <b>one thing</b>: one bug fix, one refactoring, one step of a feature, one dependency update. If the description needs the word "and" to explain what it does, it is probably two PRs.</p>
+<div class="scroll"><table class="t">
+  <tr><th>Guideline</th><th>Target</th></tr>
+  <tr><td>Changed lines (excluding tests, lock files and generated files)</td><td>Aim for under 200; above 400 needs a reason in the description</td></tr>
+  <tr><td>Time for a reviewer to understand it</td><td>Under 30 minutes</td></tr>
+  <tr><td>Branch lifetime</td><td>Hours to 2–3 days; never more than a week</td></tr>
+  <tr><td>Tests</td><td>In the <b>same</b> PR as the code they test</td></tr>
+  <tr><td>Refactoring (moves, renames)</td><td>In its <b>own</b> PR, never mixed with behaviour changes</td></tr>
+  <tr><td>Every PR on its own</td><td>Leaves <code>main</code> building, tested and releasable</td></tr>
+</table></div>
+<p><b>Why.</b> Google's engineering practices list the reasons: small changes are reviewed faster and more thoroughly, hide fewer bugs, are easier to merge, waste less work if rejected, and are trivial to roll back. As their guide puts it, <i>"Reviewers rarely complain about getting CLs that are too small."</i> For this project there is one more reason: a future maintainer reading <code>git log</code> to understand why a line exists will find a one-topic commit with a clear description instead of a 3,000-line "various fixes".</p>
+<h3>How to split a change</h3>
+<ul>
+  <li><b>Prepare, then change.</b> First a refactoring PR that makes room ("extract the file classification into its own function"), then the behaviour PR that uses it. Each is easy to review.</li>
+  <li><b>Inside out along the architecture.</b> Port first (an interface and its contract test), then adapter, then kernel logic, then UI. The ports-and-adapters design makes this split natural.</li>
+  <li><b>Stack, do not wait.</b> While PR 1 is in review, start PR 2 on a branch from PR 1's branch. When PR 1 merges, rebase PR 2 onto <code>main</code>.</li>
+  <li><b>Behind a toggle</b> when a user would otherwise see a half-finished feature (<a href="#toggles">section 9</a>).</li>
+</ul>
+<p><b>Exceptions</b> that may be large but are still one topic: deleting a whole folder (for example the old Python prototype), an automated rename across the codebase, or a lock-file update. Say so in the description, and keep them free of any other change.</p>
+</section>
+
+<section class="doc" id="prtemplate"><h2>The pull request description</h2>
+<p class="sec-level"><span class="difficulty" data-level="1" aria-label="Difficulty 1 of 5"><i></i><i></i><i></i><i></i><i></i><b>Difficulty 1/5</b></span></p>
+<p><b>What.</b> A template in <code>.github/pull_request_template.md</code> pre-fills every new PR. It is short on purpose: long templates get deleted unread.</p>
+<h3>What a PR description must contain</h3>
+<ol>
+  <li><b>What and why</b>, in two to five sentences. The <i>why</i> matters most: the diff already shows the <i>what</i>.</li>
+  <li><b>The linked issue</b> (<code>Closes #42</code>), which closes the issue automatically on merge.</li>
+  <li><b>Type of change</b>, matching the <code>type:</code> labels.</li>
+  <li><b>Feature toggle</b>: which toggle the code is behind, and confirmation it is still off by default. Or "not needed".</li>
+  <li><b>How it was tested</b>: which tests were added, and what was checked by hand in the app.</li>
+  <li><b>Screenshots</b> for any visible change, so the reviewer can check the Swedish wording without running the app.</li>
+  <li><b>Reviewer notes</b>: where to start reading, anything deliberately left for a later PR.</li>
+</ol>
+<h3>What a PR description must <em>not</em> contain</h3>
+<ul>
+  <li>Real applications, names, personnummer or other personal data, even in screenshots (<a href="#data">section 12</a>).</li>
+  <li>Secrets, tokens, signing certificates or passwords.</li>
+  <li>A diary of how you got there ("first I tried X, then Y…"). Put lasting reasoning in a code comment or an ADR; the PR description is not read after merge as often as the code.</li>
+  <li>A list of every file changed: the diff shows it.</li>
+  <li>Unrelated changes "while I was there". Open a separate PR.</li>
+</ul>
+
+<h3>Mock-up: a PR written with the template</h3>
+<div class="gh"><div class="chrome">Pull request #57</div><div class="content">
+  <p class="title">feat(import): add WordDocumentReader port with contract test <span style="color:var(--gh-muted)">#57</span></p>
+  <p class="meta"><span class="state">Open</span> wants to merge 1 commit into <code>main</code> from <code>feat/word-import-port</code> · <span class="label" style="background:#a2eeef">type: feature</span> <span class="label" style="background:#bfd4f2">area: import</span> <span class="label" style="background:#f9d0c4">feature-toggle</span></p>
+  <div class="md">
+    <h3>What and why</h3>
+    <p>Adds the <code>WordDocumentReader</code> port: the promise "give me the paragraphs and tables of a .docx file". The kernel will use it to read applications sent as Word files. This PR adds only the interface and its contract test; the adapter comes in the next PR so the library choice can be reviewed separately.</p>
+    <p>Part of #42 (Word import). Step 2 of 6.</p>
+    <h3>Type of change</h3>
+    <p>☑ New feature (behind a toggle) ☐ Bug fix ☐ Refactoring ☐ Docs ☐ Chore / dependencies</p>
+    <h3>Feature toggle</h3>
+    <p>Behind <code>wordImport</code>, still <b>off</b> by default. Nothing in the app changes until it is switched on.</p>
+    <h3>How was this tested?</h3>
+    <p>Contract test runs against an in-memory fake. <code>npm test</code> and <code>npm run typecheck</code> pass locally.</p>
+    <h3>Checklist</h3>
+    <p>☑ One topic ☑ Tests in this PR ☑ Docs/ADR updated (ports table) ☑ No personal data ☑ User-facing text in Swedish (none in this PR)</p>
+  </div>
+  <div class="checks">
+    <div><span class="ok">✓</span> CI / test — typecheck, unit, contract, architecture and documentation tests</div>
+    <div><span class="ok">✓</span> CI / test — UI smoke test in Chrome</div>
+    <div><span class="ok">✓</span> 1 approving review · Squash and merge</div>
+  </div>
+</div></div>
+</section>
+
+<section class="doc" id="commits"><h2>Branch names, PR titles and commit messages</h2>
+<p class="sec-level"><span class="difficulty" data-level="1" aria-label="Difficulty 1 of 5"><i></i><i></i><i></i><i></i><i></i><b>Difficulty 1/5</b></span></p>
+<p><b>What.</b> PR titles follow <a href="https://www.conventionalcommits.org/en/v1.0.0/">Conventional Commits</a>: <code>type(scope): summary in the imperative</code>. Because PRs are squash-merged, the PR title becomes the one commit on <code>main</code>, so this is the only message format anyone has to get right. Branch names use the same type as a prefix.</p>
+<div class="scroll"><table class="t">
+  <tr><th>Type</th><th>Use for</th><th>Example PR title</th><th>Branch</th></tr>
+  <tr><td><code>feat</code></td><td>new behaviour (also when behind a toggle)</td><td><code>feat(import): read answers from Word files</code></td><td><code>feat/word-import-reader</code></td></tr>
+  <tr><td><code>fix</code></td><td>a bug fix</td><td><code>fix(scan): accept photos rotated 180°</code></td><td><code>fix/123-upside-down-scan</code></td></tr>
+  <tr><td><code>refactor</code></td><td>no behaviour change</td><td><code>refactor(build): spell out short names in layout engine</code></td><td><code>refactor/layout-names</code></td></tr>
+  <tr><td><code>docs</code></td><td>documentation only</td><td><code>docs: add glossary</code></td><td><code>docs/glossary</code></td></tr>
+  <tr><td><code>test</code></td><td>tests only</td><td><code>test(import): cover unsigned witness</code></td><td><code>test/unsigned-witness</code></td></tr>
+  <tr><td><code>build</code> / <code>ci</code> / <code>chore</code></td><td>tooling, workflows, dependencies</td><td><code>chore(deps): update pdf-lib to 1.18</code></td><td><code>chore/pdf-lib-1.18</code></td></tr>
+</table></div>
+<p><b>Why.</b> A consistent title lets anyone scan the history (<code>git log --oneline</code>) and immediately see which commits changed behaviour, which were safe refactorings, and which were only docs. It also makes release notes almost write themselves: GitHub's generated release notes can group by type. Scopes match the <code>area:</code> labels. Add <code>!</code> after the type (<code>feat(import)!:</code>) for a breaking change.</p>
+</section>
+
+<section class="doc" id="trunk"><h2>Trunk-based development against <code>main</code></h2>
+<p class="sec-level"><span class="difficulty" data-level="2" aria-label="Difficulty 2 of 5"><i></i><i></i><i></i><i></i><i></i><b>Difficulty 2/5</b></span></p><div class="eli5"><b>In plain words</b>Imagine five people writing one book. If each writes a whole chapter alone for two months, the chapters will not fit together at the end. If everyone adds a page a day to the shared manuscript, problems show up the same day, while they are still small.</div>
+<p><b>What.</b> There is one long-lived branch, <code>main</code>, which is always releasable. All work happens on short-lived branches made from <code>main</code> and merged back through a PR within days. There are no <code>develop</code>, <code>release</code> or long-running feature branches. Releases are tags on <code>main</code> (the existing <i>Release</i> workflow already works this way).</p>
+<div class="diagram"><div class="canvas">
+<svg class="wide" viewBox="0 0 890 225" role="img" aria-labelledby="f2t f2d">
+<title id="f2t">Trunk-based development compared with a long-lived branch</title><desc id="f2d">Above: five small pull requests branch off main and merge back within days, then a release tag. Below: one branch lives for six weeks and merges once.</desc>
+<defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="d-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<line x1="70" y1="60" x2="880" y2="60" class="d-edge" style="stroke-width:4"/><text class="d-title" x="10" y="65">main</text><path class="d-new" style="fill:none" d="M100,60 Q130,100 160,100 Q190,100 220,60"/><text class="d-label" x="160" y="122" text-anchor="middle">PR 1: toggle</text><path class="d-new" style="fill:none" d="M230,60 Q260,100 290,100 Q320,100 350,60"/><text class="d-label" x="290" y="122" text-anchor="middle">PR 2: port</text><path class="d-new" style="fill:none" d="M360,60 Q390,100 420,100 Q450,100 480,60"/><text class="d-label" x="420" y="122" text-anchor="middle">PR 3: adapter</text><path class="d-new" style="fill:none" d="M490,60 Q520,100 550,100 Q580,100 610,60"/><text class="d-label" x="550" y="122" text-anchor="middle">PR 4: kernel</text><path class="d-new" style="fill:none" d="M620,60 Q650,100 680,100 Q710,100 740,60"/><text class="d-label" x="680" y="122" text-anchor="middle">PR 5: UI</text><circle class="d-core" cx="100" cy="60" r="6"/><circle class="d-core" cx="220" cy="60" r="6"/><circle class="d-core" cx="230" cy="60" r="6"/><circle class="d-core" cx="350" cy="60" r="6"/><circle class="d-core" cx="360" cy="60" r="6"/><circle class="d-core" cx="480" cy="60" r="6"/><circle class="d-core" cx="490" cy="60" r="6"/><circle class="d-core" cx="610" cy="60" r="6"/><circle class="d-core" cx="620" cy="60" r="6"/><circle class="d-core" cx="740" cy="60" r="6"/><rect class="d-new" x="790" y="28" width="80" height="22" rx="4"/><text class="d-title" x="830.0" y="44.0" text-anchor="middle"></text><text class="d-text" x="830" y="44" text-anchor="middle">v0.3.0</text><text class="d-title" x="10" y="20">Trunk-based: what we do</text><line x1="70" y1="200" x2="880" y2="200" class="d-edge" style="stroke-width:4"/><text class="d-title" x="10" y="205">main</text><path class="d-gone" style="fill:none" d="M100,200 Q140,170 200,170 L700,170 Q760,170 800,200"/><text class="d-label" x="520" y="160" text-anchor="middle">feature/word-import: 6 weeks, 3,000 lines, painful merge, one giant review</text><text class="d-title" x="10" y="138">Long-lived branch: what we avoid</text>
+</svg></div><div class="swipe">Swipe sideways to see the whole diagram.</div><div class="legend"><span class="new">short-lived branch</span><span class="gone">long-lived branch (avoid)</span></div>
+<div class="caption">Figure 2. The same Word import feature as five small PRs (above) instead of one long branch (below).</div></div>
+<p><b>Why.</b> Long-lived branches drift from <code>main</code>, cause painful merge conflicts, and end in one review too large to do properly. Trunk-based development, combined with CI, is one of the practices the DORA research programme (summarised in <i>Accelerate</i>) links to higher delivery performance. For a project maintained by one person at a time, the most important benefit is simpler: there is never an unfinished branch that only the previous maintainer understood. Whatever is on <code>main</code> is the project.</p>
+<p><b>The rules:</b></p>
+<ol>
+  <li>Always branch from an up-to-date <code>main</code>. Before opening the PR, update the branch from <code>main</code> (rebase or merge, your choice; the squash merge hides it).</li>
+  <li>Merge within days. If a branch is getting old, merge what is finished (behind the toggle) and continue in a new branch.</li>
+  <li>Never push directly to <code>main</code>; branch protection enforces this.</li>
+  <li>If <code>main</code> breaks, fixing it comes first. The fastest fix is usually <i>Revert</i> on the PR that broke it, which is easy because every PR is one commit.</li>
+</ol>
+</section>
+
+<section class="doc" id="ci"><h2>CI and branch protection</h2>
+<p class="sec-level"><span class="difficulty" data-level="2" aria-label="Difficulty 2 of 5"><i></i><i></i><i></i><i></i><i></i><b>Difficulty 2/5</b></span> · repository settings, done once by the owner</p><div class="eli5"><b>In plain words</b>CI is a robot that runs every test on every pull request. Branch protection is the lock on the door: without it the robot can only complain; with it, red tests stop the merge.</div><div class="diagram"><div class="canvas">
+<svg viewBox="0 0 375 262" role="img" aria-labelledby="f5t f5d">
+<title id="f5t">CI as the gate to main</title><desc id="f5d">A pull request must pass the CI checks before it can be merged into the protected main branch. Pushing directly to main is blocked.</desc>
+<defs><marker id="a5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="d-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="d-core" x="20" y="10" width="200" height="52" rx="10"/><text class="d-title" x="120.0" y="32.0" text-anchor="middle">Pull request</text><text class="d-text" x="120.0" y="50.0" text-anchor="middle">your branch</text><rect class="d-box" x="20" y="100" width="200" height="60" rx="10"/><text class="d-title" x="120.0" y="126.0" text-anchor="middle">CI checks</text><text class="d-text" x="120.0" y="144.0" text-anchor="middle">types · tests · UI test</text><rect class="d-new" x="20" y="200" width="200" height="52" rx="10"/><text class="d-title" x="120.0" y="222.0" text-anchor="middle">main</text><text class="d-text" x="120.0" y="240.0" text-anchor="middle">protected</text><path class="d-edge" d="M120,62 L120,98" marker-end="url(#a5)"/><path class="d-edge" d="M120,160 L120,198" marker-end="url(#a5)"/><text class="d-label" x="145" y="184" text-anchor="start">green</text><rect class="d-gone" x="250" y="10" width="110" height="52" rx="10"/><text class="d-title" x="305.0" y="32.0" text-anchor="middle">Direct</text><text class="d-text" x="305.0" y="50.0" text-anchor="middle">push</text><path class="d-edge bad" d="M305,62 C305,170 280,226 222,226" marker-end="url(#a5)"/><text class="d-label" x="305" y="130" text-anchor="middle">blocked</text>
+</svg></div><div class="legend"><span class="core">your work</span><span class="new">main</span><span class="gone">not allowed</span></div>
+<div class="caption">Figure 3. The ruleset turns CI from advice into a gate: only green pull requests reach <code>main</code>.</div></div>
+<p>The existing <i>CI</i> workflow already runs the type checker, all tests (including the architecture and documentation tests) and the UI smoke test on every push and pull request. That is the gate. What is missing is a rule that <code>main</code> only accepts changes that passed it.</p>
+<h3>Recommended repository settings</h3>
+<p>Under <i>Settings → Rules → Rulesets</i>, a ruleset targeting the default branch:</p>
+<div class="scroll"><table class="t">
+  <tr><th>Setting</th><th>Value</th><th>Why</th></tr>
+  <tr><td>Restrict deletions; block force pushes</td><td>On</td><td>History on <code>main</code> can never be rewritten.</td></tr>
+  <tr><td>Require a pull request before merging</td><td>On; required approvals: <b>0 while there is one maintainer</b>, 1 once there are two</td><td>Every change goes through a PR with a description, even a solo maintainer's. Requiring an approval nobody else can give would block all work.</td></tr>
+  <tr><td>Dismiss stale approvals when new commits are pushed</td><td>On</td><td>An approval covers what was reviewed.</td></tr>
+  <tr><td>Require status checks to pass</td><td>On: the <code>test</code> job; require branch to be up to date</td><td>CI must be green on the code as it will be on <code>main</code>.</td></tr>
+  <tr><td>Require linear history</td><td>On</td><td>One commit per PR; easy to read and to revert.</td></tr>
+  <tr><td>Allowed merge methods (<i>Settings → General</i>)</td><td>Squash only; default message: PR title and description</td><td>The PR title becomes the commit message.</td></tr>
+  <tr><td>Automatically delete head branches</td><td>On</td><td>No stale branches.</td></tr>
+  <tr><td>Private vulnerability reporting (<i>Settings → Security</i>)</td><td>On</td><td>The issue chooser links to it for security problems.</td></tr>
+</table></div>
+<h3>Suggested small CI additions (each its own PR)</h3>
+<ul>
+  <li><b>Run on <code>push</code> to <code>main</code> and on <code>pull_request</code> only</b> instead of every push to every branch, which runs CI twice for every PR commit.</li>
+  <li><b>Add <code>permissions: contents: read</code></b> to the CI workflow so the job's token can only read the repository.</li>
+  <li><b>Pin third-party actions to a commit SHA</b> (<code>actions/checkout@&lt;sha&gt; # v4</code>) and let Dependabot update them, so a compromised tag cannot change what runs.</li>
+  <li><b><code>npm audit --audit-level=low</code> as a step</b>, so a new vulnerability in a dependency fails CI instead of being noticed by chance.</li>
+  <li><b>A PR title check</b> written as a few lines of shell in the workflow, reading the title from an environment variable (never interpolated directly into the script, which would allow command injection), and failing if it does not match <code>^(feat|fix|refactor|docs|test|build|ci|chore)(\(.+\))?!?: .+</code>. This avoids adding a third-party action for a one-line check.</li>
+  <li><b>Toggle states in CI</b>: see <a href="#toggle-ci">rule 9.6</a>.</li>
+</ul>
+</section>
+
+<section class="doc" id="toggles"><h2>Feature toggles</h2>
+<p class="sec-level"><span class="difficulty" data-level="3" aria-label="Difficulty 3 of 5"><i></i><i></i><i></i><i></i><i></i><b>Difficulty 3/5</b></span> · needs the ports and adapters idea</p><div class="eli5"><b>In plain words</b>A feature toggle is like a light switch for a room that is still being built. The builders can work inside every day, and the room is already wired into the house, but visitors never see it because the switch by the door stays off until the room is finished.</div><div class="diagram"><div class="canvas">
+<svg viewBox="0 0 460 270" role="img" aria-labelledby="f3t f3d">
+<title id="f3t">A release toggle chooses between the old and the new path</title><desc id="f3d">When a file arrives the app checks the wordImport toggle. By default it is off and the normal PDF path runs. Only when someone switches it on does the unfinished Word path run.</desc>
+<defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="d-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="d-core" x="120" y="10" width="220" height="50" rx="10"/><text class="d-title" x="230.0" y="31.0" text-anchor="middle">A file arrives</text><text class="d-text" x="230.0" y="49.0" text-anchor="middle">import starts</text><polygon class="d-box" points="230,85 340,125 230,165 120,125"/><text class="d-title" x="230" y="122" text-anchor="middle">wordImport</text><text class="d-text" x="230" y="140" text-anchor="middle">switched on?</text><path class="d-edge" d="M230,60 L230,83" marker-end="url(#a3)"/><rect class="d-core" x="10" y="200" width="200" height="60" rx="10"/><text class="d-title" x="110.0" y="226.0" text-anchor="middle">PDF path</text><text class="d-text" x="110.0" y="244.0" text-anchor="middle">what users get today</text><rect class="d-new" x="250" y="200" width="200" height="60" rx="10"/><text class="d-title" x="350.0" y="226.0" text-anchor="middle">Word path</text><text class="d-text" x="350.0" y="244.0" text-anchor="middle">unfinished, hidden</text><path class="d-edge" d="M150,150 L110,198" marker-end="url(#a3)"/><text class="d-label" x="70" y="180" text-anchor="middle">no (default)</text><path class="d-edge" d="M310,150 L350,198" marker-end="url(#a3)"/><text class="d-label" x="395" y="180" text-anchor="middle">yes (opt-in)</text>
+</svg></div><div class="legend"><span class="core">existing behaviour</span><span class="new">new, behind the toggle</span></div>
+<div class="caption">Figure 4. The new code is merged and tested, but a user only reaches it after deliberately switching the toggle on.</div></div>
+<p><b>What.</b> A feature toggle (also called a feature flag) is a named switch in the code that decides whether a piece of functionality is active. Martin Fowler's site distinguishes four kinds; this project needs only one, the <b>release toggle</b>: it hides unfinished work so it can be merged to <code>main</code> in small pieces, and is removed once the feature is finished.</p>
+<p><b>Why.</b> Trunk-based development and small PRs have one obvious problem: a feature that takes five PRs would be visible, half-finished, after the first one. A release toggle solves that. Every PR is merged into <code>main</code>, tested by CI, and could be released, while users see nothing until the toggle is switched on. A related technique, <a href="https://trunkbaseddevelopment.com/branch-by-abstraction/">branch by abstraction</a>, is what the ports-and-adapters architecture already provides: a new adapter can sit next to the old one and be chosen by a toggle.</p>
+
+<h3>Rule 9.1: the first PR of a multi-PR feature adds the toggle, off by default</h3>
+<p>The very first PR of the feature adds the toggle, a test that the app behaves exactly as before when it is off, and nothing else of substance. From then on, every PR for the feature can say "behind <code>wordImport</code>, still off".</p>
+
+<h3>Rule 9.2: toggles live in one registry, with an owner and an issue</h3>
+<p>All toggles are declared in one kernel file, so anyone can see at a glance what is unfinished. A proposed shape (pure TypeScript, no library, so it respects the kernel rule):</p>
+<pre><code>/**
+ * # Feature toggles — Model
+ *
+ * **What it does:** lists every switch that hides an unfinished feature.
+ * Every toggle is **off** unless someone deliberately turns it on.
+ * ...
+ * @packageDocumentation
+ */
+
+/** Describes one toggle. */
+export interface FeatureToggle {
+  /** Shown in the app's "Experimentella funktioner" panel (Swedish). */
+  readonly label: string;
+  /** Issue that tracks the feature, and later the toggle's removal. */
+  readonly issue: string;
+  /** Date the toggle was added; CI warns when a toggle is older than 90 days. */
+  readonly added: string;
+}
+
+/** Every toggle in the app. Remove an entry when its feature is finished. */
+export const FEATURE_TOGGLES = {
+  wordImport: { label: "Läs ansökningar som Word-filer (.docx)", issue: "#42", added: "2027-01-15" },
+} as const satisfies Record&lt;string, FeatureToggle&gt;;
+
+/** The name of a toggle, e.g. `"wordImport"`. A typo is a compile error. */
+export type FeatureName = keyof typeof FEATURE_TOGGLES;
+
+/** The toggles a user has switched on. Everything else is off. */
+export type EnabledFeatures = ReadonlySet&lt;FeatureName&gt;;</code></pre>
+
+<h3>Rule 9.3: opt-in only, from outside the kernel</h3>
+<p>The kernel never decides on its own whether a toggle is on. It receives the set of enabled toggles as part of its options (like <code>ImportOptions</code> today), so tests can switch toggles freely and the kernel stays free of storage code.</p>
+<div class="scroll"><table class="t">
+  <tr><th>Where</th><th>How a toggle is switched on</th></tr>
+  <tr><td>Desktop app</td><td>A collapsed <i>Experimentella funktioner</i> section in the settings, remembered with the existing <code>saveSetting</code>. Shows a warning that the feature is unfinished.</td></tr>
+  <tr><td>Command line</td><td><code>npm run cli -- import &lt;folder&gt; --feature wordImport</code></td></tr>
+  <tr><td>Tests</td><td>Pass <code>new Set(["wordImport"])</code> in the options.</td></tr>
+</table></div>
+<div class="gh"><div class="chrome">Mock-up: the app's settings with one toggle (Swedish UI)</div><div class="content">
+  <p style="margin:0 0 6px"><b>▾ Experimentella funktioner</b></p>
+  <p class="meta" style="margin:0 0 10px">Funktioner som inte är färdiga än. De kan ge fel resultat. Slå bara på dem om du vill hjälpa till att testa.</p>
+  <label style="display:flex;gap:10px;align-items:flex-start;border:1px solid var(--gh-border);border-radius:6px;padding:10px 12px">
+    <input type="checkbox" disabled style="margin-top:4px">
+    <span><b>Läs ansökningar som Word-filer (.docx)</b><br><span class="meta">Under utveckling · ärende #42</span></span>
+  </label>
+</div></div>
+
+<h3>Rule 9.4: check the toggle in as few places as possible</h3>
+<p>Ideally one <code>if</code> at the edge where the new path starts (for Word import: where submitted files are classified), not scattered through the code. With ports and adapters, the cleanest form is often choosing between two implementations once in the use case, rather than many <code>if</code>s inside them.</p>
+<div class="pair">
+<div class="bad"><h4>Avoid</h4><pre><code>// in five different functions:
+if (features.has("wordImport")) { … }</code></pre></div>
+<div class="good"><h4>Prefer</h4><pre><code>// once, in classify.ts:
+const readable = features.has("wordImport")
+  ? [...PDF_TYPES, ...WORD_TYPES]
+  : PDF_TYPES;</code></pre></div>
+</div>
+
+<h3>Rule 9.5: unfinished code is unreachable when the toggle is off</h3>
+<p>With the toggle off, the app must behave exactly as before: same files read, same workbook, same messages. New ports and adapters may exist and be wired in the composition roots, but nothing calls them unless the toggle is on.</p>
+
+<h3 id="toggle-ci">Rule 9.6: CI tests both states</h3>
+<p>The normal test run uses the defaults (all off), which proves rule 9.5. The feature's own tests switch the toggle on explicitly. Before the toggle is turned on by default, one CI run with every toggle on is added, so the "on" state is tested end to end.</p>
+
+<h3>Rule 9.7: toggles are temporary and are removed</h3>
+<p>Toggles that stay forever become a maze of untested combinations; Fowler calls them inventory with a carrying cost. The lifecycle:</p>
+<ol>
+  <li><b>Added</b>, off by default (first PR).</li>
+  <li><b>Feature built</b> behind it over several PRs.</li>
+  <li><b>Turned on by default</b> in its own small PR, ideally right after a release so it gets a full release of real use.</li>
+  <li><b>Removed</b> in a final PR: delete the registry entry, the <code>if</code>, the old path and the settings line. TypeScript then reports every leftover use as an error.</li>
+</ol>
+<p>A test can warn when a toggle's <code>added</code> date is more than 90 days old, so forgotten toggles show up.</p>
+</section>
+
+<section class="doc" id="word"><h2>Worked example: importing Word applications</h2>
+<p class="sec-level"><span class="difficulty" data-level="3" aria-label="Difficulty 3 of 5"><i></i><i></i><i></i><i></i><i></i><b>Difficulty 3/5</b></span></p><div class="diagram"><div class="canvas">
+<svg viewBox="20 0 390 438" role="img" aria-labelledby="f4t f4d">
+<title id="f4t">The Word import feature as eight pull requests</title><desc id="f4d">Eight pull requests merge into main one after another. Pull requests 1 to 6 keep the wordImport toggle off. Pull request 7 turns it on, and pull request 8 deletes it.</desc>
+<defs><marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="d-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<line x1="40" y1="10" x2="40" y2="426" class="d-edge" style="stroke-width:4"/><text class="d-title" x="40" y="8" text-anchor="middle" style="font-size:12px">main</text><circle class="d-core" cx="40" cy="42" r="7"/><path class="d-edge" d="M68,42 L50,42" marker-end="url(#a4)"/><rect class="d-core" x="70" y="22" width="230" height="40" rx="8"/><text class="d-title" style="font-size:13.5px" x="185.0" y="47.0" text-anchor="middle">PR 1: add wordImport toggle</text><text class="d-text" x="308" y="47">toggle off</text><circle class="d-core" cx="40" cy="94" r="7"/><path class="d-edge" d="M68,94 L50,94" marker-end="url(#a4)"/><rect class="d-core" x="70" y="74" width="230" height="40" rx="8"/><text class="d-title" style="font-size:13.5px" x="185.0" y="99.0" text-anchor="middle">PR 2: WordDocumentReader port</text><text class="d-text" x="308" y="99">toggle off</text><circle class="d-core" cx="40" cy="146" r="7"/><path class="d-edge" d="M68,146 L50,146" marker-end="url(#a4)"/><rect class="d-core" x="70" y="126" width="230" height="40" rx="8"/><text class="d-title" style="font-size:13.5px" x="185.0" y="151.0" text-anchor="middle">PR 3: .docx adapter</text><text class="d-text" x="308" y="151">toggle off</text><circle class="d-core" cx="40" cy="198" r="7"/><path class="d-edge" d="M68,198 L50,198" marker-end="url(#a4)"/><rect class="d-core" x="70" y="178" width="230" height="40" rx="8"/><text class="d-title" style="font-size:13.5px" x="185.0" y="203.0" text-anchor="middle">PR 4: WordTemplateMatcher port</text><text class="d-text" x="308" y="203">toggle off</text><circle class="d-core" cx="40" cy="250" r="7"/><path class="d-edge" d="M68,250 L50,250" marker-end="url(#a4)"/><rect class="d-core" x="70" y="230" width="230" height="40" rx="8"/><text class="d-title" style="font-size:13.5px" x="185.0" y="255.0" text-anchor="middle">PR 5: map answers to rows</text><text class="d-text" x="308" y="255">toggle off</text><circle class="d-core" cx="40" cy="302" r="7"/><path class="d-edge" d="M68,302 L50,302" marker-end="url(#a4)"/><rect class="d-core" x="70" y="282" width="230" height="40" rx="8"/><text class="d-title" style="font-size:13.5px" x="185.0" y="307.0" text-anchor="middle">PR 6: show in import summary</text><text class="d-text" x="308" y="307">toggle off</text><circle class="d-core" cx="40" cy="354" r="7"/><path class="d-edge" d="M68,354 L50,354" marker-end="url(#a4)"/><rect class="d-new" x="70" y="334" width="230" height="40" rx="8"/><text class="d-title" style="font-size:13.5px" x="185.0" y="359.0" text-anchor="middle">PR 7: turn on by default</text><text class="d-text" x="308" y="359">toggle ON</text><circle class="d-core" cx="40" cy="406" r="7"/><path class="d-edge" d="M68,406 L50,406" marker-end="url(#a4)"/><rect class="d-new" x="70" y="386" width="230" height="40" rx="8"/><text class="d-title" style="font-size:13.5px" x="185.0" y="411.0" text-anchor="middle">PR 8: remove the toggle</text><text class="d-text" x="308" y="411">toggle deleted</text>
+</svg></div><div class="legend"><span class="core">merged, hidden behind the toggle</span><span class="new">visible to users</span></div>
+<div class="caption">Figure 5. Each step merges into <code>main</code> on its own. Users notice nothing until PR 7.</div></div>
+<p>Suppose the committee wants to accept applications as Word files (<code>.docx</code>) as well as PDFs. Done as one branch, that is weeks of work and one huge review. Split by the rules above, it becomes a series of PRs, each reviewable in isolation, each leaving <code>main</code> releasable.</p>
+<div class="scroll"><table class="t">
+  <tr><th>#</th><th>PR title</th><th>What it contains</th><th>Visible to users?</th></tr>
+  <tr><td>0</td><td><i>Issue #42</i>: Feature request "Accept applications as Word files"</td><td>The problem, agreed scope, the PR plan below as a task list, the <code>feature-toggle</code> label.</td><td>—</td></tr>
+  <tr><td>1</td><td><code>feat(import): add wordImport feature toggle (off)</code></td><td>The toggle registry (if it does not exist yet) with <code>wordImport</code>; passing enabled features into the import options; a test that import results are unchanged with the toggle off. If this is the first toggle ever, the settings panel and <code>--feature</code> CLI flag come here too.</td><td>No</td></tr>
+  <tr><td>2</td><td><code>feat(import): add WordDocumentReader port with contract test</code></td><td>The port interface (<i>give me paragraphs, tables and form controls of a .docx</i>), its contract in <code>test/contracts/</code>, an in-memory fake for kernel tests. No library yet.</td><td>No</td></tr>
+  <tr><td>3</td><td><code>feat(import): add .docx adapter for WordDocumentReader</code></td><td>The adapter in <code>src/adapters/&lt;library&gt;/</code>, passing the contract; wired in both composition roots; an ADR for the library choice; <code>npm audit</code> clean.</td><td>No</td></tr>
+  <tr><td>4</td><td><code>feat(import): add WordTemplateMatcher port to validate Word applications</code></td><td>A separate port and kernel rule for <i>validity</i>: is this .docx one of our templates, which version, are required answers present? Same pattern as the version codes on PDFs.</td><td>No</td></tr>
+  <tr><td>5</td><td><code>feat(import): map Word answers to applicant rows</code></td><td>Kernel logic that turns the reader's output into the same applicant data as a PDF, reusing existing checks (personnummer, signatures not applicable → a clear warning).</td><td>Only with toggle on</td></tr>
+  <tr><td>6</td><td><code>feat(ui): show Word files in the import summary</code></td><td>UI text and counts in Swedish, screenshots in the PR.</td><td>Only with toggle on</td></tr>
+  <tr><td>7</td><td><code>feat(import): turn on wordImport by default</code></td><td>One-line default change, a CI run with toggles on, release notes, docs updated.</td><td>Yes</td></tr>
+  <tr><td>8</td><td><code>chore(import): remove wordImport toggle</code></td><td>Deletes the toggle and the off path, one release later. Closes #42.</td><td>No change</td></tr>
+</table></div>
+<p>PRs 2–4 do not depend on each other's code and can be reviewed in parallel. Each is small, has its own tests, and can be reverted alone. If the committee changes its mind after PR 5, the toggle simply stays off and the work is removed in one PR, with no user ever having seen it.</p>
+</section>
+
+<section class="doc" id="review"><h2>Reviewing</h2>
+<p class="sec-level"><span class="difficulty" data-level="2" aria-label="Difficulty 2 of 5"><i></i><i></i><i></i><i></i><i></i><b>Difficulty 2/5</b></span></p>
+<p>With one maintainer, the "reviewer" is often the author a day later, or the committee member who reported the issue checking the screenshots. The checklist is the same:</p>
+<ol>
+  <li><b>Does it do one thing</b>, the thing the issue asked for?</li>
+  <li><b>Is it correct?</b> Tests cover the new behaviour; CI is green.</li>
+  <li><b>Does it respect the architecture?</b> (The architecture test catches most violations.)</li>
+  <li><b>Is unfinished work behind a toggle</b> that is off?</li>
+  <li><b>Can a first-year student read it?</b> Names, comments, docs per the <a href="code-documentation-standards.html">documentation standards</a>.</li>
+  <li><b>Is user-facing text in plain Swedish</b> and does it say what to do?</li>
+  <li><b>No personal data, no secrets.</b></li>
+</ol>
+<p>Comment style, following Google's reviewer guide: be kind, explain why, and mark optional points with <code>nit:</code> (a small thing the author may ignore) or <code>suggestion:</code>, so the author knows what blocks the merge. Respond to a review within one working day, or say when you will.</p>
+</section>
+
+<section class="doc" id="data"><h2>Personal data and secrets</h2>
+<p class="sec-level"><span class="difficulty" data-level="1" aria-label="Difficulty 1 of 5"><i></i><i></i><i></i><i></i><i></i><b>Difficulty 1/5</b></span></p>
+<p>Scholarship applications contain names, personnummer, addresses and financial information, which is personal data under GDPR. A public issue or PR is published permanently, and deleting it later does not remove copies.</p>
+<ul>
+  <li><b>Never</b> attach a real application, a real review workbook, or a screenshot showing real applicants to an issue, PR or test fixture.</li>
+  <li>Reproduce bugs with the samples in <code>test/fixtures/exempel</code>, or make a new sample with invented data (e.g. the test personnummer ranges published by Skatteverket).</li>
+  <li>Never commit secrets (tokens, signing certificates). Release signing secrets belong in GitHub's encrypted repository secrets only.</li>
+  <li>If something was published by mistake, contact the maintainer privately at once; on GitHub, a maintainer can delete the comment and ask GitHub Support to purge cached views.</li>
+</ul>
+</section>
+
+<section class="doc" id="files"><h2>Files added in this branch</h2>
+<div class="scroll"><table class="t">
+  <tr><th>File</th><th>Purpose</th></tr>
+  <tr><td><code>CONTRIBUTING.md</code></td><td>Short summary of this report. GitHub links it from the new-issue and new-PR pages.</td></tr>
+  <tr><td><code>.github/pull_request_template.md</code></td><td>The PR template described in section 5.</td></tr>
+  <tr><td><code>.github/ISSUE_TEMPLATE/bug_report.yml</code></td><td>Bug form.</td></tr>
+  <tr><td><code>.github/ISSUE_TEMPLATE/feature_request.yml</code></td><td>Feature form, including the multi-PR plan and toggle question.</td></tr>
+  <tr><td><code>.github/ISSUE_TEMPLATE/improvement.yml</code></td><td>Improvement / refactoring form.</td></tr>
+  <tr><td><code>.github/ISSUE_TEMPLATE/documentation.yml</code></td><td>Documentation form.</td></tr>
+  <tr><td><code>.github/ISSUE_TEMPLATE/config.yml</code></td><td>Turns off blank issues; links to private security reporting.</td></tr>
+  <tr><td><code>.github/labels.yml</code></td><td>The label set from section 3, with colours and descriptions. Creation commands are in <code>CONTRIBUTING.md</code>.</td></tr>
+</table></div>
+<p>The labels must exist in the repository for the issue forms to apply them. They can be created once with the <code>gh</code> commands listed in <code>CONTRIBUTING.md</code>.</p>
+</section>
+
+<section class="doc" id="rollout"><h2>Rollout</h2>
+<ol>
+  <li>Merge the templates and <code>CONTRIBUTING.md</code> (this branch).</li>
+  <li>Create the labels (one-time, commands in <code>CONTRIBUTING.md</code>).</li>
+  <li>Turn on the repository settings in section 8 (one-time, by the owner).</li>
+  <li>Small CI PRs from section 8, one at a time.</li>
+  <li>Add the toggle registry with the first feature that needs it, not before. A registry with no toggles is code without a user.</li>
+</ol>
+</section>
+
+<section class="doc" id="sources"><h2>Sources</h2>
+<ul class="sources">
+  <li>Google Engineering Practices, <a href="https://google.github.io/eng-practices/review/developer/small-cls.html">Small CLs</a>, <a href="https://google.github.io/eng-practices/review/reviewer/standard.html">The standard of code review</a> and <a href="https://google.github.io/eng-practices/review/reviewer/looking-for">What to look for in a code review</a>.</li>
+  <li>Pete Hodgson, <a href="https://martinfowler.com/articles/feature-toggles.html">Feature Toggles (aka Feature Flags)</a>, martinfowler.com; Martin Fowler, <a href="https://martinfowler.com/bliki/FeatureFlag.html">Feature Flag</a>.</li>
+  <li>Paul Hammant et al., <a href="https://trunkbaseddevelopment.com">trunkbaseddevelopment.com</a>, including <a href="https://trunkbaseddevelopment.com/short-lived-feature-branches/">Short-lived feature branches</a> and <a href="https://trunkbaseddevelopment.com/branch-by-abstraction/">Branch by abstraction</a>.</li>
+  <li>Atlassian, <a href="https://www.atlassian.com/continuous-delivery/continuous-integration/trunk-based-development">Trunk-based development</a>.</li>
+  <li><a href="https://www.conventionalcommits.org/en/v1.0.0/">Conventional Commits 1.0.0</a>.</li>
+  <li>GitHub Docs, <a href="https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/syntax-for-issue-forms">Syntax for issue forms</a>.</li>
+  <li>Nicole Forsgren, Jez Humble, Gene Kim, <i>Accelerate</i> (2018): trunk-based development and continuous integration as capabilities linked to delivery performance.</li>
+</ul>
+</section>
+
+</main>
+<footer class="f">Stipendieverktyg · Contribution standards · 2026-12-09</footer>
+</body>
+</html>
