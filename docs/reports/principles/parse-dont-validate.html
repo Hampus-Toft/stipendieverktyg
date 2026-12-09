@@ -1,0 +1,92 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parse, don&#x27;t validate · Stipendieverktyg reports</title>
+<style>
+:root{--bg:#fbfbfa;--fg:#1d2330;--muted:#5a6270;--card:#fff;--line:#e2e5ea;--accent:#1f4e8c;--accent-soft:#e8eef8;
+--good:#1e7a46;--good-soft:#e6f4ec;--bad:#a1302a;--bad-soft:#fbeceb;--warn:#8a5a00;--warn-soft:#fdf3dc;--code:#f3f4f6;}
+@media (prefers-color-scheme:dark){:root{--bg:#14171c;--fg:#e6e8ec;--muted:#a0a8b6;--card:#1b1f26;--line:#2c323c;--accent:#8db4ff;
+--accent-soft:#1d2a40;--good:#6fd39b;--good-soft:#16291f;--bad:#ff8f86;--bad-soft:#331a19;--warn:#f0c36a;--warn-soft:#30260f;--code:#222731;}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:980px;margin:0 auto;padding:2rem 1.25rem 4rem}
+nav.crumbs{font-size:.85rem;color:var(--muted);margin-bottom:1rem}
+nav.crumbs a{color:var(--accent)}
+h1{font-size:2rem;line-height:1.2;margin:.2rem 0 .4rem}
+h2{font-size:1.35rem;margin:2.4rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--line)}
+h3{font-size:1.08rem;margin:1.6rem 0 .4rem}
+p.lead{font-size:1.1rem;color:var(--muted);margin-top:0}
+a{color:var(--accent)}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.88em;background:var(--code);padding:.08em .32em;border-radius:4px}
+pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:.85rem 1rem;overflow-x:auto;font-size:.84rem;line-height:1.5;margin:.6rem 0}
+pre code{background:none;padding:0;font-size:inherit}
+.meta{display:flex;flex-wrap:wrap;gap:.5rem;margin:.8rem 0 1.4rem}
+.badge{display:inline-block;font-size:.78rem;font-weight:600;padding:.18rem .6rem;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.badge.high{background:var(--bad-soft);color:var(--bad)}.badge.med{background:var(--warn-soft);color:var(--warn)}.badge.low{background:var(--good-soft);color:var(--good)}
+.tldr{background:var(--accent-soft);border-left:4px solid var(--accent);border-radius:6px;padding:.9rem 1.1rem;margin:1rem 0}
+.tldr p{margin:.3rem 0}
+.callout{border-radius:6px;padding:.75rem 1rem;margin:1rem 0;border-left:4px solid}
+.callout.note{background:var(--accent-soft);border-color:var(--accent)}
+.callout.warn{background:var(--warn-soft);border-color:var(--warn)}
+.callout.bad{background:var(--bad-soft);border-color:var(--bad)}
+.callout.good{background:var(--good-soft);border-color:var(--good)}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0}
+@media (max-width:820px){.compare{grid-template-columns:1fr}}
+.compare>div{min-width:0}
+.compare .label{font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.compare .before .label{color:var(--bad)}.compare .after .label{color:var(--good)}
+.compare .before pre{border-left:4px solid var(--bad)}.compare .after pre{border-left:4px solid var(--good)}
+table{border-collapse:collapse;width:100%;margin:.8rem 0;font-size:.92rem}
+th,td{border:1px solid var(--line);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--accent-soft)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:.9rem;margin:1rem 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:.9rem 1rem}
+.card h3{margin:.1rem 0 .3rem;font-size:1rem}
+.card p{margin:.3rem 0;font-size:.92rem;color:var(--muted)}
+ol.prs{list-style:none;padding:0;counter-reset:pr}
+ol.prs>li{counter-increment:pr;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.7rem 1rem .7rem 3.2rem;margin:.6rem 0;position:relative}
+ol.prs>li::before{content:"PR " counter(pr);position:absolute;left:.7rem;top:.75rem;font-size:.72rem;font-weight:700;color:var(--accent)}
+ol.prs>li strong{display:block}
+.diagram{display:flex;flex-wrap:wrap;align-items:stretch;gap:.6rem;margin:1rem 0}
+.diagram .box{flex:1 1 150px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.6rem .8rem;font-size:.88rem}
+.diagram .box b{display:block;margin-bottom:.2rem}
+.diagram .arrow{align-self:center;color:var(--muted);font-weight:700}
+.diagram .box.core{border:2px solid var(--accent)}
+.diagram .box.edge{border-style:dashed}
+.layers{margin:1rem 0;display:grid;gap:.4rem}
+.layers div{border:1px solid var(--line);border-radius:8px;padding:.5rem .8rem;background:var(--card);font-size:.9rem}
+.layers div.core{border:2px solid var(--accent);background:var(--accent-soft)}
+footer{margin-top:3rem;font-size:.82rem;color:var(--muted);border-top:1px solid var(--line);padding-top:1rem}
+ul.sources li{margin:.2rem 0}
+kbd{font-family:inherit;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 .3em;font-size:.85em}
+@media print{body{background:#fff}main{max-width:none}pre{white-space:pre-wrap}}
+</style></head><body><main>
+<nav class="crumbs"><a href="index.html">Coding principles</a> / Parse, don't validate</nav>
+<h1>Parse, don&#x27;t validate</h1>
+<p class="lead">A principle from the typed functional-programming world that fits TypeScript very well.</p>
+<div class="meta"><span class="badge ">Group: Data and types</span></div>
+
+<h2>What it says</h2><p>Alexis King (2019): a <em>validator</em> checks input and returns nothing useful (or a boolean), so later code must trust that the check happened. A <em>parser</em> checks input and returns a more precise type, so the knowledge that the data is valid is carried in the type. "Make illegal states unrepresentable" is the companion idea.</p>
+<h2>Why it matters for this project</h2><p>The program's inputs are messy: a hand-edited Excel workbook, PDFs signed by third-party software, phone photos. Parsing them once into precise types concentrates all the messy-input handling in a few files, and lets the rest of the code be simple and trust its data.</p>
+<h2>Where the code already follows it</h2><ul><li>The template index is typed (<code>TemplateEntry</code>, <code>FieldPlacement</code>) and the importer works with those types.</li>
+<li><code>parseQrPayload</code> returns a typed value or <code>null</code>.</li>
+<li>Adapters turn library output into typed port data (<code>SignatureFacts</code>, <code>TextRun</code>).</li></ul>
+<h2>Where it does not, yet</h2><ul><li>Definitions are <em>validated</em> (<code>validateForm</code> returns error strings) but stay <code>Record&lt;string, string&gt;</code>; the layout parses cells again with its own defaults.</li>
+<li><code>validateForm</code> mutates its input (<code>r.typ = typ</code>) and the layout relies on that hidden step.</li>
+<li><code>readTemplateIndex</code> casts <code>JSON.parse</code> output to <code>TemplateIndex</code> without checking it.</li>
+<li><code>FileReport</code> allows impossible combinations (both <code>form</code> and <code>paperPages</code>, <code>kind</code> as free text).</li></ul>
+<h2>How to apply it here</h2><div class="compare"><div class="before"><div class="label">Today</div><pre><code class="language-ts">const errs = defs.forms.flatMap((f) =&gt; validateForm(f, defs.stip));
+if (errs.length) throw new DefinitionError(...);
+// later, deep in the layout:
+const n = Math.trunc(num(r.rader, 3, where));</code></pre></div><div class="after"><div class="label">Proposed</div><pre><code class="language-ts">const parsed = parseDefinitions(sheets);
+if (!parsed.ok) throw definitionErrors(parsed.problems);
+// later: row is a TableRow, row.rows is a number
+for (let i = 1; i &lt;= row.rows; i++) { ... }</code></pre></div></div>
+<p>Use discriminated unions for results that have different shapes, and branded types (<code>FieldKey</code>) for strings that must have passed a check. For JSON from disk, a small hand-written parser (or a schema library such as Zod or Valibot inside an adapter) turns <code>unknown</code> into <code>TemplateIndex</code> with a friendly error.</p>
+<h2>When not to push it further</h2><p>Do not create a branded type for every string. Use them where a mistake is likely and costly (field keys, version codes), not for free text such as labels.</p>
+<h2>Checklist for reviewers</h2><ul><li>Is untrusted input (workbook, JSON, PDF data) checked once and turned into a precise type?</li>
+<li>Does any code re-check something the type already guarantees?</li>
+<li>Can the new type represent a state that should be impossible?</li></ul>
+<h2>Related refactoring reports</h2><p><a href="../refactoring/03-typed-form-definitions.html">R03 Typed definitions</a>, <a href="../refactoring/06-import-pipeline.html">R06 Import pipeline</a>, <a href="../refactoring/08-errors-and-file-access.html">R08 Errors</a></p>
+
+<h2 id="sources">Sources and further reading</h2><ul class="sources"><li><a href="https://lexi-lambda.github.io/blog/2019/11/05/parse-don-t-validate/">Alexis King – Parse, don&#x27;t validate (2019)</a></li><li><a href="https://www.typescriptlang.org/docs/handbook/2/narrowing.html">TypeScript Handbook – Narrowing</a></li></ul>
+<footer>Part of the Stipendieverktyg design reports (December 2026). Line numbers refer to the <code>tauri-app</code> branch at commit <code>1ea6255</code>. These are proposals for discussion, not decisions.</footer></main></body></html>

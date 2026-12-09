@@ -1,0 +1,158 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>R06 · Restructure the import into a pipeline of file readers · Stipendieverktyg reports</title>
+<style>
+:root{--bg:#fbfbfa;--fg:#1d2330;--muted:#5a6270;--card:#fff;--line:#e2e5ea;--accent:#1f4e8c;--accent-soft:#e8eef8;
+--good:#1e7a46;--good-soft:#e6f4ec;--bad:#a1302a;--bad-soft:#fbeceb;--warn:#8a5a00;--warn-soft:#fdf3dc;--code:#f3f4f6;}
+@media (prefers-color-scheme:dark){:root{--bg:#14171c;--fg:#e6e8ec;--muted:#a0a8b6;--card:#1b1f26;--line:#2c323c;--accent:#8db4ff;
+--accent-soft:#1d2a40;--good:#6fd39b;--good-soft:#16291f;--bad:#ff8f86;--bad-soft:#331a19;--warn:#f0c36a;--warn-soft:#30260f;--code:#222731;}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:980px;margin:0 auto;padding:2rem 1.25rem 4rem}
+nav.crumbs{font-size:.85rem;color:var(--muted);margin-bottom:1rem}
+nav.crumbs a{color:var(--accent)}
+h1{font-size:2rem;line-height:1.2;margin:.2rem 0 .4rem}
+h2{font-size:1.35rem;margin:2.4rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--line)}
+h3{font-size:1.08rem;margin:1.6rem 0 .4rem}
+p.lead{font-size:1.1rem;color:var(--muted);margin-top:0}
+a{color:var(--accent)}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.88em;background:var(--code);padding:.08em .32em;border-radius:4px}
+pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:.85rem 1rem;overflow-x:auto;font-size:.84rem;line-height:1.5;margin:.6rem 0}
+pre code{background:none;padding:0;font-size:inherit}
+.meta{display:flex;flex-wrap:wrap;gap:.5rem;margin:.8rem 0 1.4rem}
+.badge{display:inline-block;font-size:.78rem;font-weight:600;padding:.18rem .6rem;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.badge.high{background:var(--bad-soft);color:var(--bad)}.badge.med{background:var(--warn-soft);color:var(--warn)}.badge.low{background:var(--good-soft);color:var(--good)}
+.tldr{background:var(--accent-soft);border-left:4px solid var(--accent);border-radius:6px;padding:.9rem 1.1rem;margin:1rem 0}
+.tldr p{margin:.3rem 0}
+.callout{border-radius:6px;padding:.75rem 1rem;margin:1rem 0;border-left:4px solid}
+.callout.note{background:var(--accent-soft);border-color:var(--accent)}
+.callout.warn{background:var(--warn-soft);border-color:var(--warn)}
+.callout.bad{background:var(--bad-soft);border-color:var(--bad)}
+.callout.good{background:var(--good-soft);border-color:var(--good)}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0}
+@media (max-width:820px){.compare{grid-template-columns:1fr}}
+.compare>div{min-width:0}
+.compare .label{font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.compare .before .label{color:var(--bad)}.compare .after .label{color:var(--good)}
+.compare .before pre{border-left:4px solid var(--bad)}.compare .after pre{border-left:4px solid var(--good)}
+table{border-collapse:collapse;width:100%;margin:.8rem 0;font-size:.92rem}
+th,td{border:1px solid var(--line);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--accent-soft)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:.9rem;margin:1rem 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:.9rem 1rem}
+.card h3{margin:.1rem 0 .3rem;font-size:1rem}
+.card p{margin:.3rem 0;font-size:.92rem;color:var(--muted)}
+ol.prs{list-style:none;padding:0;counter-reset:pr}
+ol.prs>li{counter-increment:pr;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.7rem 1rem .7rem 3.2rem;margin:.6rem 0;position:relative}
+ol.prs>li::before{content:"PR " counter(pr);position:absolute;left:.7rem;top:.75rem;font-size:.72rem;font-weight:700;color:var(--accent)}
+ol.prs>li strong{display:block}
+.diagram{display:flex;flex-wrap:wrap;align-items:stretch;gap:.6rem;margin:1rem 0}
+.diagram .box{flex:1 1 150px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.6rem .8rem;font-size:.88rem}
+.diagram .box b{display:block;margin-bottom:.2rem}
+.diagram .arrow{align-self:center;color:var(--muted);font-weight:700}
+.diagram .box.core{border:2px solid var(--accent)}
+.diagram .box.edge{border-style:dashed}
+.layers{margin:1rem 0;display:grid;gap:.4rem}
+.layers div{border:1px solid var(--line);border-radius:8px;padding:.5rem .8rem;background:var(--card);font-size:.9rem}
+.layers div.core{border:2px solid var(--accent);background:var(--accent-soft)}
+footer{margin-top:3rem;font-size:.82rem;color:var(--muted);border-top:1px solid var(--line);padding-top:1rem}
+ul.sources li{margin:.2rem 0}
+kbd{font-family:inherit;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 .3em;font-size:.85em}
+@media print{body{background:#fff}main{max-width:none}pre{white-space:pre-wrap}}
+</style></head><body><main>
+<nav class="crumbs"><a href="index.html">Refactoring reports</a> / R06</nav>
+<h1>R06 · Restructure the import into a pipeline of file readers</h1>
+<p class="lead">Importing is the part of the app that will grow most (Word files, new attachment types, better scan reading). Today every new kind of input means editing the middle of one 200-line file.</p>
+<div class="meta"><span class="badge high">Impact: high</span><span class="badge ">Effort: medium–high</span><span class="badge med">Risk: medium</span></div>
+
+<div class="tldr"><p><strong>In short:</strong> make the import a clear pipeline: <em>detect</em> what a file is → hand it to the <em>reader</em> for that kind → <em>check</em> the result → <em>summarise</em> per applicant → <em>write</em> the workbook. Each reader implements one small interface, and the result is a discriminated union instead of a mutable object with optional parts.</p></div>
+
+<h2>Where we are today</h2>
+<ul>
+<li><code>inspectFile.ts</code> builds a <code>FileReport</code> object and then mutates it in several places (<code>report.kind = …</code>, <code>report.note = …</code>, <code>report.paperPages.push</code>, <code>report.noteIsWarning = …</code>). Which fields are meaningful depends on which branch ran.</li>
+<li><code>FileReport</code> has a <code>form</code> (digital), a <code>paperPages</code> array (scan) and a <code>kind: string</code> that is either a form id, an attachment key or a Swedish word such as <code>"bild"</code>. The type allows impossible combinations.</li>
+<li>One PDF is parsed four times by different libraries (text inspector, field reader, signature inspector, rasterizer), and for flattened forms the rasterizer is opened again <em>for every page</em> that has tick boxes (<code>inspectFile.ts:184</code>).</li>
+<li>Errors are swallowed with bare <code>catch {}</code> (lines 97, 111), so a developer debugging "fields could not be read" has nothing to go on.</li>
+<li><code>applicant.ts</code> imports <code>tickWarnings</code> from <code>inspectFile.ts</code>: two steps of the pipeline depend on each other sideways.</li>
+</ul>
+
+<h2>Proposal</h2>
+<div class="diagram">
+<div class="box"><b>1. Collect</b>walk applicant folders</div><div class="arrow">→</div>
+<div class="box"><b>2. Detect</b>what is this file?</div><div class="arrow">→</div>
+<div class="box core"><b>3. Read</b>one reader per kind</div><div class="arrow">→</div>
+<div class="box"><b>4. Check</b>rules on the answers</div><div class="arrow">→</div>
+<div class="box"><b>5. Summarise</b>per applicant</div><div class="arrow">→</div>
+<div class="box edge"><b>6. Write</b>review workbook</div>
+</div>
+
+<h3>A typed result</h3>
+<pre><code class="language-ts">export type FileResult =
+  | { kind: &quot;digitalForm&quot;; file: FileRef; template: TemplateEntry; answers: Answers;
+      filledHow: &quot;fillable&quot; | &quot;flattened&quot;; signatures: SignatureSummary[]; overflowing: FieldKey[] }
+  | { kind: &quot;paperForm&quot;;  file: FileRef; pages: ScannedPage[]; problems: Warning[] }
+  | { kind: &quot;attachment&quot;; file: FileRef; attachmentKind: string; signatures: SignatureSummary[] }
+  | { kind: &quot;oldForm&quot;;    file: FileRef; formKind: string }
+  | { kind: &quot;unknownFormVersion&quot;; file: FileRef; formId: string; versionCode: string }
+  | { kind: &quot;needsReview&quot;; file: FileRef; reason: &quot;image&quot; | &quot;scanWithoutMarks&quot; | &quot;otherFileType&quot; | &quot;unreadable&quot; | &quot;unrecognised&quot;;
+      detail?: string };</code></pre>
+<p>Every later step uses a <code>switch (result.kind)</code>, and the compiler checks every case is handled. "What does the overview show for a scanned PDF without markers?" has one obvious place to look.</p>
+
+<h3>Readers behind one interface</h3>
+<pre><code class="language-ts">export interface FileReader {
+  /** Cheap check: can this reader handle the file? (extension, footer code, has fields …) */
+  accepts(file: OpenedFile): boolean;
+  /** Reads the file. Never throws for a bad file; returns a needsReview result instead. */
+  read(file: OpenedFile, ctx: ImportContext): Promise&lt;FileResult&gt;;
+}
+
+// Tried in order; first that accepts wins.
+export const READERS: FileReader[] = [
+  fillableFormReader,     // our form, fields still have values
+  flattenedFormReader,    // our form, flattened by eduSign
+  scannedPdfReader,       // PDF without text → treat pages as photos
+  imageReader,            // .jpg/.png → paper form via markers + QR
+  attachmentReader,       // keyword classification
+  fallbackReader,         // needsReview
+];</code></pre>
+<p>This is the extension point the Word-document feature needs: a <code>wordFormReader</code> becomes one more entry, developed behind a feature toggle, without touching the other readers. The same goes for HEIC photos.</p>
+
+<h3>Open each file once</h3>
+<p>Introduce an <code>OpenedFile</code> that lazily opens and caches each library's view of the bytes, and closes everything at the end:</p>
+<pre><code class="language-ts">export class OpenedFile {
+  constructor(readonly ref: FileRef, readonly bytes: Uint8Array, private readonly ports: ImportPorts) {}
+  text = once(() =&gt; this.ports.textInspector.open(this.bytes));
+  raster = once(() =&gt; this.ports.rasterizer.open(this.bytes));
+  fields = once(() =&gt; this.ports.fieldReader.readFields(this.bytes));
+  signatures = once(() =&gt; this.ports.signatures.inspect(this.bytes));
+  async close() { await Promise.all([this.text.ifCreated((d) =&gt; d.close()), this.raster.ifCreated((d) =&gt; d.close())]); }
+}</code></pre>
+<p>This lives in the kernel (it only uses ports), and fixes the "open the rasterizer per page" cost without changing any port.</p>
+
+<h3>Keep the failure reason</h3>
+<div class="compare"><div class="before"><div class="label">Today</div><pre><code class="language-ts">try {
+  report.form = await readDigitalForm(...);
+} catch {
+  report.note = &quot;blankettens fält kunde inte läsas – granska manuellt&quot;;
+}</code></pre></div><div class="after"><div class="label">Proposed</div><pre><code class="language-ts">try {
+  return await readDigitalForm(file, ctx);
+} catch (error) {
+  ctx.log.debug(&quot;reading fields failed&quot;, { file: file.ref.name, error });
+  return needsReview(file, &quot;unreadable&quot;, errorName(error));
+}</code></pre></div></div>
+
+<h2>Plan as small pull requests</h2>
+<ol class="prs">
+<li><strong>Introduce <code>OpenedFile</code></strong> and use it inside today's <code>inspectFile</code> (performance fix, no structural change).</li>
+<li><strong>Add the <code>FileResult</code> union</strong> and an adapter function from today's <code>FileReport</code>, so later steps can switch over one at a time.</li>
+<li><strong>Extract readers</strong> one by one (image, scanned PDF, fillable, flattened, attachment). Each PR moves code and adds unit tests for that reader.</li>
+<li><strong>Switch <code>applicant.ts</code> and <code>reviewBook.ts</code></strong> to <code>FileResult</code>; delete <code>FileReport</code>.</li>
+<li><strong>Move value checks</strong> (<code>typedValueWarnings</code>, <code>tickWarnings</code>) to a <code>checks/</code> folder so <code>applicant.ts</code> no longer imports from <code>inspectFile.ts</code>.</li>
+</ol>
+<p>Behaviour is unchanged (same rows, same warnings), so the existing import tests guard each PR and no toggle is required. New readers built later (Word, HEIC) <em>are</em> features and go behind toggles.</p>
+
+<h2>Principles involved</h2>
+<p><a href="../principles/single-responsibility.html">SRP</a>, <a href="../principles/open-closed.html">Open/closed</a>, <a href="../principles/functional-core-imperative-shell.html">Functional core, imperative shell</a>, <a href="../principles/parse-dont-validate.html">Parse, don't validate</a> (the union makes impossible states unrepresentable).</p>
+
+<h2 id="sources">Sources and further reading</h2><ul class="sources"><li><a href="https://refactoring.guru/replace-conditional-with-polymorphism">Refactoring.guru – Replace Conditional with Polymorphism</a></li><li><a href="https://www.typescriptlang.org/docs/handbook/2/narrowing.html">TypeScript Handbook – Narrowing (discriminated unions, exhaustiveness)</a></li></ul>
+<footer>Part of the Stipendieverktyg design reports (December 2026). Line numbers refer to the <code>tauri-app</code> branch at commit <code>1ea6255</code>. These are proposals for discussion, not decisions.</footer></main></body></html>

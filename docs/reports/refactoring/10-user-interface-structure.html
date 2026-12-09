@@ -1,0 +1,128 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>R10 · Give the user interface a structure · Stipendieverktyg reports</title>
+<style>
+:root{--bg:#fbfbfa;--fg:#1d2330;--muted:#5a6270;--card:#fff;--line:#e2e5ea;--accent:#1f4e8c;--accent-soft:#e8eef8;
+--good:#1e7a46;--good-soft:#e6f4ec;--bad:#a1302a;--bad-soft:#fbeceb;--warn:#8a5a00;--warn-soft:#fdf3dc;--code:#f3f4f6;}
+@media (prefers-color-scheme:dark){:root{--bg:#14171c;--fg:#e6e8ec;--muted:#a0a8b6;--card:#1b1f26;--line:#2c323c;--accent:#8db4ff;
+--accent-soft:#1d2a40;--good:#6fd39b;--good-soft:#16291f;--bad:#ff8f86;--bad-soft:#331a19;--warn:#f0c36a;--warn-soft:#30260f;--code:#222731;}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:980px;margin:0 auto;padding:2rem 1.25rem 4rem}
+nav.crumbs{font-size:.85rem;color:var(--muted);margin-bottom:1rem}
+nav.crumbs a{color:var(--accent)}
+h1{font-size:2rem;line-height:1.2;margin:.2rem 0 .4rem}
+h2{font-size:1.35rem;margin:2.4rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--line)}
+h3{font-size:1.08rem;margin:1.6rem 0 .4rem}
+p.lead{font-size:1.1rem;color:var(--muted);margin-top:0}
+a{color:var(--accent)}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.88em;background:var(--code);padding:.08em .32em;border-radius:4px}
+pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:.85rem 1rem;overflow-x:auto;font-size:.84rem;line-height:1.5;margin:.6rem 0}
+pre code{background:none;padding:0;font-size:inherit}
+.meta{display:flex;flex-wrap:wrap;gap:.5rem;margin:.8rem 0 1.4rem}
+.badge{display:inline-block;font-size:.78rem;font-weight:600;padding:.18rem .6rem;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.badge.high{background:var(--bad-soft);color:var(--bad)}.badge.med{background:var(--warn-soft);color:var(--warn)}.badge.low{background:var(--good-soft);color:var(--good)}
+.tldr{background:var(--accent-soft);border-left:4px solid var(--accent);border-radius:6px;padding:.9rem 1.1rem;margin:1rem 0}
+.tldr p{margin:.3rem 0}
+.callout{border-radius:6px;padding:.75rem 1rem;margin:1rem 0;border-left:4px solid}
+.callout.note{background:var(--accent-soft);border-color:var(--accent)}
+.callout.warn{background:var(--warn-soft);border-color:var(--warn)}
+.callout.bad{background:var(--bad-soft);border-color:var(--bad)}
+.callout.good{background:var(--good-soft);border-color:var(--good)}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0}
+@media (max-width:820px){.compare{grid-template-columns:1fr}}
+.compare>div{min-width:0}
+.compare .label{font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.compare .before .label{color:var(--bad)}.compare .after .label{color:var(--good)}
+.compare .before pre{border-left:4px solid var(--bad)}.compare .after pre{border-left:4px solid var(--good)}
+table{border-collapse:collapse;width:100%;margin:.8rem 0;font-size:.92rem}
+th,td{border:1px solid var(--line);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--accent-soft)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:.9rem;margin:1rem 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:.9rem 1rem}
+.card h3{margin:.1rem 0 .3rem;font-size:1rem}
+.card p{margin:.3rem 0;font-size:.92rem;color:var(--muted)}
+ol.prs{list-style:none;padding:0;counter-reset:pr}
+ol.prs>li{counter-increment:pr;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.7rem 1rem .7rem 3.2rem;margin:.6rem 0;position:relative}
+ol.prs>li::before{content:"PR " counter(pr);position:absolute;left:.7rem;top:.75rem;font-size:.72rem;font-weight:700;color:var(--accent)}
+ol.prs>li strong{display:block}
+.diagram{display:flex;flex-wrap:wrap;align-items:stretch;gap:.6rem;margin:1rem 0}
+.diagram .box{flex:1 1 150px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.6rem .8rem;font-size:.88rem}
+.diagram .box b{display:block;margin-bottom:.2rem}
+.diagram .arrow{align-self:center;color:var(--muted);font-weight:700}
+.diagram .box.core{border:2px solid var(--accent)}
+.diagram .box.edge{border-style:dashed}
+.layers{margin:1rem 0;display:grid;gap:.4rem}
+.layers div{border:1px solid var(--line);border-radius:8px;padding:.5rem .8rem;background:var(--card);font-size:.9rem}
+.layers div.core{border:2px solid var(--accent);background:var(--accent-soft)}
+footer{margin-top:3rem;font-size:.82rem;color:var(--muted);border-top:1px solid var(--line);padding-top:1rem}
+ul.sources li{margin:.2rem 0}
+kbd{font-family:inherit;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 .3em;font-size:.85em}
+@media print{body{background:#fff}main{max-width:none}pre{white-space:pre-wrap}}
+</style></head><body><main>
+<nav class="crumbs"><a href="index.html">Refactoring reports</a> / R10</nav>
+<h1>R10 · Give the user interface a structure</h1>
+<p class="lead">The window is small today (one file, 144 lines), which is the right moment to give it a shape before features such as an applicant list, settings or Word import make it grow.</p>
+<div class="meta"><span class="badge med">Impact: medium</span><span class="badge ">Effort: low–medium</span><span class="badge low">Risk: low</span></div>
+
+<div class="tldr"><p><strong>In short:</strong> keep vanilla TypeScript (no framework to learn or update), but separate <em>state</em> (project folder, running job, last result), <em>views</em> (functions that turn state into DOM nodes) and <em>actions</em> (what a button does). Replace <code>innerHTML</code> string building with a tiny <code>h()</code> helper so escaping can never be forgotten.</p></div>
+
+<h2>Where we are today</h2>
+<ul>
+<li><code>ui/main.ts</code> creates the ports, reads settings, defines the reporter, wires four buttons, formats errors and renders two result tables as HTML strings.</li>
+<li>Results are built with template strings and <code>innerHTML</code> (three places). Every interpolation must remember <code>escapeHtml</code>; <code>renderBuild</code> interpolates <code>b.hash</code> and <code>b.pages</code> without escaping. They are safe today because they are numbers and hex, but the pattern relies on everyone remembering.</li>
+<li>State lives in module-level variables (<code>projectDir</code>) and in the DOM (<code>disabled</code> flags, checkbox state).</li>
+<li>The Tauri dialog plugin is imported directly in the UI, which <code>ARCHITECTURE.md</code> lists as one of the places to change if Tauri ever goes.</li>
+</ul>
+
+<h2>Proposal</h2>
+<div class="layers">
+<div><b>ui/main.ts</b> – start-up only: load config, create ports, mount the app</div>
+<div><b>ui/state.ts</b> – <code>AppState</code> and a tiny store: <code>get()</code>, <code>update(fn)</code>, <code>subscribe(fn)</code></div>
+<div><b>ui/actions.ts</b> – <code>chooseProject</code>, <code>createProject</code>, <code>build</code>, <code>importTerm</code>: call use cases, update state</div>
+<div><b>ui/views/*.ts</b> – <code>projectCard(state)</code>, <code>buildCard(state)</code>, <code>importCard(state)</code>, <code>logView(state)</code>: return DOM nodes</div>
+<div><b>ui/dom.ts</b> – <code>h(tag, props, ...children)</code>: creates elements, text is always a text node</div>
+<div class="core"><b>FolderPicker port</b> – the folder dialog behind a port, so the UI does not import Tauri</div>
+</div>
+<div class="compare"><div class="before"><div class="label">Today</div><pre><code class="language-ts">function renderImport(res: ImportResult): string {
+  const rows = res.applicants
+    .map((a) =&gt; `&lt;tr&gt;&lt;td&gt;${escapeHtml(a.folder)}&lt;/td&gt;`
+      + `&lt;td&gt;${escapeHtml(a.forms.join(&quot;, &quot;) || &quot;–&quot;)}&lt;/td&gt;`
+      + `&lt;td class=&quot;${a.warnings.length ? &quot;warn&quot; : &quot;ok&quot;}&quot;&gt;`
+      + `${a.warnings.map(escapeHtml).join(&quot;&lt;br&gt;&quot;)
+          || &quot;Inga varningar&quot;}&lt;/td&gt;&lt;/tr&gt;`)
+    .join(&quot;&quot;);
+  return `&lt;p&gt;Klart. ...&lt;/p&gt;&lt;table&gt;...${rows}&lt;/table&gt;`;
+}</code></pre></div><div class="after"><div class="label">Proposed</div><pre><code class="language-ts">export function importResult(res: ImportResult): Node {
+  return h(&quot;div&quot;, {},
+    h(&quot;p&quot;, {}, &quot;Klart. Resultatet finns i &quot;, h(&quot;code&quot;, {}, res.workbookPath)),
+    h(&quot;table&quot;, {},
+      h(&quot;tr&quot;, {}, h(&quot;th&quot;, {}, &quot;Sökande&quot;), h(&quot;th&quot;, {}, &quot;Blanketter&quot;), h(&quot;th&quot;, {}, &quot;Varningar&quot;)),
+      ...res.applicants.map((a) =&gt; h(&quot;tr&quot;, {},
+        h(&quot;td&quot;, {}, a.folder),
+        h(&quot;td&quot;, {}, a.forms.join(&quot;, &quot;) || &quot;–&quot;),
+        h(&quot;td&quot;, { class: a.warnings.length ? &quot;warn&quot; : &quot;ok&quot; },
+          a.warnings.length ? list(a.warnings) : &quot;Inga varningar&quot;)))));
+}</code></pre></div></div>
+<p>Strings passed to <code>h()</code> become text nodes, so escaping is automatic. Views are plain functions of state, so they can be unit-tested in Node with a DOM shim without starting Chrome.</p>
+
+<h3>Why not a framework?</h3>
+<p>React, Svelte or Vue would bring a build plugin, a component model and a release cadence that a volunteer maintainer has to keep up with, for a window with four cards. The <code>h()</code> helper is about 20 lines. If the UI ever grows into a real application (applicant list with filtering, inline review), re-evaluate; the state/views/actions split makes moving to a framework mechanical.</p>
+
+<h3>Accessibility checks while we are here</h3>
+<ul><li>Status messages ("Arbetar…", results) in an <code>aria-live="polite"</code> region, like the log already is.</li>
+<li>Disabled buttons get a visible reason ("Välj en projektmapp först").</li>
+<li>Errors focus the error box so screen readers announce them.</li></ul>
+
+<h2>Plan as small pull requests</h2>
+<ol class="prs">
+<li><strong>Add <code>h()</code> and convert the three <code>innerHTML</code> renderers</strong>; remove <code>escapeHtml</code>.</li>
+<li><strong>Introduce <code>AppState</code> and actions</strong>; views subscribe to state.</li>
+<li><strong><code>FolderPicker</code> port</strong> with a Tauri adapter; the UI stops importing Tauri.</li>
+<li><strong>Accessibility tweaks</strong>, verified with the existing Playwright smoke test plus an axe-core check if wanted.</li>
+</ol>
+
+<h2>Principles involved</h2>
+<p><a href="../principles/separation-of-concerns.html">Separation of concerns</a>, <a href="../principles/kiss.html">KISS</a>, <a href="../principles/yagni.html">YAGNI</a> (no framework yet), <a href="../principles/dependency-inversion.html">Dependency inversion</a> (folder picker port).</p>
+
+<footer>Part of the Stipendieverktyg design reports (December 2026). Line numbers refer to the <code>tauri-app</code> branch at commit <code>1ea6255</code>. These are proposals for discussion, not decisions.</footer></main></body></html>

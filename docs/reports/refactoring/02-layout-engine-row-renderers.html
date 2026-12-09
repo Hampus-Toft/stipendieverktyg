@@ -1,0 +1,173 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>R02 · Split the layout engine into row renderers · Stipendieverktyg reports</title>
+<style>
+:root{--bg:#fbfbfa;--fg:#1d2330;--muted:#5a6270;--card:#fff;--line:#e2e5ea;--accent:#1f4e8c;--accent-soft:#e8eef8;
+--good:#1e7a46;--good-soft:#e6f4ec;--bad:#a1302a;--bad-soft:#fbeceb;--warn:#8a5a00;--warn-soft:#fdf3dc;--code:#f3f4f6;}
+@media (prefers-color-scheme:dark){:root{--bg:#14171c;--fg:#e6e8ec;--muted:#a0a8b6;--card:#1b1f26;--line:#2c323c;--accent:#8db4ff;
+--accent-soft:#1d2a40;--good:#6fd39b;--good-soft:#16291f;--bad:#ff8f86;--bad-soft:#331a19;--warn:#f0c36a;--warn-soft:#30260f;--code:#222731;}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:980px;margin:0 auto;padding:2rem 1.25rem 4rem}
+nav.crumbs{font-size:.85rem;color:var(--muted);margin-bottom:1rem}
+nav.crumbs a{color:var(--accent)}
+h1{font-size:2rem;line-height:1.2;margin:.2rem 0 .4rem}
+h2{font-size:1.35rem;margin:2.4rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--line)}
+h3{font-size:1.08rem;margin:1.6rem 0 .4rem}
+p.lead{font-size:1.1rem;color:var(--muted);margin-top:0}
+a{color:var(--accent)}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.88em;background:var(--code);padding:.08em .32em;border-radius:4px}
+pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:.85rem 1rem;overflow-x:auto;font-size:.84rem;line-height:1.5;margin:.6rem 0}
+pre code{background:none;padding:0;font-size:inherit}
+.meta{display:flex;flex-wrap:wrap;gap:.5rem;margin:.8rem 0 1.4rem}
+.badge{display:inline-block;font-size:.78rem;font-weight:600;padding:.18rem .6rem;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.badge.high{background:var(--bad-soft);color:var(--bad)}.badge.med{background:var(--warn-soft);color:var(--warn)}.badge.low{background:var(--good-soft);color:var(--good)}
+.tldr{background:var(--accent-soft);border-left:4px solid var(--accent);border-radius:6px;padding:.9rem 1.1rem;margin:1rem 0}
+.tldr p{margin:.3rem 0}
+.callout{border-radius:6px;padding:.75rem 1rem;margin:1rem 0;border-left:4px solid}
+.callout.note{background:var(--accent-soft);border-color:var(--accent)}
+.callout.warn{background:var(--warn-soft);border-color:var(--warn)}
+.callout.bad{background:var(--bad-soft);border-color:var(--bad)}
+.callout.good{background:var(--good-soft);border-color:var(--good)}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0}
+@media (max-width:820px){.compare{grid-template-columns:1fr}}
+.compare>div{min-width:0}
+.compare .label{font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.compare .before .label{color:var(--bad)}.compare .after .label{color:var(--good)}
+.compare .before pre{border-left:4px solid var(--bad)}.compare .after pre{border-left:4px solid var(--good)}
+table{border-collapse:collapse;width:100%;margin:.8rem 0;font-size:.92rem}
+th,td{border:1px solid var(--line);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--accent-soft)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:.9rem;margin:1rem 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:.9rem 1rem}
+.card h3{margin:.1rem 0 .3rem;font-size:1rem}
+.card p{margin:.3rem 0;font-size:.92rem;color:var(--muted)}
+ol.prs{list-style:none;padding:0;counter-reset:pr}
+ol.prs>li{counter-increment:pr;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.7rem 1rem .7rem 3.2rem;margin:.6rem 0;position:relative}
+ol.prs>li::before{content:"PR " counter(pr);position:absolute;left:.7rem;top:.75rem;font-size:.72rem;font-weight:700;color:var(--accent)}
+ol.prs>li strong{display:block}
+.diagram{display:flex;flex-wrap:wrap;align-items:stretch;gap:.6rem;margin:1rem 0}
+.diagram .box{flex:1 1 150px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.6rem .8rem;font-size:.88rem}
+.diagram .box b{display:block;margin-bottom:.2rem}
+.diagram .arrow{align-self:center;color:var(--muted);font-weight:700}
+.diagram .box.core{border:2px solid var(--accent)}
+.diagram .box.edge{border-style:dashed}
+.layers{margin:1rem 0;display:grid;gap:.4rem}
+.layers div{border:1px solid var(--line);border-radius:8px;padding:.5rem .8rem;background:var(--card);font-size:.9rem}
+.layers div.core{border:2px solid var(--accent);background:var(--accent-soft)}
+footer{margin-top:3rem;font-size:.82rem;color:var(--muted);border-top:1px solid var(--line);padding-top:1rem}
+ul.sources li{margin:.2rem 0}
+kbd{font-family:inherit;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 .3em;font-size:.85em}
+@media print{body{background:#fff}main{max-width:none}pre{white-space:pre-wrap}}
+</style></head><body><main>
+<nav class="crumbs"><a href="index.html">Refactoring reports</a> / R02</nav>
+<h1>R02 · Split the layout engine into row renderers</h1>
+<p class="lead">FormLayout is the heart of form building, and today it is one class that knows every row type, the page cursor, the footer, scan marks, field recording and Python number kinds.</p>
+<div class="meta"><span class="badge high">Impact: high</span><span class="badge med">Effort: medium</span><span class="badge low">Risk: low – covered by golden tests</span></div>
+
+<div class="tldr"><p><strong>In short:</strong> separate <em>how a page fills up</em> (cursor, page breaks, side-by-side rows, footer) from <em>what each row type draws</em>. Each row type gets a small module exporting a <code>RowRenderer</code>. A registry maps the type name to its renderer, and the same registry drives validation, so the list of known types exists in exactly one place.</p></div>
+
+<h2>Where we are today</h2>
+<ul>
+<li><code>kernel/build/layoutEngine.ts</code> (672 lines) holds 16 private fields of mutable state and around 25 methods.</li>
+<li><code>build()</code> (line 626) dispatches on <code>typ</code> with a 20-branch <code>if / else if</code> chain. <code>rowElement</code> (line 321) has a second chain for <code>kryss</code>, <code>val</code> and text fields, nearly 100 lines long.</li>
+<li>The list of row types lives in <code>validate.ts</code> (<code>TYPES</code>, <code>ROW_TYPES</code>, <code>FIELD_TYPES</code>) <em>and</em> implicitly in the layout's <code>if</code> chain <em>and</em> in the field names the validator predicts (<code>validate.ts</code> lines 96–104 re-derive the names the layout will create). Three places must agree.</li>
+<li>Helper names are very short: <code>t</code>, <code>g</code>, <code>txt</code>, <code>M</code>, <code>CW</code>, <code>lw</code>. They save typing but cost reading.</li>
+<li>The non-null assertions <code>this.row!.x</code> (lines 415–416) depend on an ordering that only the reader of the whole method can verify.</li>
+</ul>
+
+<h2>Proposal</h2>
+<div class="diagram">
+  <div class="box core"><b>PageFlow</b>cursor y, new page, keep-together, side-by-side rows, footer, scan marks</div>
+  <div class="arrow">⇄</div>
+  <div class="box"><b>RowRenderer</b> (interface)<br>measure, draw, fieldNames</div>
+  <div class="arrow">←</div>
+  <div class="box"><b>rows/textField.ts</b><br><b>rows/checkbox.ts</b><br><b>rows/choice.ts</b><br><b>rows/table.ts</b><br><b>rows/witnesses.ts</b> …</div>
+</div>
+<pre><code class="language-ts">// kernel/build/rows/RowRenderer.ts
+export interface RowContext {
+  flow: PageFlow;               // where we are on the page
+  text: Texts;                  // translated texts, placeholders filled
+  fields: FieldRecorder;        // records placements for the template index
+  measure: TextMetrics;
+}
+
+export interface RowRenderer&lt;R extends RowDef = RowDef&gt; {
+  /** Field names this row creates; used by validation (no second copy of the rule). */
+  fieldNames(row: R, defs: Definitions): string[];
+  /** Draws the row at the flow&#x27;s cursor and records its fields. */
+  draw(row: R, ctx: RowContext): void;
+  /** True for rows that can sit on the same line as the previous one. */
+  inline?: boolean;
+}</code></pre>
+<pre><code class="language-ts">// kernel/build/rows/index.ts – the only list of row types
+export const ROW_RENDERERS = {
+  text: textFieldRow, digits: digitsRow, date: dateRow, amount: amountRow,
+  checkbox: checkboxRow, choice: choiceRow, multiline: multilineRow,
+  checklist: checklistRow, scholarshipList: scholarshipListRow,
+  table: tableRow, columnHeadings: columnHeadingsRow,
+  heading: headingRow, paragraph: paragraphRow, spacer: spacerRow, pageBreak: pageBreakRow,
+  signature: signatureRow, witnesses: witnessesRow,
+} satisfies Record&lt;RowType, RowRenderer&lt;any&gt;&gt;;</code></pre>
+<p>The <code>satisfies Record&lt;RowType, …&gt;</code> line makes the TypeScript compiler refuse to build if someone adds a row type to the <code>RowType</code> union without a renderer, or the other way round. That is an exhaustiveness check that today only a human reviewer performs.</p>
+
+<h3>The driver becomes tiny</h3>
+<div class="compare"><div class="before"><div class="label">Today</div><pre><code class="language-ts">build(): LayoutResult {
+  this.title();
+  rows.forEach((r, i) =&gt; {
+    ...
+    if (ROW_TYPES.has(typ)) this.rowElement(r, same, last);
+    else if (typ === &quot;rubrik&quot;) this.heading(r);
+    else if (typ === &quot;text&quot;) this.paragraph(this.txt(r));
+    else if (typ === &quot;fet text&quot;) this.paragraph(this.txt(r), 9, &quot;bold&quot;);
+    ... 15 more branches ...
+    else if (typ === &quot;sidbrytning&quot;) this.newPage();
+  });</code></pre></div><div class="after"><div class="label">Proposed</div><pre><code class="language-ts">export function layoutForm(form: FormDef, lang: Lang,
+    deps: LayoutDeps): LayoutResult {
+  const ctx = createContext(form, lang, deps);
+  drawTitle(ctx);
+  for (const row of form.rows) {
+    ROW_RENDERERS[row.type].draw(row as never, ctx);
+  }
+  ctx.flow.finish();
+  return ctx.result();
+}</code></pre></div></div>
+
+<h3>Validation reuses the same table</h3>
+<div class="compare"><div class="before"><div class="label">Today</div><pre><code class="language-ts">// validate.ts – re-derives what the layout will name
+if (ROW_TYPES.has(typ) || typ === &quot;flerrad&quot;) add(key, r);
+else if (typ === &quot;krysslista&quot;) subs.forEach((s) =&gt; add(`${key}_${s}`, r));
+else if (typ === &quot;stipendielista&quot;) stip.forEach(...);
+else if (typ === &quot;tabell&quot;) { ... }</code></pre></div><div class="after"><div class="label">Proposed</div><pre><code class="language-ts">// validate.ts
+for (const row of form.rows) {
+  for (const name of ROW_RENDERERS[row.type].fieldNames(row, defs)) {
+    if (seen.has(name)) problems.push(duplicateKey(row, name));
+    seen.add(name);
+  }
+}</code></pre></div></div>
+
+<h3>PageFlow owns the cursor</h3>
+<p>All mutable layout state (current page, <code>y</code>, the open side-by-side row) moves into one small class with intention-revealing methods: <code>flow.reserve(height)</code> instead of <code>ensure</code>, <code>flow.startInlineRow()</code> / <code>flow.endInlineRow()</code> instead of the nullable <code>row</code> field, <code>flow.moveDown(points)</code> instead of <code>this.y -= …</code>. Each method is small enough to unit-test with fake metrics.</p>
+
+<h3>Name the magic numbers</h3>
+<p>Numbers such as <code>11.5</code>, <code>10.5</code>, <code>4.5</code>, <code>2.5</code>, <code>15</code>, <code>14</code> appear dozens of times. Collect them in one <code>layoutStyle.ts</code> with names (<code>LABEL_BASELINE_OFFSET</code>, <code>LINE_HEIGHT</code>, <code>TICK_BOX_SIZE</code>, …). Once parity is retired (<a href="01-retire-python-parity.html">R01</a>) this is a safe change, and it is the natural place for a future "compact / large-print" style option.</p>
+
+<h2>Plan as small pull requests</h2>
+<ol class="prs">
+<li><strong>Extract <code>PageFlow</code></strong> from <code>FormLayout</code> without changing behaviour. Golden tests stay green.</li>
+<li><strong>Introduce <code>RowRenderer</code> and the registry</strong>, and move the simplest rows first (heading, paragraph, spacer, page break).</li>
+<li><strong>Move field rows</strong> (text, digits, date, amount, checkbox, choice). Split the 100-line <code>rowElement</code> along the way.</li>
+<li><strong>Move block rows</strong> (multiline, checklist, scholarship list, table, column headings, signature, witnesses).</li>
+<li><strong>Make validation use <code>fieldNames()</code></strong> and delete the duplicated naming rules.</li>
+<li><strong>Name the layout constants.</strong></li>
+</ol>
+<p>None of these change behaviour, so no feature toggle is needed; the golden-file tests from R01 PR 1 are the safety net. If R01 has not landed yet, the parity test plays the same role, but then <code>PyNum</code> has to be threaded through every renderer, which is a good reason to do R01 first.</p>
+
+<h2>Trade-offs</h2>
+<p>More files (about 15 small ones instead of one large). That is the intended trade: each file is readable on one screen, and a newcomer looking for "how is a table drawn?" opens <code>rows/table.ts</code>. A table-driven dispatch is also easier to follow than a class hierarchy, so no inheritance is introduced.</p>
+
+<h2>Principles involved</h2>
+<p><a href="../principles/single-responsibility.html">SRP</a>, <a href="../principles/open-closed.html">Open/closed</a>, <a href="../principles/separation-of-concerns.html">Separation of concerns</a>, <a href="../principles/dry.html">DRY</a> (one list of row types).</p>
+
+<h2 id="sources">Sources and further reading</h2><ul class="sources"><li><a href="https://refactoring.guru/replace-conditional-with-polymorphism">Refactoring.guru – Replace Conditional with Polymorphism</a></li><li><a href="https://www.typescriptlang.org/docs/handbook/2/narrowing.html">TypeScript Handbook – Narrowing and exhaustiveness checking</a></li></ul>
+<footer>Part of the Stipendieverktyg design reports (December 2026). Line numbers refer to the <code>tauri-app</code> branch at commit <code>1ea6255</code>. These are proposals for discussion, not decisions.</footer></main></body></html>

@@ -1,0 +1,74 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coding principles · Stipendieverktyg reports</title>
+<style>
+:root{--bg:#fbfbfa;--fg:#1d2330;--muted:#5a6270;--card:#fff;--line:#e2e5ea;--accent:#1f4e8c;--accent-soft:#e8eef8;
+--good:#1e7a46;--good-soft:#e6f4ec;--bad:#a1302a;--bad-soft:#fbeceb;--warn:#8a5a00;--warn-soft:#fdf3dc;--code:#f3f4f6;}
+@media (prefers-color-scheme:dark){:root{--bg:#14171c;--fg:#e6e8ec;--muted:#a0a8b6;--card:#1b1f26;--line:#2c323c;--accent:#8db4ff;
+--accent-soft:#1d2a40;--good:#6fd39b;--good-soft:#16291f;--bad:#ff8f86;--bad-soft:#331a19;--warn:#f0c36a;--warn-soft:#30260f;--code:#222731;}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:980px;margin:0 auto;padding:2rem 1.25rem 4rem}
+nav.crumbs{font-size:.85rem;color:var(--muted);margin-bottom:1rem}
+nav.crumbs a{color:var(--accent)}
+h1{font-size:2rem;line-height:1.2;margin:.2rem 0 .4rem}
+h2{font-size:1.35rem;margin:2.4rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--line)}
+h3{font-size:1.08rem;margin:1.6rem 0 .4rem}
+p.lead{font-size:1.1rem;color:var(--muted);margin-top:0}
+a{color:var(--accent)}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.88em;background:var(--code);padding:.08em .32em;border-radius:4px}
+pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:.85rem 1rem;overflow-x:auto;font-size:.84rem;line-height:1.5;margin:.6rem 0}
+pre code{background:none;padding:0;font-size:inherit}
+.meta{display:flex;flex-wrap:wrap;gap:.5rem;margin:.8rem 0 1.4rem}
+.badge{display:inline-block;font-size:.78rem;font-weight:600;padding:.18rem .6rem;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.badge.high{background:var(--bad-soft);color:var(--bad)}.badge.med{background:var(--warn-soft);color:var(--warn)}.badge.low{background:var(--good-soft);color:var(--good)}
+.tldr{background:var(--accent-soft);border-left:4px solid var(--accent);border-radius:6px;padding:.9rem 1.1rem;margin:1rem 0}
+.tldr p{margin:.3rem 0}
+.callout{border-radius:6px;padding:.75rem 1rem;margin:1rem 0;border-left:4px solid}
+.callout.note{background:var(--accent-soft);border-color:var(--accent)}
+.callout.warn{background:var(--warn-soft);border-color:var(--warn)}
+.callout.bad{background:var(--bad-soft);border-color:var(--bad)}
+.callout.good{background:var(--good-soft);border-color:var(--good)}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0}
+@media (max-width:820px){.compare{grid-template-columns:1fr}}
+.compare>div{min-width:0}
+.compare .label{font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.compare .before .label{color:var(--bad)}.compare .after .label{color:var(--good)}
+.compare .before pre{border-left:4px solid var(--bad)}.compare .after pre{border-left:4px solid var(--good)}
+table{border-collapse:collapse;width:100%;margin:.8rem 0;font-size:.92rem}
+th,td{border:1px solid var(--line);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--accent-soft)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:.9rem;margin:1rem 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:.9rem 1rem}
+.card h3{margin:.1rem 0 .3rem;font-size:1rem}
+.card p{margin:.3rem 0;font-size:.92rem;color:var(--muted)}
+ol.prs{list-style:none;padding:0;counter-reset:pr}
+ol.prs>li{counter-increment:pr;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.7rem 1rem .7rem 3.2rem;margin:.6rem 0;position:relative}
+ol.prs>li::before{content:"PR " counter(pr);position:absolute;left:.7rem;top:.75rem;font-size:.72rem;font-weight:700;color:var(--accent)}
+ol.prs>li strong{display:block}
+.diagram{display:flex;flex-wrap:wrap;align-items:stretch;gap:.6rem;margin:1rem 0}
+.diagram .box{flex:1 1 150px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.6rem .8rem;font-size:.88rem}
+.diagram .box b{display:block;margin-bottom:.2rem}
+.diagram .arrow{align-self:center;color:var(--muted);font-weight:700}
+.diagram .box.core{border:2px solid var(--accent)}
+.diagram .box.edge{border-style:dashed}
+.layers{margin:1rem 0;display:grid;gap:.4rem}
+.layers div{border:1px solid var(--line);border-radius:8px;padding:.5rem .8rem;background:var(--card);font-size:.9rem}
+.layers div.core{border:2px solid var(--accent);background:var(--accent-soft)}
+footer{margin-top:3rem;font-size:.82rem;color:var(--muted);border-top:1px solid var(--line);padding-top:1rem}
+ul.sources li{margin:.2rem 0}
+kbd{font-family:inherit;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 .3em;font-size:.85em}
+@media print{body{background:#fff}main{max-width:none}pre{white-space:pre-wrap}}
+</style></head><body><main>
+<nav class="crumbs"><a href="index.html">Coding principles</a></nav>
+<h1>Coding principles</h1>
+<p class="lead">The design principles we want Stipendieverktyg to follow, explained for a first-year computer science student, with examples from this code base.</p>
+
+<div class="tldr"><p>One report per principle we want to apply in Stipendieverktyg. Each explains the principle in plain language with its origin, shows where the code already follows it and where it does not (with file references), gives a before/after example from this code base, says when <em>not</em> to push it further, and ends with a short checklist reviewers can use on pull requests.</p></div>
+<h2>How the principles relate</h2>
+<p><strong>Separation of concerns</strong> is the root idea. <strong>SRP</strong> applies it to files and functions; <strong>ports and adapters</strong>, <strong>DIP</strong> and <strong>DI</strong> apply it to the boundary between our rules and the libraries we use; <strong>functional core, imperative shell</strong> applies it to decisions versus side effects. <strong>DRY</strong>, <strong>KISS</strong>, <strong>YAGNI</strong> and <strong>Beck's rules of simple design</strong> are everyday tie-breakers. <strong>Parse, don't validate</strong> and <strong>ubiquitous language</strong> are about making data and names say what they mean.</p>
+<p>When principles pull in different directions (DRY says merge, KISS says keep separate), use Beck's priority order: working and tested first, then readable, then no duplication, then fewest elements.</p>
+<h2>Foundations</h2><div class="cards"><div class="card"><h3><a href="separation-of-concerns.html">Separation of concerns (SoC)</a></h3><p>Deal with one aspect of a problem at a time, and keep the code for each aspect apart.</p></div></div><h2>SOLID</h2><div class="cards"><div class="card"><h3><a href="single-responsibility.html">Single responsibility principle (SRP)</a></h3><p>A module should have one reason to change: gather what changes together, separate what changes for different reasons.</p></div><div class="card"><h3><a href="open-closed.html">Open/closed principle (OCP)</a></h3><p>Add new behaviour by adding code, not by editing code that already works.</p></div><div class="card"><h3><a href="liskov-substitution.html">Liskov substitution principle (LSP)</a></h3><p>Anything that implements an interface must be usable wherever that interface is expected, without surprises.</p></div><div class="card"><h3><a href="interface-segregation.html">Interface segregation principle (ISP)</a></h3><p>No code should be forced to depend on methods it does not use. Prefer small, focused interfaces.</p></div><div class="card"><h3><a href="dependency-inversion.html">Dependency inversion principle (DIP)</a></h3><p>High-level rules should not depend on low-level details; both depend on abstractions owned by the high-level side.</p></div></div><h2>Architecture</h2><div class="cards"><div class="card"><h3><a href="dependency-injection.html">Dependency injection (DI)</a></h3><p>Give objects the things they need from the outside, instead of letting them create or look them up.</p></div><div class="card"><h3><a href="functional-core-imperative-shell.html">Functional core, imperative shell</a></h3><p>Keep decisions in pure functions (data in, data out); keep side effects (files, libraries, time) in a thin outer shell.</p></div><div class="card"><h3><a href="ports-and-adapters.html">Ports and adapters (hexagonal architecture)</a></h3><p>The application core talks to the outside world only through ports it defines; adapters connect specific technologies to those ports.</p></div></div><h2>Data and types</h2><div class="cards"><div class="card"><h3><a href="parse-dont-validate.html">Parse, don't validate</a></h3><p>Turn unchecked input into a type that can only hold valid data, once, at the boundary. Then the rest of the code never re-checks.</p></div><div class="card"><h3><a href="ubiquitous-language.html">Ubiquitous language and intention-revealing names</a></h3><p>Use the same words for the same things in conversations, documents and code, and choose names that say what something is for.</p></div></div><h2>Everyday</h2><div class="cards"><div class="card"><h3><a href="dry.html">Don't repeat yourself (DRY)</a></h3><p>Every piece of knowledge should have one authoritative place in the system. Duplicated knowledge, not duplicated text, is the problem.</p></div><div class="card"><h3><a href="kiss.html">Keep it simple (KISS)</a></h3><p>Prefer the simplest design that does the job; complexity must earn its place.</p></div><div class="card"><h3><a href="yagni.html">You aren't gonna need it (YAGNI)</a></h3><p>Do not build capability for a future that may not come; build it when it is needed.</p></div><div class="card"><h3><a href="simple-design.html">Kent Beck's four rules of simple design</a></h3><p>Code is simple when it passes the tests, reveals its intention, has no duplication, and has the fewest elements, in that priority order.</p></div></div>
+<p>The concrete changes these principles lead to are in the <a href="../refactoring/index.html">refactoring reports</a>.</p>
+
+<footer>Part of the Stipendieverktyg design reports (December 2026). Line numbers refer to the <code>tauri-app</code> branch at commit <code>1ea6255</code>. These are proposals for discussion, not decisions.</footer></main></body></html>

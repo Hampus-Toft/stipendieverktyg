@@ -1,0 +1,89 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Functional core, imperative shell · Stipendieverktyg reports</title>
+<style>
+:root{--bg:#fbfbfa;--fg:#1d2330;--muted:#5a6270;--card:#fff;--line:#e2e5ea;--accent:#1f4e8c;--accent-soft:#e8eef8;
+--good:#1e7a46;--good-soft:#e6f4ec;--bad:#a1302a;--bad-soft:#fbeceb;--warn:#8a5a00;--warn-soft:#fdf3dc;--code:#f3f4f6;}
+@media (prefers-color-scheme:dark){:root{--bg:#14171c;--fg:#e6e8ec;--muted:#a0a8b6;--card:#1b1f26;--line:#2c323c;--accent:#8db4ff;
+--accent-soft:#1d2a40;--good:#6fd39b;--good-soft:#16291f;--bad:#ff8f86;--bad-soft:#331a19;--warn:#f0c36a;--warn-soft:#30260f;--code:#222731;}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:980px;margin:0 auto;padding:2rem 1.25rem 4rem}
+nav.crumbs{font-size:.85rem;color:var(--muted);margin-bottom:1rem}
+nav.crumbs a{color:var(--accent)}
+h1{font-size:2rem;line-height:1.2;margin:.2rem 0 .4rem}
+h2{font-size:1.35rem;margin:2.4rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--line)}
+h3{font-size:1.08rem;margin:1.6rem 0 .4rem}
+p.lead{font-size:1.1rem;color:var(--muted);margin-top:0}
+a{color:var(--accent)}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.88em;background:var(--code);padding:.08em .32em;border-radius:4px}
+pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:.85rem 1rem;overflow-x:auto;font-size:.84rem;line-height:1.5;margin:.6rem 0}
+pre code{background:none;padding:0;font-size:inherit}
+.meta{display:flex;flex-wrap:wrap;gap:.5rem;margin:.8rem 0 1.4rem}
+.badge{display:inline-block;font-size:.78rem;font-weight:600;padding:.18rem .6rem;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.badge.high{background:var(--bad-soft);color:var(--bad)}.badge.med{background:var(--warn-soft);color:var(--warn)}.badge.low{background:var(--good-soft);color:var(--good)}
+.tldr{background:var(--accent-soft);border-left:4px solid var(--accent);border-radius:6px;padding:.9rem 1.1rem;margin:1rem 0}
+.tldr p{margin:.3rem 0}
+.callout{border-radius:6px;padding:.75rem 1rem;margin:1rem 0;border-left:4px solid}
+.callout.note{background:var(--accent-soft);border-color:var(--accent)}
+.callout.warn{background:var(--warn-soft);border-color:var(--warn)}
+.callout.bad{background:var(--bad-soft);border-color:var(--bad)}
+.callout.good{background:var(--good-soft);border-color:var(--good)}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0}
+@media (max-width:820px){.compare{grid-template-columns:1fr}}
+.compare>div{min-width:0}
+.compare .label{font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.compare .before .label{color:var(--bad)}.compare .after .label{color:var(--good)}
+.compare .before pre{border-left:4px solid var(--bad)}.compare .after pre{border-left:4px solid var(--good)}
+table{border-collapse:collapse;width:100%;margin:.8rem 0;font-size:.92rem}
+th,td{border:1px solid var(--line);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--accent-soft)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:.9rem;margin:1rem 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:.9rem 1rem}
+.card h3{margin:.1rem 0 .3rem;font-size:1rem}
+.card p{margin:.3rem 0;font-size:.92rem;color:var(--muted)}
+ol.prs{list-style:none;padding:0;counter-reset:pr}
+ol.prs>li{counter-increment:pr;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.7rem 1rem .7rem 3.2rem;margin:.6rem 0;position:relative}
+ol.prs>li::before{content:"PR " counter(pr);position:absolute;left:.7rem;top:.75rem;font-size:.72rem;font-weight:700;color:var(--accent)}
+ol.prs>li strong{display:block}
+.diagram{display:flex;flex-wrap:wrap;align-items:stretch;gap:.6rem;margin:1rem 0}
+.diagram .box{flex:1 1 150px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.6rem .8rem;font-size:.88rem}
+.diagram .box b{display:block;margin-bottom:.2rem}
+.diagram .arrow{align-self:center;color:var(--muted);font-weight:700}
+.diagram .box.core{border:2px solid var(--accent)}
+.diagram .box.edge{border-style:dashed}
+.layers{margin:1rem 0;display:grid;gap:.4rem}
+.layers div{border:1px solid var(--line);border-radius:8px;padding:.5rem .8rem;background:var(--card);font-size:.9rem}
+.layers div.core{border:2px solid var(--accent);background:var(--accent-soft)}
+footer{margin-top:3rem;font-size:.82rem;color:var(--muted);border-top:1px solid var(--line);padding-top:1rem}
+ul.sources li{margin:.2rem 0}
+kbd{font-family:inherit;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 .3em;font-size:.85em}
+@media print{body{background:#fff}main{max-width:none}pre{white-space:pre-wrap}}
+</style></head><body><main>
+<nav class="crumbs"><a href="index.html">Coding principles</a> / Functional core, imperative shell</nav>
+<h1>Functional core, imperative shell</h1>
+<p class="lead">A design style that makes the most important code the easiest to test.</p>
+<div class="meta"><span class="badge ">Group: Architecture</span></div>
+
+<h2>What it says</h2><p>Gary Bernhardt (2012 screencast <em>Functional Core, Imperative Shell</em>, and his talk <em>Boundaries</em>): put the logic that makes decisions into pure functions that only take values and return values. Put everything that touches the outside world (disk, network, clock, libraries with state) into a thin shell that calls the core. The core is easy to test with plain values and no fakes; the shell has few branches and is covered by a few integration tests.</p>
+<h2>Why it matters for this project</h2><p>The rules the committee depends on (is this signature valid? did every witness sign? is the personal number right? is this box ticked?) are decisions on data. If they are pure functions, a student can test a rule change with a one-line example.</p>
+<h2>Where the code already follows it</h2><ul><li><code>personnummerProblem</code>, <code>samePerson</code>, <code>checkRoles</code>, <code>signatureStatus</code>, <code>classifyPdfText</code>, <code>textInRect</code>, <code>inkRatio</code>, <code>summariseApplicant</code>, <code>mergeScannedPages</code> are all pure.</li>
+<li>The layout engine produces data (<code>LayoutDocument</code>) and the renderer adapter does the drawing.</li></ul>
+<h2>Where it does not, yet</h2><ul><li><code>inspectFile</code> interleaves reading bytes, opening libraries and deciding, so its decisions can only be tested through fakes.</li>
+<li><code>buildForms</code> mixes layout, hashing, file writes and index updates in one loop; a pure "plan the build" step (which files to write, which index entries) followed by an "execute" step would be easier to test and would also allow a dry run ("what would change?").</li></ul>
+<h2>How to apply it here</h2><pre><code class="language-ts">// pure: decides everything, no I/O
+export function planBuild(defs: Definitions, previous: TemplateIndex, deps: { metrics: TextMetrics; hash: (s: string) =&gt; string }): BuildPlan
+// shell: does the I/O the plan describes
+export async function buildForms(ports: BuildPorts, projectDir: string) {
+  const defs = await loadDefinitions(ports, projectDir);
+  const plan = planBuild(defs, await readIndex(ports, projectDir), ...);
+  for (const f of plan.files) await writeUserFile(ports.fs, f.path, await ports.renderer.render(f.layout));
+  await writeIndex(ports.fs, projectDir, plan.index);
+}</code></pre>
+<h2>When not to push it further</h2><p>Hashing is asynchronous through the <code>Hasher</code> port in this code base; a pure core can take precomputed values or a synchronous hash function. Do not contort the code to make everything pure; aim for "decisions are pure".</p>
+<h2>Checklist for reviewers</h2><ul><li>Can the new rule be tested by calling a function with plain values?</li>
+<li>Does a function both decide and do I/O? Could it be split into the two?</li></ul>
+<h2>Related refactoring reports</h2><p><a href="../refactoring/06-import-pipeline.html">R06 Import pipeline</a>, <a href="../refactoring/07-structured-warnings.html">R07 Structured warnings</a></p>
+
+<h2 id="sources">Sources and further reading</h2><ul class="sources"><li><a href="https://www.destroyallsoftware.com/screencasts/catalog/functional-core-imperative-shell">Gary Bernhardt – Functional Core, Imperative Shell (Destroy All Software)</a></li><li><a href="https://www.destroyallsoftware.com/talks/boundaries">Gary Bernhardt – Boundaries (talk)</a></li></ul>
+<footer>Part of the Stipendieverktyg design reports (December 2026). Line numbers refer to the <code>tauri-app</code> branch at commit <code>1ea6255</code>. These are proposals for discussion, not decisions.</footer></main></body></html>

@@ -1,0 +1,136 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>R11 · Clean up the repository layout and the test suite · Stipendieverktyg reports</title>
+<style>
+:root{--bg:#fbfbfa;--fg:#1d2330;--muted:#5a6270;--card:#fff;--line:#e2e5ea;--accent:#1f4e8c;--accent-soft:#e8eef8;
+--good:#1e7a46;--good-soft:#e6f4ec;--bad:#a1302a;--bad-soft:#fbeceb;--warn:#8a5a00;--warn-soft:#fdf3dc;--code:#f3f4f6;}
+@media (prefers-color-scheme:dark){:root{--bg:#14171c;--fg:#e6e8ec;--muted:#a0a8b6;--card:#1b1f26;--line:#2c323c;--accent:#8db4ff;
+--accent-soft:#1d2a40;--good:#6fd39b;--good-soft:#16291f;--bad:#ff8f86;--bad-soft:#331a19;--warn:#f0c36a;--warn-soft:#30260f;--code:#222731;}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:980px;margin:0 auto;padding:2rem 1.25rem 4rem}
+nav.crumbs{font-size:.85rem;color:var(--muted);margin-bottom:1rem}
+nav.crumbs a{color:var(--accent)}
+h1{font-size:2rem;line-height:1.2;margin:.2rem 0 .4rem}
+h2{font-size:1.35rem;margin:2.4rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--line)}
+h3{font-size:1.08rem;margin:1.6rem 0 .4rem}
+p.lead{font-size:1.1rem;color:var(--muted);margin-top:0}
+a{color:var(--accent)}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.88em;background:var(--code);padding:.08em .32em;border-radius:4px}
+pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:.85rem 1rem;overflow-x:auto;font-size:.84rem;line-height:1.5;margin:.6rem 0}
+pre code{background:none;padding:0;font-size:inherit}
+.meta{display:flex;flex-wrap:wrap;gap:.5rem;margin:.8rem 0 1.4rem}
+.badge{display:inline-block;font-size:.78rem;font-weight:600;padding:.18rem .6rem;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.badge.high{background:var(--bad-soft);color:var(--bad)}.badge.med{background:var(--warn-soft);color:var(--warn)}.badge.low{background:var(--good-soft);color:var(--good)}
+.tldr{background:var(--accent-soft);border-left:4px solid var(--accent);border-radius:6px;padding:.9rem 1.1rem;margin:1rem 0}
+.tldr p{margin:.3rem 0}
+.callout{border-radius:6px;padding:.75rem 1rem;margin:1rem 0;border-left:4px solid}
+.callout.note{background:var(--accent-soft);border-color:var(--accent)}
+.callout.warn{background:var(--warn-soft);border-color:var(--warn)}
+.callout.bad{background:var(--bad-soft);border-color:var(--bad)}
+.callout.good{background:var(--good-soft);border-color:var(--good)}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0}
+@media (max-width:820px){.compare{grid-template-columns:1fr}}
+.compare>div{min-width:0}
+.compare .label{font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.compare .before .label{color:var(--bad)}.compare .after .label{color:var(--good)}
+.compare .before pre{border-left:4px solid var(--bad)}.compare .after pre{border-left:4px solid var(--good)}
+table{border-collapse:collapse;width:100%;margin:.8rem 0;font-size:.92rem}
+th,td{border:1px solid var(--line);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--accent-soft)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:.9rem;margin:1rem 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:.9rem 1rem}
+.card h3{margin:.1rem 0 .3rem;font-size:1rem}
+.card p{margin:.3rem 0;font-size:.92rem;color:var(--muted)}
+ol.prs{list-style:none;padding:0;counter-reset:pr}
+ol.prs>li{counter-increment:pr;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.7rem 1rem .7rem 3.2rem;margin:.6rem 0;position:relative}
+ol.prs>li::before{content:"PR " counter(pr);position:absolute;left:.7rem;top:.75rem;font-size:.72rem;font-weight:700;color:var(--accent)}
+ol.prs>li strong{display:block}
+.diagram{display:flex;flex-wrap:wrap;align-items:stretch;gap:.6rem;margin:1rem 0}
+.diagram .box{flex:1 1 150px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.6rem .8rem;font-size:.88rem}
+.diagram .box b{display:block;margin-bottom:.2rem}
+.diagram .arrow{align-self:center;color:var(--muted);font-weight:700}
+.diagram .box.core{border:2px solid var(--accent)}
+.diagram .box.edge{border-style:dashed}
+.layers{margin:1rem 0;display:grid;gap:.4rem}
+.layers div{border:1px solid var(--line);border-radius:8px;padding:.5rem .8rem;background:var(--card);font-size:.9rem}
+.layers div.core{border:2px solid var(--accent);background:var(--accent-soft)}
+footer{margin-top:3rem;font-size:.82rem;color:var(--muted);border-top:1px solid var(--line);padding-top:1rem}
+ul.sources li{margin:.2rem 0}
+kbd{font-family:inherit;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 .3em;font-size:.85em}
+@media print{body{background:#fff}main{max-width:none}pre{white-space:pre-wrap}}
+</style></head><body><main>
+<nav class="crumbs"><a href="index.html">Refactoring reports</a> / R11</nav>
+<h1>R11 · Clean up the repository layout and the test suite</h1>
+<p class="lead">A newcomer's first impression is the repository root. Today half of it is a Python tool the README says to ignore.</p>
+<div class="meta"><span class="badge med">Impact: medium</span><span class="badge low">Effort: low</span><span class="badge low">Risk: low</span></div>
+
+<div class="tldr"><p><strong>In short:</strong> delete what history already keeps, decide on one place for sample data, group kernel code by feature (<code>build</code>, <code>import</code>, <code>scan</code>), mirror that structure in <code>test/</code>, and add test-data builders so tests read like specifications.</p></div>
+
+<h2>Where we are today</h2>
+<table>
+<tr><th>Item</th><th>Status</th><th>Proposal</th></tr>
+<tr><td><code>verktyg/</code>, <code>bygg_blanketter.bat</code>, <code>importera.bat</code>, <code>LÄS MIG.html</code></td><td>Python prototype</td><td>Delete (kept in git history; see <a href="01-retire-python-parity.html">R01</a>)</td></tr>
+<tr><td><code>blanketter/</code>, <code>mallar/</code> at the root</td><td>Prototype output</td><td>Delete; generated files do not belong in git</td></tr>
+<tr><td><code>exempel/</code> at the root</td><td>Identical copy of <code>app/test/fixtures/exempel/</code></td><td>Delete the root copy</td></tr>
+<tr><td><code>blankettdefinitioner.xlsx</code> at the root</td><td>Copy of <code>app/resources/</code> and <code>app/test/fixtures/</code></td><td>Keep one starter workbook in <code>app/resources/</code>; tests use it or a dedicated fixture</td></tr>
+<tr><td><code>app/</code> subfolder</td><td>Exists so the prototype could sit beside it</td><td>Optional: move <code>app/*</code> to the root once the prototype is gone (one PR, only paths change)</td></tr>
+<tr><td><code>kernel/util/image.ts</code>, <code>kernel/util/path.ts</code></td><td>"util" folder</td><td>Move to where they are used (<code>scan/</code>, <code>project/</code>); "util" grows into a junk drawer</td></tr>
+</table>
+
+<h2>Organise the kernel by feature</h2>
+<div class="compare"><div class="before"><div class="label">Today</div><pre><code class="language-ts">src/kernel/
+  build/   (buildForms, definitions, layoutEngine,
+            texts, validate, versionHash, wrap)
+  import/  (applicant, checks, classify, importTerm,
+            inspectFile, readFields, reviewBook,
+            scans, signatures)
+  model/   (errors, layout, scanMarks, template)
+  ports/   (16 files + index)
+  project/ (createProject, projectFiles)
+  util/    (image, path)</code></pre></div><div class="after"><div class="label">Proposed</div><pre><code class="language-ts">src/kernel/
+  definitions/  parse workbook → typed RowDef (R03)
+  layout/       PageFlow, rows/*, layoutStyle (R02)
+  build/        buildForms use case, versionCode
+  import/       importTerm use case, pipeline, readers/* (R06)
+  checks/       signatures, personal number, review flags
+  scan/         markers, QR, page reading, image helpers
+  review-book/  workbook columns and update rules
+  messages/     Warning type + sv.ts catalogue (R07)
+  project/      folder layout, safe file access (R08)
+  ports/        unchanged</code></pre></div></div>
+<p>Each folder answers one question a maintainer asks ("how is a form laid out?", "how is a scan read?"). The architecture test keeps working because the rule is about <code>kernel/</code> as a whole.</p>
+
+<h2>Tests</h2>
+<ul>
+<li><strong>Mirror the source tree</strong>: <code>test/kernel/layout/table.test.ts</code> next to <code>src/kernel/layout/rows/table.ts</code>. Today <code>kernel.test.ts</code> is one 171-line file covering ten modules.</li>
+<li><strong>Builders for test data</strong> instead of hand-written objects:
+<pre><code class="language-ts">const entry = aTemplate().withWitnesses(2).withField(&quot;namn&quot;, { role: &quot;applicantName&quot; }).build();
+const sig = aSignature().by(&quot;Anna Andersson&quot;).valid().build();
+expect(checkSigners(readForm(entry, { namn: &quot;Anna Andersson&quot; }), [sig])).toEqual([witnessMissing(1), witnessMissing(2)]);</code></pre></li>
+<li><strong>Name tests as behaviour</strong>: <code>it("reports a witness who has not signed")</code> rather than <code>it("checkRoles 3")</code>. Most tests already do this; make it a review rule.</li>
+<li><strong>Golden files</strong> for the template index and the review workbook replace the Python parity tests (see R01).</li>
+<li><strong>Coverage report</strong> in CI (<code>vitest --coverage</code>), shown but not enforced; it helps reviewers spot untested branches in a PR.</li>
+</ul>
+
+<h2>Tooling</h2>
+<ul>
+<li>Formatting is described in <code>CLAUDE.md</code> ("2 spaces, double quotes …") but not enforced. Add Prettier (or Biome) with that configuration and a CI check, so style never comes up in review.</li>
+<li>Add ESLint with <code>typescript-eslint</code>'s recommended rules plus <code>switch-exhaustiveness-check</code>, which pairs with the unions proposed in R03, R06 and R07.</li>
+<li>The <code>typescript5</code> alias exists only so <code>documentation.test.ts</code> can use the compiler API. Keep it, but note in <code>package.json</code> why, and remove it once TypeScript 7 offers an API.</li>
+</ul>
+
+<h2>Plan as small pull requests</h2>
+<ol class="prs">
+<li><strong>Delete duplicated sample data and generated folders</strong> at the root.</li>
+<li><strong>Delete the Python prototype</strong> (after R01's parity tests are gone).</li>
+<li><strong>Add Prettier/ESLint with CI check</strong>; one formatting-only commit, then the config.</li>
+<li><strong>Move kernel files into feature folders</strong> (moves only, one feature per PR to keep diffs readable).</li>
+<li><strong>Split <code>kernel.test.ts</code></strong> to mirror the new folders and add builders.</li>
+<li><strong>Optional: move <code>app/</code> to the repository root.</strong></li>
+</ol>
+
+<h2>Principles involved</h2>
+<p><a href="../principles/separation-of-concerns.html">Separation of concerns</a>, <a href="../principles/yagni.html">YAGNI</a>, <a href="../principles/simple-design.html">Simple design</a>.</p>
+
+<footer>Part of the Stipendieverktyg design reports (December 2026). Line numbers refer to the <code>tauri-app</code> branch at commit <code>1ea6255</code>. These are proposals for discussion, not decisions.</footer></main></body></html>

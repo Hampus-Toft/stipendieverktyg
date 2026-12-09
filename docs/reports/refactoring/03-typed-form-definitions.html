@@ -1,0 +1,161 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>R03 · Parse the definitions workbook into typed data · Stipendieverktyg reports</title>
+<style>
+:root{--bg:#fbfbfa;--fg:#1d2330;--muted:#5a6270;--card:#fff;--line:#e2e5ea;--accent:#1f4e8c;--accent-soft:#e8eef8;
+--good:#1e7a46;--good-soft:#e6f4ec;--bad:#a1302a;--bad-soft:#fbeceb;--warn:#8a5a00;--warn-soft:#fdf3dc;--code:#f3f4f6;}
+@media (prefers-color-scheme:dark){:root{--bg:#14171c;--fg:#e6e8ec;--muted:#a0a8b6;--card:#1b1f26;--line:#2c323c;--accent:#8db4ff;
+--accent-soft:#1d2a40;--good:#6fd39b;--good-soft:#16291f;--bad:#ff8f86;--bad-soft:#331a19;--warn:#f0c36a;--warn-soft:#30260f;--code:#222731;}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:980px;margin:0 auto;padding:2rem 1.25rem 4rem}
+nav.crumbs{font-size:.85rem;color:var(--muted);margin-bottom:1rem}
+nav.crumbs a{color:var(--accent)}
+h1{font-size:2rem;line-height:1.2;margin:.2rem 0 .4rem}
+h2{font-size:1.35rem;margin:2.4rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--line)}
+h3{font-size:1.08rem;margin:1.6rem 0 .4rem}
+p.lead{font-size:1.1rem;color:var(--muted);margin-top:0}
+a{color:var(--accent)}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.88em;background:var(--code);padding:.08em .32em;border-radius:4px}
+pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:.85rem 1rem;overflow-x:auto;font-size:.84rem;line-height:1.5;margin:.6rem 0}
+pre code{background:none;padding:0;font-size:inherit}
+.meta{display:flex;flex-wrap:wrap;gap:.5rem;margin:.8rem 0 1.4rem}
+.badge{display:inline-block;font-size:.78rem;font-weight:600;padding:.18rem .6rem;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.badge.high{background:var(--bad-soft);color:var(--bad)}.badge.med{background:var(--warn-soft);color:var(--warn)}.badge.low{background:var(--good-soft);color:var(--good)}
+.tldr{background:var(--accent-soft);border-left:4px solid var(--accent);border-radius:6px;padding:.9rem 1.1rem;margin:1rem 0}
+.tldr p{margin:.3rem 0}
+.callout{border-radius:6px;padding:.75rem 1rem;margin:1rem 0;border-left:4px solid}
+.callout.note{background:var(--accent-soft);border-color:var(--accent)}
+.callout.warn{background:var(--warn-soft);border-color:var(--warn)}
+.callout.bad{background:var(--bad-soft);border-color:var(--bad)}
+.callout.good{background:var(--good-soft);border-color:var(--good)}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0}
+@media (max-width:820px){.compare{grid-template-columns:1fr}}
+.compare>div{min-width:0}
+.compare .label{font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.compare .before .label{color:var(--bad)}.compare .after .label{color:var(--good)}
+.compare .before pre{border-left:4px solid var(--bad)}.compare .after pre{border-left:4px solid var(--good)}
+table{border-collapse:collapse;width:100%;margin:.8rem 0;font-size:.92rem}
+th,td{border:1px solid var(--line);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--accent-soft)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:.9rem;margin:1rem 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:.9rem 1rem}
+.card h3{margin:.1rem 0 .3rem;font-size:1rem}
+.card p{margin:.3rem 0;font-size:.92rem;color:var(--muted)}
+ol.prs{list-style:none;padding:0;counter-reset:pr}
+ol.prs>li{counter-increment:pr;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.7rem 1rem .7rem 3.2rem;margin:.6rem 0;position:relative}
+ol.prs>li::before{content:"PR " counter(pr);position:absolute;left:.7rem;top:.75rem;font-size:.72rem;font-weight:700;color:var(--accent)}
+ol.prs>li strong{display:block}
+.diagram{display:flex;flex-wrap:wrap;align-items:stretch;gap:.6rem;margin:1rem 0}
+.diagram .box{flex:1 1 150px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.6rem .8rem;font-size:.88rem}
+.diagram .box b{display:block;margin-bottom:.2rem}
+.diagram .arrow{align-self:center;color:var(--muted);font-weight:700}
+.diagram .box.core{border:2px solid var(--accent)}
+.diagram .box.edge{border-style:dashed}
+.layers{margin:1rem 0;display:grid;gap:.4rem}
+.layers div{border:1px solid var(--line);border-radius:8px;padding:.5rem .8rem;background:var(--card);font-size:.9rem}
+.layers div.core{border:2px solid var(--accent);background:var(--accent-soft)}
+footer{margin-top:3rem;font-size:.82rem;color:var(--muted);border-top:1px solid var(--line);padding-top:1rem}
+ul.sources li{margin:.2rem 0}
+kbd{font-family:inherit;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 .3em;font-size:.85em}
+@media print{body{background:#fff}main{max-width:none}pre{white-space:pre-wrap}}
+</style></head><body><main>
+<nav class="crumbs"><a href="index.html">Refactoring reports</a> / R03</nav>
+<h1>R03 · Parse the definitions workbook into typed data</h1>
+<p class="lead">Every part of form building today reads raw spreadsheet cells by Swedish column name, converts them to numbers on the spot, and hopes validation already caught bad values.</p>
+<div class="meta"><span class="badge high">Impact: high</span><span class="badge med">Effort: medium</span><span class="badge low">Risk: low</span></div>
+
+<div class="tldr"><p><strong>In short:</strong> apply "parse, don't validate". One function turns the workbook into well-typed definitions <em>or</em> a list of every problem. Everything after it works with data that is already known to be correct.</p></div>
+
+<h2>Where we are today</h2>
+<ul>
+<li><code>definitions.ts</code> defines <code>type Row = Record&lt;string, string&gt;</code>: a bag of cell texts keyed by lower-cased Swedish column headings, plus a fake column <code>_rad</code> for the row number.</li>
+<li><code>validate.ts</code> checks the rows and returns error strings, but its result does not change the type. It also <em>mutates</em> its input (<code>r.typ = typ</code>, line 64), and the layout engine silently relies on that.</li>
+<li>The layout engine parses the same cells again: <code>num(r.max_tecken, 0, where)</code>, <code>split(r.delnycklar)</code>, <code>split(r.bredd).map(...)</code>, <code>Math.trunc(num(r.rader, 3, ...))</code>. Each call site picks its own default (<code>rader</code> defaults to 3 in one place, to 10 for <code>mellanrum</code>).</li>
+<li><code>validate.ts</code> has a <code>safeInt</code> helper that swallows parse errors "because they are reported elsewhere".</li>
+</ul>
+
+<h2>Proposal</h2>
+<h3>1. A discriminated union of row definitions</h3>
+<pre><code class="language-ts">// kernel/definitions/model.ts
+interface RowBase { sheetRow: number; label: Localized; help?: Localized }
+export type RowDef =
+  | RowBase &amp; { type: &quot;text&quot;;    key: FieldKey; widthPercent?: number; maxLength?: number; sameLine: boolean }
+  | RowBase &amp; { type: &quot;digits&quot;;  key: FieldKey; boxes: number; sameLine: boolean }
+  | RowBase &amp; { type: &quot;date&quot;;    key: FieldKey; sameLine: boolean }
+  | RowBase &amp; { type: &quot;amount&quot;;  key: FieldKey; sameLine: boolean }
+  | RowBase &amp; { type: &quot;checkbox&quot;;key: FieldKey; sameLine: boolean }
+  | RowBase &amp; { type: &quot;choice&quot;;  key: FieldKey; options: Option[]; sameLine: boolean }
+  | RowBase &amp; { type: &quot;multiline&quot;; key: FieldKey; lines: number }
+  | RowBase &amp; { type: &quot;checklist&quot;; key: FieldKey; options: Option[]; columns: number }
+  | RowBase &amp; { type: &quot;table&quot;; key: FieldKey; columns: TableColumn[]; rows: number }
+  | RowBase &amp; { type: &quot;heading&quot; } | RowBase &amp; { type: &quot;paragraph&quot;; style: &quot;normal&quot; | &quot;bold&quot; | &quot;small&quot; }
+  | RowBase &amp; { type: &quot;spacer&quot;; points: number } | RowBase &amp; { type: &quot;pageBreak&quot; }
+  | RowBase &amp; { type: &quot;signature&quot; } | RowBase &amp; { type: &quot;witnesses&quot; }
+  | RowBase &amp; { type: &quot;scholarshipList&quot;; columns: number } | RowBase &amp; { type: &quot;columnHeadings&quot;; headings: Localized[]; widths: number[] };
+
+export interface Localized { sv: string; en?: string }   // English optional, falls back with a warning
+export interface Option { key: FieldKey; label: Localized }
+export type FieldKey = string &amp; { readonly __brand: &quot;FieldKey&quot; };  // only the parser can create one</code></pre>
+<p>A <code>FieldKey</code> is a "branded" string: the parser is the only place that checks <code>/^[a-z0-9_]+$/</code> and casts, so any function that takes a <code>FieldKey</code> knows the check has happened.</p>
+
+<h3>2. One parser that returns data or every problem</h3>
+<pre><code class="language-ts">export type Parsed&lt;T&gt; = { ok: true; value: T; notes: Note[] } | { ok: false; problems: Problem[] };
+
+export function parseDefinitions(sheets: SheetData[]): Parsed&lt;Definitions&gt; {
+  const problems: Problem[] = [];
+  const reader = new SheetReader(problems);           // knows Swedish headings → English fields
+  const forms = reader.formsSheet(sheets).map((meta) =&gt; reader.form(meta, sheets));
+  ...
+  return problems.length ? { ok: false, problems } : { ok: true, value: { forms, shared, scholarships }, notes };
+}</code></pre>
+<div class="compare"><div class="before"><div class="label">Today</div><pre><code class="language-ts">// layoutEngine.ts, rowElement
+let maxlen = Math.trunc(num(r.max_tecken, 0, where)) || undefined;
+let w: PyNum;
+if (typ === &quot;siffror&quot;) w = pyFloat((maxlen ?? 0) * 13.5);
+else if (typ === &quot;datum&quot;) { w = pyInt(72); maxlen = 10; }
+else if (typ === &quot;belopp&quot;) w = pyInt(100);
+else if (r.bredd) w = pyFloat((num(r.bredd, undefined, where) / 100) * (CW - this.lw));</code></pre></div><div class="after"><div class="label">Proposed</div><pre><code class="language-ts">// rows/digits.ts
+draw(row: DigitsRow, ctx) {
+  const width = row.boxes * DIGIT_BOX_WIDTH;
+  ctx.fields.textbox(row.key, { width, maxLength: row.boxes, comb: true });
+}
+// rows/text.ts
+draw(row: TextRow, ctx) {
+  const width = row.widthPercent
+    ? (row.widthPercent / 100) * ctx.flow.fieldArea
+    : ctx.flow.remainingWidth;
+  ...</code></pre></div></div>
+
+<h3>3. Swedish column names stay at the edge</h3>
+<p>The workbook is edited by the nation, so its column headings (<code>typ</code>, <code>nyckel</code>, <code>svenska</code>, <code>val_svenska</code>, …) and type names (<code>fält</code>, <code>kryss</code>, <code>flerrad</code>) stay Swedish. Only <code>SheetReader</code> knows them, through one mapping table:</p>
+<pre><code class="language-ts">const ROW_TYPE_NAMES: Record&lt;string, RowType&gt; = {
+  &quot;fält&quot;: &quot;text&quot;, &quot;siffror&quot;: &quot;digits&quot;, &quot;datum&quot;: &quot;date&quot;, &quot;belopp&quot;: &quot;amount&quot;,
+  &quot;kryss&quot;: &quot;checkbox&quot;, &quot;val&quot;: &quot;choice&quot;, &quot;flerrad&quot;: &quot;multiline&quot;, &quot;krysslista&quot;: &quot;checklist&quot;,
+  &quot;stipendielista&quot;: &quot;scholarshipList&quot;, &quot;tabell&quot;: &quot;table&quot;, &quot;kolumnrubriker&quot;: &quot;columnHeadings&quot;,
+  &quot;rubrik&quot;: &quot;heading&quot;, &quot;text&quot;: &quot;paragraph&quot;, &quot;fet text&quot;: &quot;paragraph&quot;, &quot;liten text&quot;: &quot;paragraph&quot;,
+  &quot;mellanrum&quot;: &quot;spacer&quot;, &quot;sidbrytning&quot;: &quot;pageBreak&quot;, &quot;signatur&quot;: &quot;signature&quot;, &quot;vittnen&quot;: &quot;witnesses&quot;,
+};</code></pre>
+<p>That table also becomes the natural place to accept English synonyms later if the nation wants an English workbook.</p>
+
+<h2>What gets better</h2>
+<ul>
+<li>Defaults are decided once (in the parser) and documented once.</li>
+<li>No input mutation; <code>validateForm</code> disappears into the parser.</li>
+<li>The layout code cannot be called with unvalidated data, because the types make it impossible.</li>
+<li>Errors keep their sheet and row number as structured data (<code>{ sheet, row, column, code }</code>), which the UI could later use to say "open the workbook at row 14" (see <a href="07-structured-warnings.html">R07</a>).</li>
+</ul>
+
+<h2>Plan as small pull requests</h2>
+<ol class="prs">
+<li><strong>Add the <code>RowDef</code> types and the parser</strong> with unit tests, unused by production code.</li>
+<li><strong>Use the parser in <code>buildForms</code></strong> and adapt the layout engine to read typed rows (one row type per commit if it helps the reviewer). Delete <code>validate.ts</code>.</li>
+<li><strong>Remove <code>Row</code>, <code>rowsOf</code>' leaks and <code>num()</code> call sites</strong> outside the parser.</li>
+</ol>
+<p>Pure refactoring: behaviour and messages stay the same, so no toggle is needed. Best done together with or right after <a href="02-layout-engine-row-renderers.html">R02</a>, since every renderer will take a typed row.</p>
+
+<h2>Principles involved</h2>
+<p><a href="../principles/parse-dont-validate.html">Parse, don't validate</a>, <a href="../principles/ubiquitous-language.html">Ubiquitous language and naming</a>, <a href="../principles/dry.html">DRY</a>.</p>
+
+<h2 id="sources">Sources and further reading</h2><ul class="sources"><li><a href="https://lexi-lambda.github.io/blog/2019/11/05/parse-don-t-validate/">Alexis King – Parse, don&#x27;t validate (2019)</a></li><li><a href="https://www.typescriptlang.org/docs/handbook/2/narrowing.html">TypeScript Handbook – Narrowing (discriminated unions)</a></li></ul>
+<footer>Part of the Stipendieverktyg design reports (December 2026). Line numbers refer to the <code>tauri-app</code> branch at commit <code>1ea6255</code>. These are proposals for discussion, not decisions.</footer></main></body></html>

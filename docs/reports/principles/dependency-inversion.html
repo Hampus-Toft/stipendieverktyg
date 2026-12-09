@@ -1,0 +1,94 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dependency inversion principle (DIP) · Stipendieverktyg reports</title>
+<style>
+:root{--bg:#fbfbfa;--fg:#1d2330;--muted:#5a6270;--card:#fff;--line:#e2e5ea;--accent:#1f4e8c;--accent-soft:#e8eef8;
+--good:#1e7a46;--good-soft:#e6f4ec;--bad:#a1302a;--bad-soft:#fbeceb;--warn:#8a5a00;--warn-soft:#fdf3dc;--code:#f3f4f6;}
+@media (prefers-color-scheme:dark){:root{--bg:#14171c;--fg:#e6e8ec;--muted:#a0a8b6;--card:#1b1f26;--line:#2c323c;--accent:#8db4ff;
+--accent-soft:#1d2a40;--good:#6fd39b;--good-soft:#16291f;--bad:#ff8f86;--bad-soft:#331a19;--warn:#f0c36a;--warn-soft:#30260f;--code:#222731;}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:980px;margin:0 auto;padding:2rem 1.25rem 4rem}
+nav.crumbs{font-size:.85rem;color:var(--muted);margin-bottom:1rem}
+nav.crumbs a{color:var(--accent)}
+h1{font-size:2rem;line-height:1.2;margin:.2rem 0 .4rem}
+h2{font-size:1.35rem;margin:2.4rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--line)}
+h3{font-size:1.08rem;margin:1.6rem 0 .4rem}
+p.lead{font-size:1.1rem;color:var(--muted);margin-top:0}
+a{color:var(--accent)}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.88em;background:var(--code);padding:.08em .32em;border-radius:4px}
+pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:.85rem 1rem;overflow-x:auto;font-size:.84rem;line-height:1.5;margin:.6rem 0}
+pre code{background:none;padding:0;font-size:inherit}
+.meta{display:flex;flex-wrap:wrap;gap:.5rem;margin:.8rem 0 1.4rem}
+.badge{display:inline-block;font-size:.78rem;font-weight:600;padding:.18rem .6rem;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.badge.high{background:var(--bad-soft);color:var(--bad)}.badge.med{background:var(--warn-soft);color:var(--warn)}.badge.low{background:var(--good-soft);color:var(--good)}
+.tldr{background:var(--accent-soft);border-left:4px solid var(--accent);border-radius:6px;padding:.9rem 1.1rem;margin:1rem 0}
+.tldr p{margin:.3rem 0}
+.callout{border-radius:6px;padding:.75rem 1rem;margin:1rem 0;border-left:4px solid}
+.callout.note{background:var(--accent-soft);border-color:var(--accent)}
+.callout.warn{background:var(--warn-soft);border-color:var(--warn)}
+.callout.bad{background:var(--bad-soft);border-color:var(--bad)}
+.callout.good{background:var(--good-soft);border-color:var(--good)}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0}
+@media (max-width:820px){.compare{grid-template-columns:1fr}}
+.compare>div{min-width:0}
+.compare .label{font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.compare .before .label{color:var(--bad)}.compare .after .label{color:var(--good)}
+.compare .before pre{border-left:4px solid var(--bad)}.compare .after pre{border-left:4px solid var(--good)}
+table{border-collapse:collapse;width:100%;margin:.8rem 0;font-size:.92rem}
+th,td{border:1px solid var(--line);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--accent-soft)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:.9rem;margin:1rem 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:.9rem 1rem}
+.card h3{margin:.1rem 0 .3rem;font-size:1rem}
+.card p{margin:.3rem 0;font-size:.92rem;color:var(--muted)}
+ol.prs{list-style:none;padding:0;counter-reset:pr}
+ol.prs>li{counter-increment:pr;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.7rem 1rem .7rem 3.2rem;margin:.6rem 0;position:relative}
+ol.prs>li::before{content:"PR " counter(pr);position:absolute;left:.7rem;top:.75rem;font-size:.72rem;font-weight:700;color:var(--accent)}
+ol.prs>li strong{display:block}
+.diagram{display:flex;flex-wrap:wrap;align-items:stretch;gap:.6rem;margin:1rem 0}
+.diagram .box{flex:1 1 150px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.6rem .8rem;font-size:.88rem}
+.diagram .box b{display:block;margin-bottom:.2rem}
+.diagram .arrow{align-self:center;color:var(--muted);font-weight:700}
+.diagram .box.core{border:2px solid var(--accent)}
+.diagram .box.edge{border-style:dashed}
+.layers{margin:1rem 0;display:grid;gap:.4rem}
+.layers div{border:1px solid var(--line);border-radius:8px;padding:.5rem .8rem;background:var(--card);font-size:.9rem}
+.layers div.core{border:2px solid var(--accent);background:var(--accent-soft)}
+footer{margin-top:3rem;font-size:.82rem;color:var(--muted);border-top:1px solid var(--line);padding-top:1rem}
+ul.sources li{margin:.2rem 0}
+kbd{font-family:inherit;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 .3em;font-size:.85em}
+@media print{body{background:#fff}main{max-width:none}pre{white-space:pre-wrap}}
+</style></head><body><main>
+<nav class="crumbs"><a href="index.html">Coding principles</a> / Dependency inversion principle (DIP)</nav>
+<h1>Dependency inversion principle (DIP)</h1>
+<p class="lead">The 'D' in SOLID, and the principle this project's architecture is built on.</p>
+<div class="meta"><span class="badge ">Group: SOLID</span></div>
+
+<h2>What it says</h2><p>Robert C. Martin: <em>High-level modules should not depend on low-level modules. Both should depend on abstractions. Abstractions should not depend on details. Details should depend on abstractions.</em></p>
+<p>The important word is <strong>inversion</strong>: normally the business logic would import the PDF library. With DIP, the business logic defines an interface in its own words ("I need something that can draw this layout as a fillable PDF"), and the PDF code imports <em>that</em>. The arrow of dependency points from the detail to the rule.</p>
+<h2>Why it matters for this project</h2><p>The owner's stated requirement is that any dependency can be replaced if it breaks or changes licence. DIP is exactly the tool for that: the kernel owns the ports, and libraries are plugged in from outside.</p>
+<h2>Where the code already follows it</h2><div class="diagram"><div class="box edge"><b>pdf-lib adapter</b>imports the port</div><div class="arrow">→</div><div class="box core"><b>PdfFormRenderer port</b>owned by the kernel, in kernel words</div><div class="arrow">←</div><div class="box"><b>buildForms</b>uses the port</div></div>
+<ul><li>All 16 ports live in <code>src/kernel/ports</code> and are phrased in domain terms (<code>LayoutDocument</code>, <code>SignatureFacts</code>), not library terms.</li>
+<li><code>test/architecture.test.ts</code> fails if the kernel imports any package. This is DIP enforced, which is rare and valuable.</li></ul>
+<h2>Where it does not, yet</h2><ul><li><code>ui/main.ts</code> imports <code>@tauri-apps/plugin-dialog</code> directly for the folder dialog, so the UI depends on Tauri. A small <code>FolderPicker</code> port would complete the picture.</li>
+<li><code>ui/settings.ts</code> uses <code>localStorage</code> directly. Acceptable in the UI layer, but a <code>SettingsStore</code> port would make the settings testable and movable to a file.</li>
+<li>Some port types leak a detail: <code>GrayImage</code> fixes 8-bit grayscale, which is fine; <code>PdfJs.ts</code> exports <code>CreateCanvas</code>/<code>GetDocument</code> types used by the composition roots, which is also fine because only roots see them.</li></ul>
+<h2>How to apply it here</h2><p>When you need a new capability from a library:</p>
+<ol><li>Write the port first, in the kernel's words, describing what the kernel needs (not what the library offers).</li>
+<li>Write the contract test.</li>
+<li>Write the adapter.</li>
+<li>Wire it in the composition roots.</li></ol>
+<pre><code class="language-ts">// kernel/ports/FolderPicker.ts – owned by the kernel/UI, no Tauri types
+export interface FolderPicker {
+  /** Asks the user for a folder. Returns null if they cancel. */
+  pickFolder(title: string): Promise&lt;string | null&gt;;
+}</code></pre>
+<h2>When not to push it further</h2><p>Not every function call needs an interface. The kernel's own helpers (<code>wrapText</code>, <code>samePerson</code>) are called directly; inverting them would add indirection with no benefit. DIP is for the boundary between your rules and things you do not control.</p>
+<h2>Checklist for reviewers</h2><ul><li>Does a kernel file import anything outside the kernel? (The architecture test should already fail.)</li>
+<li>Is a new port described in domain words, or does it mirror the library's API?</li>
+<li>Does the UI import a platform library that could sit behind a port?</li></ul>
+<h2>Related refactoring reports</h2><p><a href="../refactoring/09-use-cases-and-composition.html">R09 Composition</a>, <a href="../refactoring/10-user-interface-structure.html">R10 UI structure</a>, and the <a href="ports-and-adapters.html">Ports and adapters</a> report</p>
+
+<h2 id="sources">Sources and further reading</h2><ul class="sources"><li><a href="https://en.wikipedia.org/wiki/Dependency_inversion_principle">Dependency inversion principle – Wikipedia</a></li><li><a href="https://www.martinfowler.com/articles/dipInTheWild.html">Martin Fowler – DIP in the Wild</a></li></ul>
+<footer>Part of the Stipendieverktyg design reports (December 2026). Line numbers refer to the <code>tauri-app</code> branch at commit <code>1ea6255</code>. These are proposals for discussion, not decisions.</footer></main></body></html>

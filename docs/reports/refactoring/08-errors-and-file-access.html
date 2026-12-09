@@ -1,0 +1,121 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>R08 · One way to handle errors and locked files · Stipendieverktyg reports</title>
+<style>
+:root{--bg:#fbfbfa;--fg:#1d2330;--muted:#5a6270;--card:#fff;--line:#e2e5ea;--accent:#1f4e8c;--accent-soft:#e8eef8;
+--good:#1e7a46;--good-soft:#e6f4ec;--bad:#a1302a;--bad-soft:#fbeceb;--warn:#8a5a00;--warn-soft:#fdf3dc;--code:#f3f4f6;}
+@media (prefers-color-scheme:dark){:root{--bg:#14171c;--fg:#e6e8ec;--muted:#a0a8b6;--card:#1b1f26;--line:#2c323c;--accent:#8db4ff;
+--accent-soft:#1d2a40;--good:#6fd39b;--good-soft:#16291f;--bad:#ff8f86;--bad-soft:#331a19;--warn:#f0c36a;--warn-soft:#30260f;--code:#222731;}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:980px;margin:0 auto;padding:2rem 1.25rem 4rem}
+nav.crumbs{font-size:.85rem;color:var(--muted);margin-bottom:1rem}
+nav.crumbs a{color:var(--accent)}
+h1{font-size:2rem;line-height:1.2;margin:.2rem 0 .4rem}
+h2{font-size:1.35rem;margin:2.4rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--line)}
+h3{font-size:1.08rem;margin:1.6rem 0 .4rem}
+p.lead{font-size:1.1rem;color:var(--muted);margin-top:0}
+a{color:var(--accent)}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.88em;background:var(--code);padding:.08em .32em;border-radius:4px}
+pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:.85rem 1rem;overflow-x:auto;font-size:.84rem;line-height:1.5;margin:.6rem 0}
+pre code{background:none;padding:0;font-size:inherit}
+.meta{display:flex;flex-wrap:wrap;gap:.5rem;margin:.8rem 0 1.4rem}
+.badge{display:inline-block;font-size:.78rem;font-weight:600;padding:.18rem .6rem;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.badge.high{background:var(--bad-soft);color:var(--bad)}.badge.med{background:var(--warn-soft);color:var(--warn)}.badge.low{background:var(--good-soft);color:var(--good)}
+.tldr{background:var(--accent-soft);border-left:4px solid var(--accent);border-radius:6px;padding:.9rem 1.1rem;margin:1rem 0}
+.tldr p{margin:.3rem 0}
+.callout{border-radius:6px;padding:.75rem 1rem;margin:1rem 0;border-left:4px solid}
+.callout.note{background:var(--accent-soft);border-color:var(--accent)}
+.callout.warn{background:var(--warn-soft);border-color:var(--warn)}
+.callout.bad{background:var(--bad-soft);border-color:var(--bad)}
+.callout.good{background:var(--good-soft);border-color:var(--good)}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0}
+@media (max-width:820px){.compare{grid-template-columns:1fr}}
+.compare>div{min-width:0}
+.compare .label{font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.compare .before .label{color:var(--bad)}.compare .after .label{color:var(--good)}
+.compare .before pre{border-left:4px solid var(--bad)}.compare .after pre{border-left:4px solid var(--good)}
+table{border-collapse:collapse;width:100%;margin:.8rem 0;font-size:.92rem}
+th,td{border:1px solid var(--line);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--accent-soft)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:.9rem;margin:1rem 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:.9rem 1rem}
+.card h3{margin:.1rem 0 .3rem;font-size:1rem}
+.card p{margin:.3rem 0;font-size:.92rem;color:var(--muted)}
+ol.prs{list-style:none;padding:0;counter-reset:pr}
+ol.prs>li{counter-increment:pr;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.7rem 1rem .7rem 3.2rem;margin:.6rem 0;position:relative}
+ol.prs>li::before{content:"PR " counter(pr);position:absolute;left:.7rem;top:.75rem;font-size:.72rem;font-weight:700;color:var(--accent)}
+ol.prs>li strong{display:block}
+.diagram{display:flex;flex-wrap:wrap;align-items:stretch;gap:.6rem;margin:1rem 0}
+.diagram .box{flex:1 1 150px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.6rem .8rem;font-size:.88rem}
+.diagram .box b{display:block;margin-bottom:.2rem}
+.diagram .arrow{align-self:center;color:var(--muted);font-weight:700}
+.diagram .box.core{border:2px solid var(--accent)}
+.diagram .box.edge{border-style:dashed}
+.layers{margin:1rem 0;display:grid;gap:.4rem}
+.layers div{border:1px solid var(--line);border-radius:8px;padding:.5rem .8rem;background:var(--card);font-size:.9rem}
+.layers div.core{border:2px solid var(--accent);background:var(--accent-soft)}
+footer{margin-top:3rem;font-size:.82rem;color:var(--muted);border-top:1px solid var(--line);padding-top:1rem}
+ul.sources li{margin:.2rem 0}
+kbd{font-family:inherit;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 .3em;font-size:.85em}
+@media print{body{background:#fff}main{max-width:none}pre{white-space:pre-wrap}}
+</style></head><body><main>
+<nav class="crumbs"><a href="index.html">Refactoring reports</a> / R08</nav>
+<h1>R08 · One way to handle errors and locked files</h1>
+<p class="lead">Error handling is where a junior maintainer most often guesses. A few explicit rules and one helper remove the guessing.</p>
+<div class="meta"><span class="badge med">Impact: medium</span><span class="badge low">Effort: low</span><span class="badge low">Risk: low</span></div>
+
+<div class="tldr"><p><strong>In short:</strong> wrap the four try/catch blocks that turn <code>FileBusyError</code> into a Swedish <code>UserError</code> in one helper, stop swallowing unexpected errors without a trace, and write down three rules for errors in <code>CONTRIBUTING</code>/<code>ARCHITECTURE.md</code>.</p></div>
+
+<h2>Where we are today</h2>
+<pre><code class="language-ts">// buildForms.ts:83
+} catch (e) {
+  if (e instanceof FileBusyError) throw new DefinitionError(`${DEFINITIONS_FILE} är låst. Stäng filen i Excel och försök igen.`);
+  throw e;
+}
+// buildForms.ts:134
+  if (e instanceof FileBusyError) throw new DefinitionError(`${baseName(outPath)} är öppen i ett annat program. ...`);
+// importTerm.ts:92
+  if (e instanceof FileBusyError) throw new UserError(`Kunde inte spara ${WORKBOOK_FILE}: filen är öppen i Excel. ...`);
+// importTerm.ts:135
+  if (e instanceof FileBusyError) throw new UserError(`${WORKBOOK_FILE} är öppen i Excel. Stäng den och kör igen.`);</code></pre>
+<p>Four slightly different sentences for the same situation, and a <code>DefinitionError</code> (a mistake in the workbook) used for "a PDF is open in another program", which is not a definition mistake. <code>readTemplateIndex</code> calls <code>JSON.parse</code> with no handling, so a damaged <code>index.json</code> shows "Ett oväntat fel inträffade: Unexpected token …".</p>
+
+<h2>Proposal</h2>
+<pre><code class="language-ts">// kernel/project/safeFiles.ts
+/** Reads a file; if another program holds it, throws a UserError that tells the user to close it. */
+export async function readUserFile(fs: FileSystem, path: string): Promise&lt;Uint8Array&gt; {
+  try { return await fs.readFile(path); }
+  catch (e) { throw friendly(e, path, &quot;read&quot;); }
+}
+export async function writeUserFile(fs: FileSystem, path: string, data: Uint8Array): Promise&lt;void&gt; {
+  try { await fs.writeFile(path, data); }
+  catch (e) { throw friendly(e, path, &quot;write&quot;); }
+}
+function friendly(e: unknown, path: string, op: &quot;read&quot; | &quot;write&quot;): unknown {
+  return e instanceof FileBusyError ? new FileInUseError(baseName(path), op) : e;
+}</code></pre>
+<p><code>FileInUseError extends UserError</code> and its Swedish message comes from the message catalogue (<a href="07-structured-warnings.html">R07</a>): "<em>ansokningar.xlsx är öppen i ett annat program (oftast Excel). Stäng den och försök igen.</em>"</p>
+
+<h3>Three rules to write down</h3>
+<ol>
+<li><strong>Throw <code>UserError</code> only for things the user can fix</strong>, with a message that says what to do. Everything else is a bug and should surface as one.</li>
+<li><strong>Catch only where you can do something useful</strong>: turn it into a user message, or record it on a file result and continue with the next file. Never <code>catch {}</code> without either logging the original error or keeping it as <code>cause</code>.</li>
+<li><strong>Adapters translate library errors</strong> into port-level errors (<code>FileBusyError</code>, "not a PDF") and never leak library error types into the kernel.</li>
+</ol>
+
+<h3>A debug log</h3>
+<p>The <code>Reporter</code> port has <code>info</code> and <code>warn</code>. Add <code>debug(message, details)</code>, which the app writes to a log file next to the workbook (or a "Visa tekniska detaljer" section in the UI) and the CLI prints with <code>--verbose</code>. Then "granska manuellt" warnings can always be traced back to a technical cause when someone reports a bug.</p>
+
+<h2>Plan as small pull requests</h2>
+<ol class="prs">
+<li><strong>Add <code>readUserFile</code>/<code>writeUserFile</code> and <code>FileInUseError</code></strong>; replace the four blocks.</li>
+<li><strong>Handle a damaged or old-format <code>index.json</code></strong> with a clear message.</li>
+<li><strong>Add <code>Reporter.debug</code></strong> and record swallowed errors through it.</li>
+<li><strong>Document the three rules</strong> in <code>docs/ARCHITECTURE.md</code> (Maintenance guide).</li>
+</ol>
+
+<h2>Principles involved</h2>
+<p><a href="../principles/dry.html">DRY</a>, <a href="../principles/kiss.html">KISS</a>, <a href="../principles/separation-of-concerns.html">Separation of concerns</a>.</p>
+
+<footer>Part of the Stipendieverktyg design reports (December 2026). Line numbers refer to the <code>tauri-app</code> branch at commit <code>1ea6255</code>. These are proposals for discussion, not decisions.</footer></main></body></html>
