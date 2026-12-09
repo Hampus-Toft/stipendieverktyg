@@ -1,0 +1,74 @@
+# Builds the desktop app for Windows, macOS (Apple Silicon and Intel) and Linux
+# and attaches the installers to a draft GitHub Release.
+#
+# How to release:  git tag v0.2.0 && git push origin v0.2.0
+# then open the draft release on GitHub, check it and press "Publish".
+#
+# The builds are NOT code-signed. Windows shows a "Windows protected your PC"
+# warning (More info → Run anyway) and macOS requires
+# System Settings → Privacy & Security → "Open Anyway" the first time.
+# See docs/ARCHITECTURE.md, section "Distribution", for how to add signing.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: macos-latest
+            args: --target aarch64-apple-darwin
+          - platform: macos-latest
+            args: --target x86_64-apple-darwin
+          - platform: ubuntu-22.04
+            args: ""
+          - platform: windows-latest
+            args: ""
+    runs-on: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Linux build dependencies
+        if: matrix.platform == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: app/src-tauri -> target
+
+      - name: Install npm packages
+        working-directory: app
+        run: npm ci
+
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          projectPath: app
+          # a pushed tag (v1.2.3) is used as is; a manual run uses the app version
+          tagName: ${{ github.ref_type == 'tag' && github.ref_name || 'v__VERSION__' }}
+          releaseName: "Stipendieverktyg v__VERSION__"
+          releaseBody: "Ladda ner filen för din dator nedan: .msi eller .exe för Windows, .dmg för Mac, .AppImage eller .deb för Linux."
+          releaseDraft: true
+          prerelease: false
+          args: ${{ matrix.args }}

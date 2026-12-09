@@ -1,0 +1,49 @@
+{
+  "name": "stipendieverktyg",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Stipendieverktyg: builds fillable scholarship application PDFs and reads submitted applications into Excel.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "cli": "tsx scripts/cli.ts",
+    "tauri": "tauri",
+    "app:dev": "tauri dev",
+    "app:build": "tauri build",
+    "icons": "tsx scripts/make-icon.ts && tauri icon app-icon.png -o src-tauri/icons",
+    "test:ui": "tsx scripts/ui-smoke.ts"
+  },
+  "dependencies": {
+    "@pdf-lib/standard-fonts": "^1.0.0",
+    "@tauri-apps/api": "^2.13.0",
+    "@tauri-apps/plugin-dialog": "^2.9.0",
+    "@tauri-apps/plugin-fs": "^2.8.0",
+    "@techstark/opencv-js": "5.0.0-release.1",
+    "asn1js": "^4.1.0",
+    "exceljs": "^4.4.0",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^6.5.438",
+    "pkijs": "^4.0.1",
+    "qrcode-generator": "^2.0.4",
+    "read-excel-file": "^9.3.25",
+    "zxing-wasm": "^3.1.8"
+  },
+  "devDependencies": {
+    "@napi-rs/canvas": "^1.2.1",
+    "@tauri-apps/cli": "^2.13.0",
+    "@types/node": "^26.6.11",
+    "playwright-core": "^1.63.0",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "typescript5": "npm:typescript@^5.9.3",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}

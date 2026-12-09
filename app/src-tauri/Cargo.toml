@@ -1,0 +1,25 @@
+[package]
+name = "stipendieverktyg"
+version = "0.1.0"
+description = "Stipendieverktyg – bygger ifyllbara blanketter och läser in ansökningar till Excel"
+edition = "2021"
+publish = false
+
+[lib]
+name = "stipendieverktyg_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-fs = "2"
+tauri-plugin-dialog = "2"
+tauri-plugin-persisted-scope = "2"
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+strip = true

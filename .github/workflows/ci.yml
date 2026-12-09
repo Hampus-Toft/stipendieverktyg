@@ -1,0 +1,28 @@
+# Runs the type checker and all tests on every push and pull request.
+# The tests include parity checks against the original Python tool, the port
+# contract tests, the architecture rules and the paper-scan end-to-end test.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-22.04
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      # runs the built desktop front end in Chrome (preinstalled on GitHub's Ubuntu runners)
+      - run: npm run build
+      - run: npm run test:ui

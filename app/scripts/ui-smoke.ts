@@ -1,0 +1,157 @@
+/**
+ * # UI smoke test — Test script
+ *
+ * **What it does:** runs the *built* app window (`dist/`) in Chrome and clicks
+ * through it on real sample data: create a project, build all forms, then
+ * import a term that includes a photographed paper form. The Tauri bridge (how
+ * the window reaches files) is replaced by a stand-in that uses a temporary folder.
+ *
+ * **Why it exists:** it is the only test of the app's own wiring
+ * (`composition/tauri.ts`): the browser picture decoder, pdf.js with its
+ * background worker, zxing's bundled WebAssembly and the lazily loaded OpenCV.
+ *
+ * **Run:** `npm run build && npm run test:ui` (needs Google Chrome; set
+ * `CHROME_PATH` if it is not at `/usr/bin/google-chrome`).
+ *
+ * @packageDocumentation
+ */
+import { createServer } from "node:http";
+import { cp, mkdir, mkdtemp, readFile, readdir, stat, writeFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { extname, join, resolve } from "node:path";
+import { chromium } from "playwright-core";
+import { createNodeImportPorts } from "../src/composition/node";
+import { S, penCross, photograph } from "../test/support/paper";
+
+const ROOT = resolve(import.meta.dirname, "..");
+const DIST = join(ROOT, "dist");
+const FIX = join(ROOT, "test", "fixtures");
+const MIME: Record<string, string> = {
+  ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css",
+  ".wasm": "application/wasm", ".xlsx": "application/octet-stream", ".png": "image/png",
+};
+
+/** Prints a failure and exits with an error code. */
+function fail(msg: string): never {
+  console.error("UI SMOKE TEST FAILED: " + msg);
+  process.exit(1);
+}
+
+/** Runs the whole scenario. */
+async function main() {
+  if (!existsSync(join(DIST, "index.html"))) fail("dist/ is missing – run `npm run build` first");
+
+  // ---- a static server for dist/
+  const server = createServer(async (req, res) => {
+    const path = join(DIST, decodeURIComponent((req.url ?? "/").split("?")[0]).replace(/^\/$/, "/index.html"));
+    try {
+      const body = await readFile(path);
+      res.writeHead(200, { "content-type": MIME[extname(path)] ?? "application/octet-stream" });
+      res.end(body);
+    } catch {
+      res.writeHead(404).end();
+    }
+  });
+  await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
+  const port = (server.address() as { port: number }).port;
+
+  // ---- working folders: an empty project folder and a term folder with samples + one paper photo
+  const work = await mkdtemp(join(tmpdir(), "ui-smoke-"));
+  const project = join(work, "projekt");
+  const term = join(work, "HT26");
+  await mkdir(project);
+  await cp(join(FIX, "exempel", "HT26"), term, { recursive: true });
+
+  // ---- the Tauri bridge stand-in: fs and dialog commands served from disk
+  const dialogAnswers: string[] = [];
+  const bridge = async (cmd: string, args: Record<string, unknown>, path: string | null, body: number[] | null) => {
+    const p = (args.path as string) ?? path!;
+    switch (cmd) {
+      case "plugin:dialog|open": return dialogAnswers.shift() ?? null;
+      case "plugin:fs|exists": return stat(p).then(() => true, () => false);
+      case "plugin:fs|mkdir": await mkdir(p, { recursive: true }); return null;
+      case "plugin:fs|read_dir": return (await readdir(p, { withFileTypes: true })).map((e) => ({ name: e.name, isDirectory: e.isDirectory(), isFile: e.isFile(), isSymlink: false }));
+      case "plugin:fs|read_file":
+      case "plugin:fs|read_text_file": return [...(await readFile(p))];
+      case "plugin:fs|write_file":
+      case "plugin:fs|write_text_file": await writeFile(p, Uint8Array.from(body!)); return null;
+      default: throw new Error(`unexpected Tauri command ${cmd}`);
+    }
+  };
+
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH ?? "/usr/bin/google-chrome", headless: true });
+  const page = await browser.newPage();
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(String(e)));
+  page.on("console", (m) => { if (m.type() === "error" && !m.text().startsWith("Failed to load resource")) errors.push(m.text()); });
+  page.on("response", (r) => { if (r.status() >= 400) errors.push(`${r.status()} ${r.url()}`); });
+  await page.exposeFunction("__bridge", bridge);
+  // Passed as a string: the TypeScript runner would otherwise inject helpers that do not exist in the browser.
+  await page.addInitScript(`
+    window.__TAURI_INTERNALS__ = {
+      metadata: { currentWindow: { label: "main" }, currentWebview: { windowLabel: "main", label: "main" } },
+      transformCallback: () => 0,
+      invoke: async (cmd, args, options) => {
+        const isBody = args instanceof Uint8Array;
+        const path = options && options.headers && options.headers.path ? decodeURIComponent(options.headers.path) : null;
+        return window.__bridge(cmd, isBody ? {} : args, path, isBody ? Array.from(args) : null);
+      },
+    };
+  `);
+
+  /** Wait for an element; on timeout, report what the page shows instead. */
+  const waitFor = async (selector: string, resultBox: string, timeout: number) => {
+    try {
+      await page.waitForSelector(selector, { timeout });
+    } catch {
+      const shown = await page.locator(resultBox).innerText().catch(() => "?");
+      const log = await page.locator("#log").innerText().catch(() => "?");
+      fail(`timed out waiting for ${selector}\nresult: ${shown}\nlog: ${log}\nerrors: ${errors.join("\n")}`);
+    }
+  };
+
+  await page.goto(`http://127.0.0.1:${port}/`);
+
+  // 1. create a project from the bundled template
+  dialogAnswers.push(project);
+  await page.click("#create-project");
+  await waitFor("#build-result p code", "#build-result", 30_000);
+
+  // 2. build the forms
+  await page.click("#build");
+  await waitFor("#build-result table", "#build-result", 120_000);
+  const built = await page.locator("#build-result tr").count();
+  if (built !== 14) fail(`expected 14 built forms, got ${built}`);
+  const index = JSON.parse(await readFile(join(project, "mallar", "index.json"), "utf8"));
+  const python = JSON.parse(await readFile(join(FIX, "reference", "python-index.json"), "utf8"));
+  if (Object.keys(index).sort().join() !== Object.keys(python).sort().join()) fail("version ids differ from the Python tool");
+
+  // 3. add a photographed paper form, then import the term
+  const ports = await createNodeImportPorts();
+  const raster = await ports.rasterizer.open(new Uint8Array(await readFile(join(project, "mallar", "ansokan-sv-848631.pdf"))));
+  const img = await raster.renderPage(0, S);
+  await raster.close();
+  const entry = index["ansokan-sv-848631"];
+  for (const f of entry.fields) if (f.page === 0 && (f.name === "stip_gefle" || (f.name === "termin" && f.value === "ht"))) penCross(img, f.rect, entry.scan.pageHeight);
+  await mkdir(join(term, "inkommet", "Papper_Petra"));
+  await writeFile(join(term, "inkommet", "Papper_Petra", "foto.jpg"), await photograph(img, { seed: 3 }));
+
+  dialogAnswers.push(term);
+  await page.click("#import");
+  await waitFor("#import-result table", "#import-result", 300_000);
+  const rows = await page.locator("#import-result tr").allInnerTexts();
+  const paper = rows.find((r) => r.startsWith("Papper_Petra"));
+  if (!paper?.includes("ansokan (sv, papper)")) fail(`paper form not recognised in the UI: ${paper}`);
+  if (!rows.some((r) => r.startsWith("Berg_Erik") && r.includes("1 av 3 signaturer"))) fail("signature checks missing in the UI");
+  if (!existsSync(join(term, "ansokningar.xlsx"))) fail("ansokningar.xlsx was not written");
+
+  const relevant = errors;
+  if (relevant.length) fail("browser errors:\n" + relevant.join("\n"));
+
+  await browser.close();
+  server.close();
+  console.log(`UI smoke test passed: 14 forms built, ${rows.length - 1} applicants imported (incl. a photographed paper form).`);
+}
+
+main().catch((e) => fail(String(e?.stack ?? e)));

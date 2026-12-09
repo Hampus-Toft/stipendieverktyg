@@ -1,0 +1,35 @@
+:root {
+  --ink: #1d2530;
+  --muted: #5a6270;
+  --brand: #1f3a5f;
+  --line: #d7dde6;
+  --bg: #f4f6f9;
+  --warn-bg: #ffd7d7;
+  --ok-bg: #dff0d8;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+}
+body { margin: 0; }
+header { background: var(--brand); color: white; padding: 18px 28px; }
+header h1 { margin: 0 0 4px; font-size: 22px; }
+header p { margin: 0; opacity: 0.85; font-size: 14px; }
+main { max-width: 900px; margin: 0 auto; padding: 20px; display: grid; gap: 16px; }
+.card { background: white; border: 1px solid var(--line); border-radius: 10px; padding: 16px 20px; }
+.card h2 { margin: 0 0 8px; font-size: 17px; display: flex; align-items: center; gap: 10px; }
+.step { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--brand); color: white; font-size: 13px; }
+.help { color: var(--muted); font-size: 13.5px; line-height: 1.45; margin: 0 0 12px; }
+code { background: #eef1f5; padding: 1px 5px; border-radius: 4px; font-size: 12.5px; }
+.path { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; padding: 8px 10px; background: #f7f8fa; border: 1px dashed var(--line); border-radius: 6px; margin-bottom: 12px; word-break: break-all; }
+.buttons { display: flex; gap: 10px; flex-wrap: wrap; }
+button { font: inherit; font-size: 14px; padding: 8px 16px; border-radius: 7px; border: 1px solid var(--brand); background: var(--brand); color: white; cursor: pointer; }
+button.secondary { background: white; color: var(--brand); }
+button:disabled { opacity: 0.45; cursor: default; }
+.option { display: flex; gap: 8px; align-items: flex-start; font-size: 13.5px; margin-bottom: 12px; }
+.result { margin-top: 12px; font-size: 13.5px; }
+.result table { border-collapse: collapse; width: 100%; }
+.result th, .result td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.result td.warn { background: var(--warn-bg); }
+.result td.ok { background: var(--ok-bg); }
+.result .error { background: var(--warn-bg); padding: 10px 12px; border-radius: 6px; white-space: pre-wrap; }
+.log-card pre { margin: 0; max-height: 220px; overflow: auto; font-size: 12px; white-space: pre-wrap; color: var(--muted); }

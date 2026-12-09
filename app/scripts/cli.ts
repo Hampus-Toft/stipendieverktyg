@@ -1,0 +1,59 @@
+/**
+ * # Command line — Entry point
+ *
+ * **What it is:** the same program as the desktop app, run from a terminal. It
+ * uses the same kernel and use cases, wired with Node adapters. Handy for
+ * development, for checking results against the original Python tool, and for
+ * anyone who prefers a terminal.
+ *
+ * **Usage** (from the `app` folder):
+ * ```
+ * npm run cli -- create <new-project-folder>
+ * npm run cli -- build  <project-folder> [--no-scan-marks]
+ * npm run cli -- import <term-folder> --templates <project-folder>
+ * ```
+ *
+ * @packageDocumentation
+ */
+import { buildForms } from "../src/kernel/build/buildForms";
+import { UserError } from "../src/kernel/model/errors";
+import type { Reporter } from "../src/kernel/ports";
+import { createNodeBuildPorts, createNodePorts } from "../src/composition/node";
+import { createProject } from "../src/kernel/project/createProject";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+
+/** Prints progress to the terminal. */
+const reporter: Reporter = {
+  info: (m) => console.log("  " + m),
+  warn: (m) => console.log("  ! " + m),
+};
+
+/** Runs the command given on the command line. */
+async function main() {
+  const [cmd, target, ...rest] = process.argv.slice(2);
+  if (cmd === "create" && target) {
+    const template = new Uint8Array(await readFile(join(import.meta.dirname, "..", "resources", "blankettdefinitioner.xlsx")));
+    console.log("Skapade " + (await createProject(createNodeBuildPorts().fs, target, template)));
+  } else if (cmd === "build" && target) {
+    console.log("Byggda blanketter (mappen blanketter):");
+    await buildForms(createNodeBuildPorts(), target, { reporter, scanMarks: !rest.includes("--no-scan-marks") });
+  } else if (cmd === "import" && target) {
+    const { importTerm } = await import("../src/kernel/import/importTerm");
+    const i = rest.indexOf("--templates");
+    const projectDir = i >= 0 ? rest[i + 1] : process.cwd();
+    const res = await importTerm(await createNodePorts(), { termDir: target, projectDir, reporter });
+    console.log(`\nKlart: ${res.workbookPath}`);
+  } else {
+    console.log("Usage: cli create <folder> | cli build <project-folder> [--no-scan-marks] | cli import <term-folder> --templates <project-folder>");
+    process.exit(2);
+  }
+}
+
+main().catch((e) => {
+  if (e instanceof UserError) {
+    console.error("\n" + e.message + "\n");
+    process.exit(1);
+  }
+  throw e;
+});

@@ -1,0 +1,171 @@
+/**
+ * # Kernel unit tests — Test
+ *
+ * **What it checks:** the kernel's rules one by one: personal numbers, name
+ * matching, signature verdicts, file classification, answer reading, Python
+ * compatibility helpers, word wrap, placeholders, paths, definitions validation,
+ * and a whole build run.
+ *
+ * **Why no libraries:** ports are replaced by the in-memory fakes in `fakes.ts`,
+ * which proves the kernel works without any PDF, Excel or image library.
+ */
+import { describe, expect, it } from "vitest";
+import { checkRoles, personnummerProblem, samePerson } from "../../src/kernel/import/checks";
+import { signatureStatus } from "../../src/kernel/import/signatures";
+import { classifyPdfText } from "../../src/kernel/import/classify";
+import { inkRatio, readLiveValues, textInRect } from "../../src/kernel/import/readFields";
+import { pyDumps, pyFloat, pyInt, pyRound2 } from "../../src/kernel/build/versionHash";
+import { wrapText } from "../../src/kernel/build/wrap";
+import { fillText, safeFileName, split } from "../../src/kernel/build/texts";
+import { parseDefinitions } from "../../src/kernel/build/definitions";
+import { validateForm } from "../../src/kernel/build/validate";
+import { buildForms } from "../../src/kernel/build/buildForms";
+import { joinPath, parentPath, baseName } from "../../src/kernel/util/path";
+import { parseQrPayload, qrPayload } from "../../src/kernel/model/scanMarks";
+import type { TemplateEntry } from "../../src/kernel/model/template";
+import { FixedClock } from "../../src/adapters/system/SystemClock";
+import { WebCryptoHasher } from "../../src/adapters/webcrypto/WebCryptoHasher";
+import { ArucoQrMarkerEncoder } from "../../src/adapters/aruco-qrcode/ArucoQrMarkerEncoder";
+import { MemoryFileSystem, RecordingRenderer, fixedWidthMetrics } from "./fakes";
+
+const entry = (over: Partial<TemplateEntry> = {}): TemplateEntry => ({
+  id: "ansokan", lang: "sv", hash: "abcdef", titel: "", vittnen: 0, intygare: 0, kraver: [], byggd: "",
+  fields: [], radio_labels: {}, ...over,
+});
+
+describe("personnummer", () => {
+  it("accepts a valid number, and coordination numbers (day + 60)", () => {
+    expect(personnummerProblem("198112189876")).toBe("");
+    expect(personnummerProblem("198112789876")).not.toBe("personnummer: ogiltigt datum");
+  });
+  it("explains what is wrong", () => {
+    expect(personnummerProblem("12345")).toBe("personnummer: ska vara 12 siffror");
+    expect(personnummerProblem("200102301234")).toBe("personnummer: ogiltigt datum");
+    expect(personnummerProblem("198112189875")).toBe("personnummer: fel kontrollsiffra");
+  });
+});
+
+describe("names and signatures", () => {
+  it("matches names loosely but safely", () => {
+    expect(samePerson("Anna Andersson", "anna  andersson")).toBe(true);
+    expect(samePerson("Anna Maria Andersson", "Anna Andersson")).toBe(true);
+    expect(samePerson("Anna", "Anna Andersson")).toBe(false);
+    expect(samePerson("Cecilia Karlsson", "Cecilia Carlsson")).toBe(false);
+  });
+  it("finds who has not signed", () => {
+    const sigs = [{ status: "OK", namn: "Anna Andersson", id: "anan1234@user.uu.se", tid: "" }];
+    const w = checkRoles({ namn: "Anna Andersson", vittne1_namn: "Bo Ek" }, sigs, 1, 0);
+    expect(w).toEqual(["1 av 2 signaturer", "vittne 1 (Bo Ek) har inte signerat"]);
+  });
+  it("turns signature facts into a status", () => {
+    const base = { signerName: "", signerId: "", signingTime: null, intact: true, coversWholeFile: false, laterRevisionsSigned: false };
+    expect(signatureStatus({ ...base, coversWholeFile: true })).toBe("OK");
+    expect(signatureStatus({ ...base, laterRevisionsSigned: true })).toBe("OK");
+    expect(signatureStatus(base)).toBe("ÄNDRAD EFTER SIGNERING");
+    expect(signatureStatus({ ...base, intact: false })).toBe("OGILTIG");
+    expect(signatureStatus({ ...base, error: "ASN1Error" })).toBe("FEL: ASN1Error");
+  });
+});
+
+describe("reading values", () => {
+  it("recognises our forms by the footer and other files by keywords", () => {
+    const index = { "ansokan-sv-abcdef": entry() };
+    expect(classifyPdfText("... GH-blankett ansokan-sv-abcdef ...", "", index).entry).toBe(index["ansokan-sv-abcdef"]);
+    expect(classifyPdfText("GH-blankett ansokan-sv-123456", "", index).note).toContain("okänd blankettversion");
+    expect(classifyPdfText("", "Utdrag ur Ladok Resultatintyg", index).kind).toBe("ladok_intyg");
+    expect(classifyPdfText("", "   ", index).kind).toBe("skannad/utan text");
+  });
+  it("maps live button states to labels", () => {
+    const e = entry({ radio_labels: { termin: { ht: "HT", vt: "VT" } } });
+    expect(readLiveValues([
+      { name: "termin", type: "button", value: "vt" },
+      { name: "ok", type: "button", value: "Yes" },
+      { name: "nej", type: "button", value: "Off" },
+      { name: "namn", type: "text", value: "Anna" },
+      { name: "Signatur1", type: "signature", value: null },
+    ], e)).toEqual({ termin: "VT", ok: "X", nej: "", namn: "Anna" });
+  });
+  it("collects text inside a field box and flags overflow", () => {
+    const f = { name: "x", kind: "text" as const, page: 0, rect: [100, 100, 200, 116] as [number, number, number, number] };
+    const run = (text: string, x: number, width: number) => ({ text, x, y: 104, width, height: 10, endOfLine: false });
+    expect(textInRect([run("Hej", 102, 20)], f)).toEqual({ text: "Hej", overflow: false });
+    expect(textInRect([run("Mycket lång text", 102, 150)], f).overflow).toBe(true);
+    expect(textInRect([run("Utanför", 300, 20)], f).text).toBe("");
+  });
+  it("measures ink in the middle of a box", () => {
+    const img = { width: 30, height: 30, pixels: new Uint8Array(900).fill(255) };
+    for (let y = 10; y < 20; y++) for (let x = 10; x < 20; x++) img.pixels[y * 30 + x] = 0;
+    expect(inkRatio(img, [3, 3, 7, 7], 10, 3)).toBeGreaterThan(0.5);
+    expect(inkRatio(img, [0, 7, 3, 10], 10, 3)).toBe(0);
+  });
+});
+
+describe("build helpers", () => {
+  it("formats JSON exactly like Python's json.dumps", () => {
+    expect(pyDumps(["ö", 1, [pyInt(50), pyFloat(200), pyFloat(1.5)], null])).toBe('["\\u00f6", 1, [50, 200.0, 1.5], null]');
+  });
+  it("rounds like Python round(x, 2)", () => {
+    expect(pyRound2(0.125)).toBe(0.12);
+    expect(pyRound2(0.375)).toBe(0.38);
+    expect(pyRound2(696.8897637795277)).toBe(696.89);
+  });
+  it("wraps greedily like reportlab", () => {
+    expect(wrapText(fixedWidthMetrics, "aa bb cc", 6, 2, "regular")).toEqual(["aa bb", "cc"]);
+    expect(wrapText(fixedWidthMetrics, "", 10, 2, "regular")).toEqual([""]);
+    expect(wrapText(fixedWidthMetrics, "ett\ntvå", 100, 2, "regular")).toEqual(["ett", "två"]);
+  });
+  it("fills placeholders and rejects unknown ones", () => {
+    expect(fillText("{a} och {b}", { a: "{b}!", b: "B" })).toBe("B! och B");
+    expect(() => fillText("{okand}", {}, {}, "rad 3")).toThrow(/okänd platshållare/);
+    expect(split(" a; b ;c ")).toEqual(["a", "b", "c"]);
+    expect(safeFileName("Ansökan Göransson/2026?")).toBe("Ansokan Goransson2026");
+  });
+  it("round-trips the QR payload", () => {
+    expect(parseQrPayload(qrPayload("a1b2c3", 1))).toEqual({ hash: "a1b2c3", page: 1 });
+    expect(parseQrPayload("https://example.com")).toBeNull();
+  });
+  it("joins paths in the host's style", () => {
+    expect(joinPath("C:\\Users\\x", "inkommet", "a.pdf")).toBe("C:\\Users\\x\\inkommet\\a.pdf");
+    expect(joinPath("/home/x/", "y")).toBe("/home/x/y");
+    expect(parentPath("/a/b/c")).toBe("/a/b");
+    expect(baseName("C:\\a\\b\\")).toBe("b");
+  });
+});
+
+describe("definitions", () => {
+  const sheets = (formRows: string[][]) => [
+    { name: "Blanketter", rows: [["id", "med", "titel_svenska", "vittnen"], ["test", "ja", "Test", "0"]] },
+    { name: "Gemensamt", rows: [["nyckel", "svenska", "english"], ["sidfot", "Fot", ""]] },
+    { name: "Stipendier", rows: [["nyckel", "svenska", "english"]] },
+    { name: "test", rows: [["typ", "nyckel", "svenska", "english", "val_svenska", "delnycklar"], ...formRows] },
+  ];
+  it("reports every problem with sheet and row", () => {
+    const defs = parseDefinitions(sheets([["fält", "Namn", "Namn", ""], ["val", "v", "Val", "", "A;B", "a"], ["okänd", "", "", ""]]));
+    expect(validateForm(defs.forms[0], defs.stip)).toEqual([
+      "test rad 2: nyckeln 'Namn' får bara innehålla a–z, 0–9 och _",
+      "test rad 3: 2 alternativ i val_svenska men 1 delnycklar",
+      "test rad 4: okänd typ 'okänd'",
+    ]);
+  });
+  it("builds forms with fake ports (no PDF library involved)", async () => {
+    const fs = new MemoryFileSystem();
+    fs.files.set("/p/blankettdefinitioner.xlsx", new Uint8Array([1]));
+    const renderer = new RecordingRenderer();
+    const report = await buildForms({
+      fs,
+      spreadsheet: { readSheets: async () => sheets([["fält", "namn", "Namn", "Name"], ["kryss", "ok", "OK", ""]]) },
+      metrics: fixedWidthMetrics,
+      renderer,
+      hasher: new WebCryptoHasher(),
+      clock: new FixedClock(new Date(2026, 0, 1)),
+      markers: new ArucoQrMarkerEncoder(),
+    }, "/p");
+    expect(report.built.map((b) => [b.formId, b.lang, b.pages])).toEqual([["test", "sv", 1], ["test", "en", 1]]);
+    expect(report.warnings).toEqual(["test rad 3: engelsk text saknas, svenska används"]);
+    expect(renderer.docs).toHaveLength(2);
+    const index = JSON.parse(await fs.readTextFile("/p/mallar/index.json"));
+    expect(Object.keys(index)).toHaveLength(2);
+    expect(index[`test-sv-${report.built[0].hash}`].fields.map((f: { name: string }) => f.name)).toEqual(["namn", "ok"]);
+    expect(fs.files.has(`/p/blanketter/test_sv.pdf`)).toBe(true);
+  });
+});
