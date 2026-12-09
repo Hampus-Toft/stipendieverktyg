@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F10 Signature trust and change checks · Stipendieverktyg feature proposal</title>
+<style>
+:root{--ink:#1d2530;--muted:#5a6270;--brand:#1f3a5f;--brand2:#2d5a8c;--line:#d7dde6;--bg:#f4f6f9;
+--warn:#b54708;--warn-bg:#fff4e5;--bad:#b42318;--bad-bg:#ffd7d7;--ok:#05603a;--ok-bg:#dff0d8;--info-bg:#e8f0fb;
+font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+*{box-sizing:border-box}
+body{margin:0;line-height:1.55}
+.top{background:var(--brand);color:#fff;padding:28px 0 24px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+.top a{color:#cfe0f5}
+.top code{background:rgba(255,255,255,.18);color:#fff}
+.crumb{font-size:13px;opacity:.85;margin-bottom:8px}
+.top h1{margin:0 0 6px;font-size:30px;line-height:1.2}
+.top .lede{margin:0;font-size:17px;opacity:.92;max-width:820px}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.badge{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:3px 12px;font-size:13px}
+main.wrap{padding-top:24px;padding-bottom:60px}
+section.doc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:22px 28px;margin-bottom:18px}
+section.doc h2{margin:0 0 12px;font-size:21px;color:var(--brand)}
+section.doc h3{margin:18px 0 8px;font-size:16.5px}
+p,li{font-size:15px}
+code{background:#eef1f5;padding:1px 5px;border-radius:4px;font-size:13px}
+pre{background:#0f1b2b;color:#e3ecf7;padding:14px 16px;border-radius:8px;overflow:auto;font-size:13px;line-height:1.45}
+pre code{background:none;padding:0;color:inherit}
+table.t{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}
+table.t th,table.t td{border-bottom:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+table.t th{background:#f7f8fa}
+.callout{border-left:4px solid var(--brand2);background:var(--info-bg);padding:10px 14px;border-radius:0 8px 8px 0;margin:12px 0}
+.callout.warn{border-color:var(--warn);background:var(--warn-bg)}
+.toc{columns:2;font-size:14px}
+.toc a{color:var(--brand2)}
+.figure{margin:16px 0 8px}
+.caption{font-size:13px;color:var(--muted);margin-top:6px}
+/* ---------- mock-up kit ---------- */
+.win{border:1px solid #b9c3d1;border-radius:10px;overflow:hidden;box-shadow:0 8px 24px rgba(20,40,70,.12);background:var(--bg);font-size:13px}
+.win .bar{background:#e6eaf0;padding:7px 10px;display:flex;align-items:center;gap:6px;border-bottom:1px solid #cdd5e0}
+.win .bar i{width:11px;height:11px;border-radius:50%;background:#c9d1dc;display:inline-block}
+.win .bar span{margin-left:8px;color:#4a5566;font-size:12px}
+.m-head{background:var(--brand);color:#fff;padding:10px 16px;display:flex;align-items:center;gap:16px}
+.m-head b{font-size:15px}
+.m-tabs{display:flex;gap:2px;margin-left:auto}
+.m-tabs a{color:#cfe0f5;padding:4px 10px;border-radius:6px;text-decoration:none;font-size:12.5px}
+.m-tabs a.on{background:rgba(255,255,255,.18);color:#fff}
+.m-body{padding:14px;display:grid;gap:12px}
+.m-cols{display:grid;gap:12px}
+.m-card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.m-card h4{margin:0 0 8px;font-size:14px;display:flex;align-items:center;gap:8px}
+.m-help{color:var(--muted);font-size:12px;margin:0 0 8px}
+.m-btn{display:inline-block;border:1px solid var(--brand);background:var(--brand);color:#fff;border-radius:6px;padding:5px 12px;font-size:12.5px}
+.m-btn.sec{background:#fff;color:var(--brand)}
+.m-btn.ghost{border-color:var(--line);background:#fff;color:var(--ink)}
+.m-btn.danger{border-color:var(--bad);background:var(--bad);color:#fff}
+.m-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.m-input{border:1px solid #b9c3d1;border-radius:5px;background:#fff;padding:4px 8px;min-width:120px;color:#333}
+.m-input.wide{flex:1}
+.m-label{font-size:12px;color:var(--muted)}
+.m-table{border-collapse:collapse;width:100%;font-size:12.5px}
+.m-table th,.m-table td{border-bottom:1px solid var(--line);padding:5px 7px;text-align:left;vertical-align:top}
+.m-table th{background:#f7f8fa;font-weight:600}
+.m-table tr.sel td{background:#eaf2fd}
+.pill{display:inline-block;border-radius:999px;padding:1px 9px;font-size:11.5px;font-weight:600}
+.pill.ok{background:var(--ok-bg);color:var(--ok)}
+.pill.warn{background:var(--warn-bg);color:var(--warn)}
+.pill.bad{background:var(--bad-bg);color:var(--bad)}
+.pill.info{background:var(--info-bg);color:var(--brand2)}
+.pill.mute{background:#eef1f5;color:var(--muted)}
+.m-paper{background:#fff;border:1px solid #c8ced8;box-shadow:0 2px 8px rgba(0,0,0,.08);padding:16px 18px;font-family:Helvetica,Arial,sans-serif;font-size:11.5px;color:#111}
+.m-paper .ttl{font-weight:700;font-size:14px;margin-bottom:8px}
+.m-paper .fld{display:flex;gap:8px;align-items:center;margin:5px 0}
+.m-paper .fld span{width:120px;color:#222}
+.m-paper .box{flex:1;height:18px;border:1px solid #6b7c93;background:#eef4ff}
+.m-paper .chk{width:12px;height:12px;border:1px solid #6b7c93;display:inline-block;background:#eef4ff;vertical-align:middle;margin-right:4px}
+.m-paper .foot{margin-top:12px;font-size:9px;color:#666;display:flex;justify-content:space-between}
+.m-list{list-style:none;margin:0;padding:0}
+.m-list li{padding:6px 8px;border-bottom:1px solid var(--line);font-size:12.5px;display:flex;justify-content:space-between;gap:8px}
+.m-list li.sel{background:#eaf2fd;border-left:3px solid var(--brand2)}
+.m-drop{border:2px dashed #9fb0c7;border-radius:8px;padding:18px;text-align:center;color:var(--muted);background:#fafcff}
+.m-crop{background:repeating-linear-gradient(0deg,#fbfbf7,#fbfbf7 14px,#eceee6 15px);border:1px solid #c8ced8;height:38px;font-family:"Segoe Script","Comic Sans MS",cursive;font-size:16px;padding:6px 10px;color:#1b2a6b}
+.m-bar{height:8px;background:#e6eaf0;border-radius:4px;overflow:hidden}
+.m-bar b{display:block;height:100%;background:var(--brand2)}
+.m-kbd{border:1px solid #b9c3d1;border-bottom-width:2px;border-radius:4px;padding:0 5px;font-size:11px;background:#fff}
+.m-toast{background:#10243d;color:#fff;border-radius:8px;padding:8px 12px;font-size:12.5px;display:inline-block}
+.m-split{display:grid;grid-template-columns:230px 1fr;gap:12px}
+.m-split3{display:grid;grid-template-columns:200px 1fr 260px;gap:12px}
+.m-mail{background:#fff;border:1px solid var(--line);border-radius:8px;font-size:12.5px}
+.m-mail .h{border-bottom:1px solid var(--line);padding:8px 12px;color:var(--muted)}
+.m-mail .b{padding:12px}
+.ann{background:#fff7d6;border:1px solid #e9cf6b;border-radius:6px;padding:2px 7px;font-size:11.5px;color:#6b5200}
+footer.f{color:var(--muted);font-size:13px;text-align:center;padding:24px}
+.grid-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.fcard{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;text-decoration:none;color:inherit;display:block}
+.fcard:hover{border-color:var(--brand2);box-shadow:0 4px 14px rgba(31,58,95,.12)}
+.fcard h3{margin:4px 0 6px;font-size:17px;color:var(--brand)}
+.fcard p{margin:0 0 10px;font-size:14px;color:#333}
+.fcard .meta{display:flex;gap:6px;flex-wrap:wrap}
+.num{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.04em}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:8px 0}
+.scroll>table{margin:0;min-width:560px}
+.win{max-width:100%}
+.m-card{overflow-x:auto}
+img,svg{max-width:100%;height:auto}
+@media (max-width:760px){
+.m-split,.m-split3{grid-template-columns:1fr}.toc{columns:1}
+.wrap{padding:0 14px}
+.top{padding:20px 0 18px}.top h1{font-size:24px}.top .lede{font-size:15.5px}
+section.doc{padding:16px 16px;border-radius:10px}
+section.doc h2{font-size:19px}
+p,li{font-size:15.5px}
+.m-tabs{display:none}
+.grid-cards{grid-template-columns:1fr}
+}
+@media print{.top{background:#fff;color:var(--ink)}.top a,.badge{color:var(--ink)}section.doc{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="top"><div class="wrap">
+<div class="crumb"><a href="index.html">Feature proposals</a> / F10</div>
+<h1>Signature trust and change checks</h1>
+<p class="lede">Check that each signature was issued by a trusted signing service (eduSign) and that nothing but further signatures was added after signing. Closes the two signature gaps listed under Known limitations.</p>
+<div class="badges"><span class="badge">Priority: medium</span><span class="badge">Effort: medium (4 PRs)</span><span class="badge">Users: committee</span><span class="badge">Toggle: <code>signatureTrust</code></span></div>
+</div></div>
+<main class="wrap">
+<section class="doc"><h2>On this page</h2><ul class="toc"><li><a href="#problem">Problem today</a></li><li><a href="#proposal">Proposal</a></li><li><a href="#mockups">Mock-ups</a></li><li><a href="#design">How it fits the architecture</a></li><li><a href="#alternatives">Alternatives considered</a></li><li><a href="#risks">Risks and open questions</a></li><li><a href="#prs">Suggested PR breakdown</a></li><li><a href="#acceptance">Acceptance criteria</a></li></ul>
+<p class="caption">Mock-ups are illustrations in plain HTML. Texts inside them are in Swedish because every
+user-facing text in the app is Swedish. Everything else is in English, like the rest of the code base.</p></section>
+<section class="doc" id="problem"><h2>Problem today</h2>
+<p>The architecture document lists two limitations:</p>
+<ul><li>Certificates are <b>not checked against a trust list</b>. A PDF signed with a self-made certificate whose
+name is "Lars Berg" passes as long as it is intact and covers the file.</li>
+<li>Changes after a signature are accepted when a later intact signature covers them; <b>what</b> was changed is not checked
+(the Python tool's pyHanko did check this).</li></ul>
+<p>Witness signatures exist to confirm the applicant's statements. If any certificate is accepted, the witness check is
+easy to fake, and the committee cannot tell.</p></section><section class="doc" id="proposal"><h2>Proposal</h2>
+<ol><li><b>Trust anchors</b>: bundle the eduSign issuing CA certificate(s) with the app, as data in the project
+(updatable without a release). The signature adapter reports the certificate chain; the kernel decides whether it ends
+in a trusted anchor.</li>
+<li><b>Modification analysis</b>: the adapter reports, for each incremental update after a signature, what kind of
+objects changed (new signature field, annotation, form value, page content). The kernel allows only "new signature"
+and rejects the rest with a clear warning.</li>
+<li><b>Signer details</b> in the review view: issuer, time, role, and the judgement with its reason.</li>
+<li>A link to Sunet's own validator for manual double-checks.</li></ol></section><section class="doc" id="mockups"><h2>Mock-ups</h2><div class="figure"><div class="win"><div class="bar"><i></i><i></i><i></i><span>Stipendieverktyg — Granskning › Signaturer</span></div><div class="m-head"><b>Stipendieverktyg</b><div class="m-tabs"><a class="">Projekt</a><a class="">Blanketter</a><a class="">Inkorg</a><a class="on">Granskning</a><a class="">Beslut</a><a class="">Inställningar</a></div></div><div class="m-body">
+<div class="m-card"><h4>ansokan.pdf — signaturer</h4>
+<table class="m-table"><tr><th>#</th><th>Namn</th><th>Roll</th><th>Intakt</th><th>Utfärdare</th><th>Tidpunkt</th><th>Bedömning</th></tr>
+<tr><td>1</td><td>Anna Andersson</td><td>sökande</td><td>✅</td><td>Sunet eduSign CA <span class="pill ok">betrodd</span></td><td>2026-11-02 14:31</td><td><span class="pill ok">OK</span></td></tr>
+<tr><td>2</td><td>Maria Ek</td><td>vittne 1</td><td>✅</td><td>Sunet eduSign CA <span class="pill ok">betrodd</span></td><td>2026-11-02 18:05</td><td><span class="pill ok">OK</span></td></tr>
+<tr class="sel"><td>3</td><td>Lars Berg</td><td>vittne 2</td><td>✅</td><td>"My Self-signed Cert" <span class="pill bad">okänd</span></td><td>2026-11-03 09:12</td><td><span class="pill bad">EJ BETRODD</span></td></tr></table>
+<p class="m-help" style="margin-top:8px">Ändringar efter signatur 1: endast nya signaturer (tillåtet).</p></div>
+<div class="m-card"><h4>Betrodda utfärdare</h4><ul class="m-list">
+<li><span>Sunet eduSign CA (inbyggd, uppdaterad 2026-10)</span><span class="pill ok">aktiv</span></li>
+<li><span>Freja eID (inbyggd)</span><span class="pill mute">av</span></li></ul></div></div></div><div class="caption">Figure 1. A witness signature that is intact but not issued by a trusted service.</div></div></section><section class="doc" id="design"><h2>How it fits the architecture</h2>
+<p>A textbook case of "adapters report facts, the kernel decides":</p>
+<ul><li><code>SignatureInspector</code> port gains <code>chain: CertificateFacts[]</code> and <code>changesAfter: ChangeKind[]</code>. The PKI.js adapter fills them.</li>
+<li><code>kernel/import/signatures.ts</code> applies the policy: trusted anchor? allowed changes only?</li>
+<li>The trust list is loaded through <code>FileSystem</code> from <code>betrodda-utfardare/</code> in the project, with a bundled default.</li>
+<li>Revocation (OCSP/CRL) is deliberately out of scope: it needs network access, which the app must not use at run time.</li></ul></section><section class="doc" id="alternatives"><h2>Alternatives considered</h2>
+<div class="scroll"><table class="t"><tr><th>Option</th><th>Why not</th></tr>
+<tr><td>Rust signature validation via Tauri</td><td>Possible as another adapter of the same port; not needed unless PKI.js falls short.</td></tr>
+<tr><td>Rely on Sunet's online validator</td><td>Manual, one file at a time, and sends files to a service. Keep as a fallback link only.</td></tr></table></div></section><section class="doc" id="risks"><h2>Risks and open questions</h2>
+<ul><li><b>CA rollover:</b> when eduSign changes issuing CA, imports start failing. Mitigation: the trust list lives in
+the project folder, the warning says exactly which issuer was unknown, and updating it is a documented step.</li>
+<li>Need real eduSign samples with witnesses for fixtures (the existing <code>test/fixtures/exempel</code> are a start).</li></ul></section><section class="doc" id="prs"><h2>Suggested PR breakdown</h2><p>Each line is one small, single-topic pull request against <code>main</code> (trunk-based).
+CI must be green before merge. Until the last PR, everything new stays behind the feature toggle
+<code>signatureTrust</code>, which is <b>off by default</b> and opt-in from <i>Inställningar → Experimentella funktioner</i>
+(or <code>--feature signatureTrust</code> on the command line). With the toggle off, the app behaves exactly as before,
+so each PR can be reviewed and merged on its own.</p>
+<div class="scroll"><table class="t"><tr><th>#</th><th>Pull request</th><th>What it contains</th><th>Toggle</th></tr><tr><td>1</td><td><b>Toggle + chain facts in the port</b></td><td>Port and PKI.js adapter report the chain; contract test.</td><td>Adds toggle, off</td></tr><tr><td>2</td><td><b>Trust policy in the kernel</b></td><td>Anchor list, decision rules, tests.</td><td>Policy applied only with toggle</td></tr><tr><td>3</td><td><b>Modification analysis</b></td><td>Adapter reports change kinds; kernel rule.</td><td>Behind toggle</td></tr><tr><td>4</td><td><b>Signer details view + switch</b></td><td>UI, docs (Known limitations updated); toggle removed.</td><td>Toggle removed</td></tr></table></div></section><section class="doc" id="acceptance"><h2>Acceptance criteria</h2>
+<ul><li>A fixture signed with a self-signed certificate is flagged; real eduSign samples pass.</li>
+<li>A fixture where a field value was changed after signing (and re-signed by someone else) is flagged.</li></ul></section><section class="doc" id="sources"><h2>Sources and further reading</h2><ul><li><a href="https://validator.edusign.sunet.se">Sunet eduSign validator</a></li><li><a href="https://epi01.hb.se/globalassets/pagefiles/validering-edusign-adobe.pdf">University of Borås: validating eduSign signatures in Adobe (PDF)</a></li><li><a href="https://helpx.adobe.com/acrobat/current/validating-digital-signatures.html">Adobe: validating digital signatures</a></li></ul></section>
+</main>
+<footer class="f">Stipendieverktyg · feature proposal F10 · written December 2026 · status: proposal, not decided</footer>
+</body>
+</html>

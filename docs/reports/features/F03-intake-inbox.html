@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F03 Intake inbox: sort incoming files automatically · Stipendieverktyg feature proposal</title>
+<style>
+:root{--ink:#1d2530;--muted:#5a6270;--brand:#1f3a5f;--brand2:#2d5a8c;--line:#d7dde6;--bg:#f4f6f9;
+--warn:#b54708;--warn-bg:#fff4e5;--bad:#b42318;--bad-bg:#ffd7d7;--ok:#05603a;--ok-bg:#dff0d8;--info-bg:#e8f0fb;
+font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+*{box-sizing:border-box}
+body{margin:0;line-height:1.55}
+.top{background:var(--brand);color:#fff;padding:28px 0 24px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+.top a{color:#cfe0f5}
+.top code{background:rgba(255,255,255,.18);color:#fff}
+.crumb{font-size:13px;opacity:.85;margin-bottom:8px}
+.top h1{margin:0 0 6px;font-size:30px;line-height:1.2}
+.top .lede{margin:0;font-size:17px;opacity:.92;max-width:820px}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.badge{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:3px 12px;font-size:13px}
+main.wrap{padding-top:24px;padding-bottom:60px}
+section.doc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:22px 28px;margin-bottom:18px}
+section.doc h2{margin:0 0 12px;font-size:21px;color:var(--brand)}
+section.doc h3{margin:18px 0 8px;font-size:16.5px}
+p,li{font-size:15px}
+code{background:#eef1f5;padding:1px 5px;border-radius:4px;font-size:13px}
+pre{background:#0f1b2b;color:#e3ecf7;padding:14px 16px;border-radius:8px;overflow:auto;font-size:13px;line-height:1.45}
+pre code{background:none;padding:0;color:inherit}
+table.t{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}
+table.t th,table.t td{border-bottom:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+table.t th{background:#f7f8fa}
+.callout{border-left:4px solid var(--brand2);background:var(--info-bg);padding:10px 14px;border-radius:0 8px 8px 0;margin:12px 0}
+.callout.warn{border-color:var(--warn);background:var(--warn-bg)}
+.toc{columns:2;font-size:14px}
+.toc a{color:var(--brand2)}
+.figure{margin:16px 0 8px}
+.caption{font-size:13px;color:var(--muted);margin-top:6px}
+/* ---------- mock-up kit ---------- */
+.win{border:1px solid #b9c3d1;border-radius:10px;overflow:hidden;box-shadow:0 8px 24px rgba(20,40,70,.12);background:var(--bg);font-size:13px}
+.win .bar{background:#e6eaf0;padding:7px 10px;display:flex;align-items:center;gap:6px;border-bottom:1px solid #cdd5e0}
+.win .bar i{width:11px;height:11px;border-radius:50%;background:#c9d1dc;display:inline-block}
+.win .bar span{margin-left:8px;color:#4a5566;font-size:12px}
+.m-head{background:var(--brand);color:#fff;padding:10px 16px;display:flex;align-items:center;gap:16px}
+.m-head b{font-size:15px}
+.m-tabs{display:flex;gap:2px;margin-left:auto}
+.m-tabs a{color:#cfe0f5;padding:4px 10px;border-radius:6px;text-decoration:none;font-size:12.5px}
+.m-tabs a.on{background:rgba(255,255,255,.18);color:#fff}
+.m-body{padding:14px;display:grid;gap:12px}
+.m-cols{display:grid;gap:12px}
+.m-card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.m-card h4{margin:0 0 8px;font-size:14px;display:flex;align-items:center;gap:8px}
+.m-help{color:var(--muted);font-size:12px;margin:0 0 8px}
+.m-btn{display:inline-block;border:1px solid var(--brand);background:var(--brand);color:#fff;border-radius:6px;padding:5px 12px;font-size:12.5px}
+.m-btn.sec{background:#fff;color:var(--brand)}
+.m-btn.ghost{border-color:var(--line);background:#fff;color:var(--ink)}
+.m-btn.danger{border-color:var(--bad);background:var(--bad);color:#fff}
+.m-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.m-input{border:1px solid #b9c3d1;border-radius:5px;background:#fff;padding:4px 8px;min-width:120px;color:#333}
+.m-input.wide{flex:1}
+.m-label{font-size:12px;color:var(--muted)}
+.m-table{border-collapse:collapse;width:100%;font-size:12.5px}
+.m-table th,.m-table td{border-bottom:1px solid var(--line);padding:5px 7px;text-align:left;vertical-align:top}
+.m-table th{background:#f7f8fa;font-weight:600}
+.m-table tr.sel td{background:#eaf2fd}
+.pill{display:inline-block;border-radius:999px;padding:1px 9px;font-size:11.5px;font-weight:600}
+.pill.ok{background:var(--ok-bg);color:var(--ok)}
+.pill.warn{background:var(--warn-bg);color:var(--warn)}
+.pill.bad{background:var(--bad-bg);color:var(--bad)}
+.pill.info{background:var(--info-bg);color:var(--brand2)}
+.pill.mute{background:#eef1f5;color:var(--muted)}
+.m-paper{background:#fff;border:1px solid #c8ced8;box-shadow:0 2px 8px rgba(0,0,0,.08);padding:16px 18px;font-family:Helvetica,Arial,sans-serif;font-size:11.5px;color:#111}
+.m-paper .ttl{font-weight:700;font-size:14px;margin-bottom:8px}
+.m-paper .fld{display:flex;gap:8px;align-items:center;margin:5px 0}
+.m-paper .fld span{width:120px;color:#222}
+.m-paper .box{flex:1;height:18px;border:1px solid #6b7c93;background:#eef4ff}
+.m-paper .chk{width:12px;height:12px;border:1px solid #6b7c93;display:inline-block;background:#eef4ff;vertical-align:middle;margin-right:4px}
+.m-paper .foot{margin-top:12px;font-size:9px;color:#666;display:flex;justify-content:space-between}
+.m-list{list-style:none;margin:0;padding:0}
+.m-list li{padding:6px 8px;border-bottom:1px solid var(--line);font-size:12.5px;display:flex;justify-content:space-between;gap:8px}
+.m-list li.sel{background:#eaf2fd;border-left:3px solid var(--brand2)}
+.m-drop{border:2px dashed #9fb0c7;border-radius:8px;padding:18px;text-align:center;color:var(--muted);background:#fafcff}
+.m-crop{background:repeating-linear-gradient(0deg,#fbfbf7,#fbfbf7 14px,#eceee6 15px);border:1px solid #c8ced8;height:38px;font-family:"Segoe Script","Comic Sans MS",cursive;font-size:16px;padding:6px 10px;color:#1b2a6b}
+.m-bar{height:8px;background:#e6eaf0;border-radius:4px;overflow:hidden}
+.m-bar b{display:block;height:100%;background:var(--brand2)}
+.m-kbd{border:1px solid #b9c3d1;border-bottom-width:2px;border-radius:4px;padding:0 5px;font-size:11px;background:#fff}
+.m-toast{background:#10243d;color:#fff;border-radius:8px;padding:8px 12px;font-size:12.5px;display:inline-block}
+.m-split{display:grid;grid-template-columns:230px 1fr;gap:12px}
+.m-split3{display:grid;grid-template-columns:200px 1fr 260px;gap:12px}
+.m-mail{background:#fff;border:1px solid var(--line);border-radius:8px;font-size:12.5px}
+.m-mail .h{border-bottom:1px solid var(--line);padding:8px 12px;color:var(--muted)}
+.m-mail .b{padding:12px}
+.ann{background:#fff7d6;border:1px solid #e9cf6b;border-radius:6px;padding:2px 7px;font-size:11.5px;color:#6b5200}
+footer.f{color:var(--muted);font-size:13px;text-align:center;padding:24px}
+.grid-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.fcard{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;text-decoration:none;color:inherit;display:block}
+.fcard:hover{border-color:var(--brand2);box-shadow:0 4px 14px rgba(31,58,95,.12)}
+.fcard h3{margin:4px 0 6px;font-size:17px;color:var(--brand)}
+.fcard p{margin:0 0 10px;font-size:14px;color:#333}
+.fcard .meta{display:flex;gap:6px;flex-wrap:wrap}
+.num{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.04em}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:8px 0}
+.scroll>table{margin:0;min-width:560px}
+.win{max-width:100%}
+.m-card{overflow-x:auto}
+img,svg{max-width:100%;height:auto}
+@media (max-width:760px){
+.m-split,.m-split3{grid-template-columns:1fr}.toc{columns:1}
+.wrap{padding:0 14px}
+.top{padding:20px 0 18px}.top h1{font-size:24px}.top .lede{font-size:15.5px}
+section.doc{padding:16px 16px;border-radius:10px}
+section.doc h2{font-size:19px}
+p,li{font-size:15.5px}
+.m-tabs{display:none}
+.grid-cards{grid-template-columns:1fr}
+}
+@media print{.top{background:#fff;color:var(--ink)}.top a,.badge{color:var(--ink)}section.doc{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="top"><div class="wrap">
+<div class="crumb"><a href="index.html">Feature proposals</a> / F03</div>
+<h1>Intake inbox: sort incoming files automatically</h1>
+<p class="lede">Drop every incoming file into one place. The app recognises who each file belongs to (from the form's name and personal number, or the QR code on paper pages) and files it into the right applicant folder.</p>
+<div class="badges"><span class="badge">Priority: high</span><span class="badge">Effort: medium (5 PRs)</span><span class="badge">Users: committee</span><span class="badge">Toggle: <code>intakeInbox</code></span></div>
+</div></div>
+<main class="wrap">
+<section class="doc"><h2>On this page</h2><ul class="toc"><li><a href="#problem">Problem today</a></li><li><a href="#proposal">Proposal</a></li><li><a href="#mockups">Mock-ups</a></li><li><a href="#design">How it fits the architecture</a></li><li><a href="#clean-slate">What a clean slate lets us change</a></li><li><a href="#alternatives">Alternatives considered</a></li><li><a href="#risks">Risks and open questions</a></li><li><a href="#prs">Suggested PR breakdown</a></li><li><a href="#acceptance">Acceptance criteria</a></li></ul>
+<p class="caption">Mock-ups are illustrations in plain HTML. Texts inside them are in Swedish because every
+user-facing text in the app is Swedish. Everything else is in English, like the rest of the code base.</p></section>
+<section class="doc" id="problem"><h2>Problem today</h2>
+<p>The import expects <code>inkommet/&lt;applicant&gt;/…</code>: one folder per applicant, created and filled by hand.
+In practice applications arrive as email attachments with names like <code>ansokan (3).pdf</code>,
+<code>IMG_4471.jpg</code> and <code>scan0007.pdf</code>. Someone has to open each file, work out whose it is, create
+a folder and move it there. This is exactly the "sifting" the project set out to remove. Mistakes (a transcript
+in the wrong folder) show up later as a false <code>saknar ladok_intyg</code> warning.</p></section><section class="doc" id="proposal"><h2>Proposal</h2>
+<p>An <b>Inkorg</b> view per term. Files are dropped (or a folder is picked) and each file is inspected with the
+existing pipeline (<code>inspectFile</code>, <code>classify</code>, <code>scans</code>). The app then proposes an
+applicant for each file:</p>
+<div class="scroll"><table class="t"><tr><th>Evidence</th><th>Confidence</th></tr>
+<tr><td>Our form: <code>personnummer</code> and <code>namn</code> fields</td><td>certain</td></tr>
+<tr><td>Ladok certificate or personbevis: personal number found in the text</td><td>certain if it matches a known applicant</td></tr>
+<tr><td>Paper page: QR code + other pages of the same scan batch</td><td>certain for pages after page 1</td></tr>
+<tr><td>Same SHA-1 as a file already filed (the <code>Hasher</code> port exists)</td><td>duplicate</td></tr>
+<tr><td>Nothing found</td><td>the user picks</td></tr></table></div>
+<p>The user confirms with one click. The app then creates the folder (<code>Efternamn_Förnamn</code>) and copies (never
+moves) the files. The original drop folder is left untouched, so nothing is ever lost.</p></section><section class="doc" id="mockups"><h2>Mock-ups</h2><div class="figure"><div class="win"><div class="bar"><i></i><i></i><i></i><span>Stipendieverktyg — Inkorg</span></div><div class="m-head"><b>Stipendieverktyg</b><div class="m-tabs"><a class="">Projekt</a><a class="">Blanketter</a><a class="on">Inkorg</a><a class="">Granskning</a><a class="">Beslut</a><a class="">Inställningar</a></div></div><div class="m-body">
+<div class="m-card"><h4>Inkorg HT26 <span class="pill info">14 nya filer</span></h4>
+<p class="m-help">Dra hit bilagor från e-posten, eller välj en mapp. Appen läser varje fil och föreslår vilken sökande den hör till.</p>
+<div class="m-drop">Släpp filer här</div></div>
+<div class="m-card"><h4>Förslag</h4>
+<table class="m-table">
+<tr><th>Fil</th><th>Vad det är</th><th>Hör till</th><th>Varför</th><th></th></tr>
+<tr><td>ansokan_ifylld (3).pdf</td><td>Ansökan, signerad</td><td><b>Andersson Anna</b> <span class="pill info">ny</span></td><td>namn + personnummer på blanketten</td><td><span class="pill ok">säker</span></td></tr>
+<tr><td>Resultatintyg_2026.pdf</td><td>Ladok-intyg</td><td><b>Andersson Anna</b></td><td>personnummer 0001…-…</td><td><span class="pill ok">säker</span></td></tr>
+<tr><td>IMG_4471.jpg</td><td>Pappersblankett, sida 2</td><td><b>Berg Erik</b></td><td>QR-kod + namn på sida 1</td><td><span class="pill ok">säker</span></td></tr>
+<tr class="sel"><td>scan0007.pdf</td><td>Övrigt</td><td><span class="m-input">Välj sökande ▾</span></td><td>ingen text att känna igen</td><td><span class="pill warn">välj själv</span></td></tr>
+<tr><td>ansokan.pdf</td><td>Ansökan, signerad</td><td><b>Berg Erik</b> <span class="pill warn">dubblett?</span></td><td>samma innehåll som en fil som redan finns</td><td><span class="pill warn">kontrollera</span></td></tr>
+</table>
+<div class="m-row" style="margin-top:10px"><span class="m-btn">Sortera in 13 filer</span><span class="m-btn ghost">Hoppa över osäkra</span></div></div></div></div><div class="caption">Figure 1. Proposals for 14 dropped files. Only uncertain rows need attention.</div></div></section><section class="doc" id="design"><h2>How it fits the architecture</h2>
+<ul><li>New kernel use case <code>kernel/intake/proposeFiling.ts</code>: input = inspected files + known applicants;
+output = proposals with evidence and confidence. Pure function, fully unit-testable with fakes.</li>
+<li>New kernel use case <code>applyFiling.ts</code>: performs the copies through the existing <code>FileSystem</code> port.</li>
+<li>Personal-number extraction from attachment text reuses the Luhn check in <code>checks.ts</code>.</li>
+<li>No new library and no new port. HEIC photos could be supported by a new <code>ImageDecoder</code> adapter later.</li></ul>
+<div class="callout">Separation of concerns: <i>proposing</i> (pure, testable decision) is split from <i>applying</i> (side effects).
+The UI only displays proposals and passes the confirmed ones back.</div></section><section class="doc" id="clean-slate"><h2>What a clean slate lets us change</h2>
+<p>Without backwards compatibility, the folder-per-applicant convention can become an implementation detail of the
+app instead of a manual step. The import could equally key applicants by a generated id with the name as display
+text, which avoids problems with two applicants with the same name and with characters that are awkward in folder names.</p></section><section class="doc" id="alternatives"><h2>Alternatives considered</h2>
+<div class="scroll"><table class="t"><tr><th>Option</th><th>Why not (now)</th></tr>
+<tr><td>Read directly from the email inbox (IMAP/Graph)</td><td>Needs credentials and network access. A later adapter could feed the same inbox; the kernel use case would not change.</td></tr>
+<tr><td>Ask applicants to name files in a fixed way</td><td>Experience says they will not, and it is one more instruction for non-technical applicants.</td></tr></table></div></section><section class="doc" id="risks"><h2>Risks and open questions</h2>
+<ul><li><b>Wrong match:</b> mitigated by showing the evidence and never auto-filing low-confidence rows.</li>
+<li><b>Personal numbers in attachments:</b> only used in memory to match; never written anywhere new.</li></ul></section><section class="doc" id="prs"><h2>Suggested PR breakdown</h2><p>Each line is one small, single-topic pull request against <code>main</code> (trunk-based).
+CI must be green before merge. Until the last PR, everything new stays behind the feature toggle
+<code>intakeInbox</code>, which is <b>off by default</b> and opt-in from <i>Inställningar → Experimentella funktioner</i>
+(or <code>--feature intakeInbox</code> on the command line). With the toggle off, the app behaves exactly as before,
+so each PR can be reviewed and merged on its own.</p>
+<div class="scroll"><table class="t"><tr><th>#</th><th>Pull request</th><th>What it contains</th><th>Toggle</th></tr><tr><td>1</td><td><b>Toggle + proposeFiling use case</b></td><td>Pure kernel function with unit tests on the sample fixtures.</td><td>Adds toggle, off</td></tr><tr><td>2</td><td><b>Personal numbers from attachment text</b></td><td>Extraction + validation helper, unit tests.</td><td>Unused by UI</td></tr><tr><td>3</td><td><b>Duplicate detection</b></td><td>SHA-1 comparison against already filed files.</td><td>Unused by UI</td></tr><tr><td>4</td><td><b>Inkorg view</b></td><td>Drop zone, proposal table, manual pick.</td><td>Behind toggle</td></tr><tr><td>5</td><td><b>applyFiling + docs</b></td><td>Copies files, writes a small log, ARCHITECTURE.md updated; toggle removed.</td><td>Toggle removed</td></tr></table></div></section><section class="doc" id="acceptance"><h2>Acceptance criteria</h2>
+<ul><li>Dropping all files of <code>test/fixtures/exempel/HT26/inkommet</code> flattened into one folder recreates the same folder structure.</li>
+<li>No file is ever moved or deleted from the source.</li></ul></section>
+</main>
+<footer class="f">Stipendieverktyg · feature proposal F03 · written December 2026 · status: proposal, not decided</footer>
+</body>
+</html>

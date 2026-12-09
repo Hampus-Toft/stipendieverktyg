@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F09 Accessible, forgiving PDF forms (fonts, help, formats) · Stipendieverktyg feature proposal</title>
+<style>
+:root{--ink:#1d2530;--muted:#5a6270;--brand:#1f3a5f;--brand2:#2d5a8c;--line:#d7dde6;--bg:#f4f6f9;
+--warn:#b54708;--warn-bg:#fff4e5;--bad:#b42318;--bad-bg:#ffd7d7;--ok:#05603a;--ok-bg:#dff0d8;--info-bg:#e8f0fb;
+font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+*{box-sizing:border-box}
+body{margin:0;line-height:1.55}
+.top{background:var(--brand);color:#fff;padding:28px 0 24px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+.top a{color:#cfe0f5}
+.top code{background:rgba(255,255,255,.18);color:#fff}
+.crumb{font-size:13px;opacity:.85;margin-bottom:8px}
+.top h1{margin:0 0 6px;font-size:30px;line-height:1.2}
+.top .lede{margin:0;font-size:17px;opacity:.92;max-width:820px}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.badge{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:3px 12px;font-size:13px}
+main.wrap{padding-top:24px;padding-bottom:60px}
+section.doc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:22px 28px;margin-bottom:18px}
+section.doc h2{margin:0 0 12px;font-size:21px;color:var(--brand)}
+section.doc h3{margin:18px 0 8px;font-size:16.5px}
+p,li{font-size:15px}
+code{background:#eef1f5;padding:1px 5px;border-radius:4px;font-size:13px}
+pre{background:#0f1b2b;color:#e3ecf7;padding:14px 16px;border-radius:8px;overflow:auto;font-size:13px;line-height:1.45}
+pre code{background:none;padding:0;color:inherit}
+table.t{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}
+table.t th,table.t td{border-bottom:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+table.t th{background:#f7f8fa}
+.callout{border-left:4px solid var(--brand2);background:var(--info-bg);padding:10px 14px;border-radius:0 8px 8px 0;margin:12px 0}
+.callout.warn{border-color:var(--warn);background:var(--warn-bg)}
+.toc{columns:2;font-size:14px}
+.toc a{color:var(--brand2)}
+.figure{margin:16px 0 8px}
+.caption{font-size:13px;color:var(--muted);margin-top:6px}
+/* ---------- mock-up kit ---------- */
+.win{border:1px solid #b9c3d1;border-radius:10px;overflow:hidden;box-shadow:0 8px 24px rgba(20,40,70,.12);background:var(--bg);font-size:13px}
+.win .bar{background:#e6eaf0;padding:7px 10px;display:flex;align-items:center;gap:6px;border-bottom:1px solid #cdd5e0}
+.win .bar i{width:11px;height:11px;border-radius:50%;background:#c9d1dc;display:inline-block}
+.win .bar span{margin-left:8px;color:#4a5566;font-size:12px}
+.m-head{background:var(--brand);color:#fff;padding:10px 16px;display:flex;align-items:center;gap:16px}
+.m-head b{font-size:15px}
+.m-tabs{display:flex;gap:2px;margin-left:auto}
+.m-tabs a{color:#cfe0f5;padding:4px 10px;border-radius:6px;text-decoration:none;font-size:12.5px}
+.m-tabs a.on{background:rgba(255,255,255,.18);color:#fff}
+.m-body{padding:14px;display:grid;gap:12px}
+.m-cols{display:grid;gap:12px}
+.m-card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.m-card h4{margin:0 0 8px;font-size:14px;display:flex;align-items:center;gap:8px}
+.m-help{color:var(--muted);font-size:12px;margin:0 0 8px}
+.m-btn{display:inline-block;border:1px solid var(--brand);background:var(--brand);color:#fff;border-radius:6px;padding:5px 12px;font-size:12.5px}
+.m-btn.sec{background:#fff;color:var(--brand)}
+.m-btn.ghost{border-color:var(--line);background:#fff;color:var(--ink)}
+.m-btn.danger{border-color:var(--bad);background:var(--bad);color:#fff}
+.m-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.m-input{border:1px solid #b9c3d1;border-radius:5px;background:#fff;padding:4px 8px;min-width:120px;color:#333}
+.m-input.wide{flex:1}
+.m-label{font-size:12px;color:var(--muted)}
+.m-table{border-collapse:collapse;width:100%;font-size:12.5px}
+.m-table th,.m-table td{border-bottom:1px solid var(--line);padding:5px 7px;text-align:left;vertical-align:top}
+.m-table th{background:#f7f8fa;font-weight:600}
+.m-table tr.sel td{background:#eaf2fd}
+.pill{display:inline-block;border-radius:999px;padding:1px 9px;font-size:11.5px;font-weight:600}
+.pill.ok{background:var(--ok-bg);color:var(--ok)}
+.pill.warn{background:var(--warn-bg);color:var(--warn)}
+.pill.bad{background:var(--bad-bg);color:var(--bad)}
+.pill.info{background:var(--info-bg);color:var(--brand2)}
+.pill.mute{background:#eef1f5;color:var(--muted)}
+.m-paper{background:#fff;border:1px solid #c8ced8;box-shadow:0 2px 8px rgba(0,0,0,.08);padding:16px 18px;font-family:Helvetica,Arial,sans-serif;font-size:11.5px;color:#111}
+.m-paper .ttl{font-weight:700;font-size:14px;margin-bottom:8px}
+.m-paper .fld{display:flex;gap:8px;align-items:center;margin:5px 0}
+.m-paper .fld span{width:120px;color:#222}
+.m-paper .box{flex:1;height:18px;border:1px solid #6b7c93;background:#eef4ff}
+.m-paper .chk{width:12px;height:12px;border:1px solid #6b7c93;display:inline-block;background:#eef4ff;vertical-align:middle;margin-right:4px}
+.m-paper .foot{margin-top:12px;font-size:9px;color:#666;display:flex;justify-content:space-between}
+.m-list{list-style:none;margin:0;padding:0}
+.m-list li{padding:6px 8px;border-bottom:1px solid var(--line);font-size:12.5px;display:flex;justify-content:space-between;gap:8px}
+.m-list li.sel{background:#eaf2fd;border-left:3px solid var(--brand2)}
+.m-drop{border:2px dashed #9fb0c7;border-radius:8px;padding:18px;text-align:center;color:var(--muted);background:#fafcff}
+.m-crop{background:repeating-linear-gradient(0deg,#fbfbf7,#fbfbf7 14px,#eceee6 15px);border:1px solid #c8ced8;height:38px;font-family:"Segoe Script","Comic Sans MS",cursive;font-size:16px;padding:6px 10px;color:#1b2a6b}
+.m-bar{height:8px;background:#e6eaf0;border-radius:4px;overflow:hidden}
+.m-bar b{display:block;height:100%;background:var(--brand2)}
+.m-kbd{border:1px solid #b9c3d1;border-bottom-width:2px;border-radius:4px;padding:0 5px;font-size:11px;background:#fff}
+.m-toast{background:#10243d;color:#fff;border-radius:8px;padding:8px 12px;font-size:12.5px;display:inline-block}
+.m-split{display:grid;grid-template-columns:230px 1fr;gap:12px}
+.m-split3{display:grid;grid-template-columns:200px 1fr 260px;gap:12px}
+.m-mail{background:#fff;border:1px solid var(--line);border-radius:8px;font-size:12.5px}
+.m-mail .h{border-bottom:1px solid var(--line);padding:8px 12px;color:var(--muted)}
+.m-mail .b{padding:12px}
+.ann{background:#fff7d6;border:1px solid #e9cf6b;border-radius:6px;padding:2px 7px;font-size:11.5px;color:#6b5200}
+footer.f{color:var(--muted);font-size:13px;text-align:center;padding:24px}
+.grid-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.fcard{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;text-decoration:none;color:inherit;display:block}
+.fcard:hover{border-color:var(--brand2);box-shadow:0 4px 14px rgba(31,58,95,.12)}
+.fcard h3{margin:4px 0 6px;font-size:17px;color:var(--brand)}
+.fcard p{margin:0 0 10px;font-size:14px;color:#333}
+.fcard .meta{display:flex;gap:6px;flex-wrap:wrap}
+.num{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.04em}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:8px 0}
+.scroll>table{margin:0;min-width:560px}
+.win{max-width:100%}
+.m-card{overflow-x:auto}
+img,svg{max-width:100%;height:auto}
+@media (max-width:760px){
+.m-split,.m-split3{grid-template-columns:1fr}.toc{columns:1}
+.wrap{padding:0 14px}
+.top{padding:20px 0 18px}.top h1{font-size:24px}.top .lede{font-size:15.5px}
+section.doc{padding:16px 16px;border-radius:10px}
+section.doc h2{font-size:19px}
+p,li{font-size:15.5px}
+.m-tabs{display:none}
+.grid-cards{grid-template-columns:1fr}
+}
+@media print{.top{background:#fff;color:var(--ink)}.top a,.badge{color:var(--ink)}section.doc{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="top"><div class="wrap">
+<div class="crumb"><a href="index.html">Feature proposals</a> / F09</div>
+<h1>Accessible, forgiving PDF forms (fonts, help, formats)</h1>
+<p class="lede">Make the forms themselves easier to fill in for anyone: an embedded font that covers every name, field help that screen readers and tooltips show, logical tab order, format hints for dates and personal numbers, and an accessibility check at build time.</p>
+<div class="badges"><span class="badge">Priority: high</span><span class="badge">Effort: medium (5 PRs)</span><span class="badge">Users: applicants</span><span class="badge">Toggle: <code>accessibleForms</code></span></div>
+</div></div>
+<main class="wrap">
+<section class="doc"><h2>On this page</h2><ul class="toc"><li><a href="#problem">Problem today</a></li><li><a href="#proposal">Proposal</a></li><li><a href="#mockups">Mock-ups</a></li><li><a href="#design">How it fits the architecture</a></li><li><a href="#clean-slate">What a clean slate lets us change</a></li><li><a href="#alternatives">Alternatives considered</a></li><li><a href="#risks">Risks and open questions</a></li><li><a href="#prs">Suggested PR breakdown</a></li><li><a href="#acceptance">Acceptance criteria</a></li></ul>
+<p class="caption">Mock-ups are illustrations in plain HTML. Texts inside them are in Swedish because every
+user-facing text in the app is Swedish. Everything else is in English, like the rest of the code base.</p></section>
+<section class="doc" id="problem"><h2>Problem today</h2>
+<p>The project goal says the form must be <i>easy to fill in for anyone regardless of technical skills</i>. Some
+limitations work against that:</p>
+<ul><li><b>Fonts:</b> forms use the PDF standard fonts, which only cover Western European letters. The architecture
+document lists it as a known limitation: other characters appear as <code>?</code>. An applicant named
+<i>Nguyễn</i>, <i>Łukasz</i> or <i>Şahin</i> cannot write their own name correctly.</li>
+<li><b>Help text</b> (<code>hjälp_svenska</code>) is printed, but not attached to the field, so screen readers and hover tooltips do not show it.</li>
+<li><b>Formats</b> are only checked after submission. A personal number written as <code>2001 03 04 1234</code> is accepted by the form and flagged by the import, days later.</li>
+<li>There is no automated check that the PDF is usable with assistive technology.</li></ul></section><section class="doc" id="proposal"><h2>Proposal</h2>
+<ol><li><b>Embed a Unicode font</b> (for example Noto Sans, SIL Open Font Licence), subset to the characters used in
+labels, plus full Latin Extended for field appearances so typed names render. pdf-lib supports custom fonts through fontkit.</li>
+<li><b>Field descriptions</b>: every field's help text becomes its tooltip (<code>/TU</code> entry), which screen readers announce.</li>
+<li><b>Tab order</b> set explicitly to reading order, and the document language set (<code>/Lang sv-SE</code> / <code>en-GB</code>).</li>
+<li><b>Format hints</b>: placeholder-style example under typed fields, and, where the viewer supports it, a format script
+for dates and personal numbers. The import still validates, because many viewers ignore form scripts.</li>
+<li><b>Build-time accessibility report</b>: missing descriptions, contrast of help text, glyph coverage, tab order.
+Problems are shown like validation errors (F01).</li></ol></section><section class="doc" id="mockups"><h2>Mock-ups</h2><div class="figure"><div class="m-split" style="grid-template-columns:1fr 1fr">
+<div class="m-paper"><div class="ttl">Today</div>
+<div class="fld"><span>Namn</span><div class="box">Nguyễn Thị ?nh</div></div>
+<div class="fld"><span>Personnummer</span><div class="box">2001 03 04 1234</div></div>
+<div class="fld"><span>Datum</span><div class="box">4/3</div></div>
+<div class="foot"><span>No help on hover · any text accepted</span></div></div>
+<div class="m-paper"><div class="ttl">Proposed</div>
+<div class="fld"><span>Namn</span><div class="box">Nguyễn Thị Ánh</div></div>
+<div class="fld"><span>Personnummer</span><div class="box" style="outline:2px solid #b42318">2001 03 04 1234</div></div>
+<div style="margin-left:128px;font-size:10px;color:#b42318">Skriv som ÅÅÅÅMMDD-XXXX, t.ex. 20010304-1234</div>
+<div class="fld"><span>Datum</span><div class="box">2027-03-04</div></div>
+<div style="margin-left:128px;font-size:10px;color:#555">Tooltip / screen reader: «Datum då du signerar, ÅÅÅÅ-MM-DD»</div>
+<div class="foot"><span>Embedded font · tab order · field help · format hints</span></div></div></div><div class="caption">Figure 1. The same fields today and with the proposal (font coverage, format hint, field help).</div></div><div class="figure"><div class="win"><div class="bar"><i></i><i></i><i></i><span>Stipendieverktyg — Blanketter › Tillgänglighet</span></div><div class="m-head"><b>Stipendieverktyg</b><div class="m-tabs"><a class="">Projekt</a><a class="on">Blanketter</a><a class="">Inkorg</a><a class="">Granskning</a><a class="">Beslut</a><a class="">Inställningar</a></div></div><div class="m-body">
+<div class="m-card"><h4>Tillgänglighetskontroll <span class="pill ok">11 av 12 OK</span></h4>
+<ul class="m-list">
+<li><span>✅ Alla fält har en beskrivning för skärmläsare</span></li>
+<li><span>✅ Tabbordningen följer läsordningen</span></li>
+<li><span>✅ Typsnittet täcker alla tecken i texterna</span></li>
+<li><span>✅ Dokumentets språk är angivet (sv / en)</span></li>
+<li><span>⚠️ Kontrast: hjälptexten i «Resestipendium» rad 9 är för ljus (3,1:1, behöver 4,5:1)</span></li></ul></div></div></div><div class="caption">Figure 2. Accessibility check after building.</div></div></section><section class="doc" id="design"><h2>How it fits the architecture</h2>
+<ul><li><code>TextMetrics</code> port gets a second adapter that measures with the embedded font (fontkit), replacing
+<code>@pdf-lib/standard-fonts</code>. The layout engine is unaffected because it only asks the port for widths.</li>
+<li><code>PdfFormRenderer</code> contract gains: field descriptions, tab order, language. The layout model
+(<code>kernel/model/layout.ts</code>) gets a <code>description</code> on each field.</li>
+<li>The accessibility report is a kernel function over the layout model (pure), plus one adapter fact (glyph coverage) from the font adapter.</li>
+<li>The font file is bundled (offline invariant) and its licence added to the third-party table.</li></ul></section><section class="doc" id="clean-slate"><h2>What a clean slate lets us change</h2>
+<p>The font change moves text widths, which would have changed every version code under the Python-parity rule.
+Without backwards compatibility this is simply a new revision of every form, which is exactly the right moment to do it.</p></section><section class="doc" id="alternatives"><h2>Alternatives considered</h2>
+<div class="scroll"><table class="t"><tr><th>Option</th><th>Why not</th></tr>
+<tr><td>Full PDF/UA tagging (structure tree)</td><td>The goal in the long run, but pdf-lib has no structure-tree support. Start with the parts that matter most for forms (descriptions, order, language) and revisit with the library choice.</td></tr>
+<tr><td>Replace the PDF with a web form</td><td>Would lose eduSign signing of the document itself, which is central to the current process.</td></tr></table></div></section><section class="doc" id="risks"><h2>Risks and open questions</h2>
+<ul><li><b>File size</b> grows with an embedded font; subsetting keeps it to tens of kB.</li>
+<li><b>eduSign flattening</b> must still produce text the importer can read with the new font. Test with a real signed sample before switching.</li></ul></section><section class="doc" id="prs"><h2>Suggested PR breakdown</h2><p>Each line is one small, single-topic pull request against <code>main</code> (trunk-based).
+CI must be green before merge. Until the last PR, everything new stays behind the feature toggle
+<code>accessibleForms</code>, which is <b>off by default</b> and opt-in from <i>Inställningar → Experimentella funktioner</i>
+(or <code>--feature accessibleForms</code> on the command line). With the toggle off, the app behaves exactly as before,
+so each PR can be reviewed and merged on its own.</p>
+<div class="scroll"><table class="t"><tr><th>#</th><th>Pull request</th><th>What it contains</th><th>Toggle</th></tr><tr><td>1</td><td><b>Toggle + field descriptions and language</b></td><td>Layout model + renderer; contract test reads them back.</td><td>Adds toggle, off</td></tr><tr><td>2</td><td><b>Explicit tab order</b></td><td>Renderer sets order from layout; test.</td><td>Behind toggle</td></tr><tr><td>3</td><td><b>Embedded font adapter</b></td><td>fontkit-based TextMetrics + renderer font; licence notice.</td><td>Behind toggle</td></tr><tr><td>4</td><td><b>Format hints</b></td><td>Hints in layout, optional viewer scripts.</td><td>Behind toggle</td></tr><tr><td>5</td><td><b>Accessibility report + switch</b></td><td>Build report, eduSign sample verified, docs; toggle removed.</td><td>Toggle removed</td></tr></table></div></section><section class="doc" id="acceptance"><h2>Acceptance criteria</h2>
+<ul><li>Typing <i>Nguyễn Thị Ánh</i> into the name field displays and imports correctly.</li>
+<li>NVDA reads each field's label and help text when tabbing through the form.</li>
+<li>The accessibility report is empty for the nation's real forms.</li></ul></section><section class="doc" id="sources"><h2>Sources and further reading</h2><ul><li><a href="https://github.com/hopding/pdf-lib">pdf-lib: embedding custom fonts</a></li><li><a href="https://socket.dev/npm/package/@pdf-lib/fontkit/overview/1.1.0">@pdf-lib/fontkit</a></li></ul></section>
+</main>
+<footer class="f">Stipendieverktyg · feature proposal F09 · written December 2026 · status: proposal, not decided</footer>
+</body>
+</html>
