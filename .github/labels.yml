@@ -1,0 +1,34 @@
+# The repository's labels. GitHub does not read this file by itself: it is the
+# reference list. Create or update the labels with the commands in CONTRIBUTING.md.
+# Every issue gets one "type:" label, at least one "area:" label, and a
+# "status:" label until someone starts working on it.
+
+# type: what kind of work
+- { name: "type: bug",            color: "d73a4a", description: "The app does something wrong" }
+- { name: "type: feature",        color: "a2eeef", description: "New behaviour" }
+- { name: "type: refactor",       color: "c5def5", description: "Cleaner code, same behaviour" }
+- { name: "type: docs",           color: "0075ca", description: "Documentation only" }
+- { name: "type: chore",          color: "fef2c0", description: "Build, CI, tooling" }
+- { name: "type: dependencies",   color: "0366d6", description: "Dependency updates" }
+- { name: "type: security",       color: "b60205", description: "Fix for a vulnerability (report privately first)" }
+
+# area: which part of the app
+- { name: "area: build-forms",     color: "bfd4f2", description: "Building the fillable PDF forms" }
+- { name: "area: import",          color: "bfd4f2", description: "Reading submitted applications" }
+- { name: "area: scan",            color: "bfd4f2", description: "Paper scans and photos" }
+- { name: "area: review-workbook", color: "bfd4f2", description: "The Excel review workbook" }
+- { name: "area: ui",              color: "bfd4f2", description: "The app window" }
+- { name: "area: architecture",    color: "bfd4f2", description: "Ports, adapters, composition roots" }
+- { name: "area: ci-release",      color: "bfd4f2", description: "CI, releases, installers" }
+
+# status: what happens next
+- { name: "status: needs triage",  color: "ededed", description: "Not looked at yet" }
+- { name: "status: needs info",    color: "d4c5f9", description: "Waiting for the reporter" }
+- { name: "status: ready",         color: "0e8a16", description: "Understood and accepted; anyone may pick it up" }
+- { name: "status: blocked",       color: "e99695", description: "Waiting on something else" }
+
+# other
+- { name: "good first issue",      color: "7057ff", description: "Good for a new contributor" }
+- { name: "help wanted",           color: "008672", description: "Extra attention is needed" }
+- { name: "feature-toggle",        color: "f9d0c4", description: "Work behind a feature toggle, including its removal" }
+- { name: "breaking change",       color: "fbca04", description: "Old forms or project folders stop working" }

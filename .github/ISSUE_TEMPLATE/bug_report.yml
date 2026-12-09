@@ -1,0 +1,81 @@
+name: 🐞 Bug report
+description: Something in the app does not work as it should. (Något i appen fungerar inte.)
+title: "[Bug]: "
+labels: ["type: bug", "status: needs triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! Svenska går bra.
+
+        **Never attach a real application, a real review workbook, or anything showing a personnummer.**
+        Reproduce the problem with the sample files in `exempel/`, or blank out personal details first.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Vad hände? Copy any error message exactly, including the Swedish text.
+      placeholder: När jag importerar terminen står det "okänd blankettversion" för alla filer.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect to happen?
+      description: Vad förväntade du dig?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Numbered steps, starting from opening the app.
+      placeholder: |
+        1. Open the app
+        2. Choose the project folder
+        3. Press "Välj terminsmapp och läs in…"
+        4. …
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Which part of the app?
+      options:
+        - Building forms (Bygg blanketter)
+        - Importing applications
+        - Paper scans or photos
+        - Excel review workbook
+        - Installing or starting the app
+        - Other / not sure
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: App version
+      description: The version in the installer file name (e.g. Stipendieverktyg_0.1.0_x64-setup.exe), or "unknown".
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Windows
+        - macOS
+        - Linux
+    validations:
+      required: true
+  - type: textarea
+    id: attachments
+    attributes:
+      label: Screenshots or anonymised sample files
+      description: Drag files here. Only sample or anonymised data.
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy
+      options:
+        - label: This issue contains no personal data (names, personnummer, addresses) and no real applications.
+          required: true
