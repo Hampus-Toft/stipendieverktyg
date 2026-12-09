@@ -1,6 +1,3 @@
-# Python prototype's virtual environment (created by the .bat files)
-.venv/
-__pycache__/
 # OS files
 .DS_Store
 Thumbs.db

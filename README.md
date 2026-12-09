@@ -52,8 +52,10 @@ Releases are built by GitHub Actions when a `v*` tag is pushed; see
 
 ## What else is in this repository
 
-The folders `verktyg/`, `bygg_blanketter.bat`, `importera.bat` and `LÄS MIG.html`
-are the **original Python prototype**. The app was ported from it and produces
-identical forms and results (this is tested). It is kept for reference and can
-be removed once the app is in use. `blankettdefinitioner.xlsx`, `blanketter/`,
-`mallar/` and `exempel/` are the prototype's definitions, output and samples.
+`blankettdefinitioner.xlsx`, `blanketter/`, `mallar/` and `exempel/` are the
+nation's form definitions, published forms, template archive and samples.
+
+The app was ported from an earlier **Python prototype** and produces identical
+forms and results (this is tested against frozen reference output in
+`app/test/fixtures/reference/`). The prototype has been removed from the tree but
+is kept in git history: `git checkout 1ea6255 -- verktyg` brings it back.
