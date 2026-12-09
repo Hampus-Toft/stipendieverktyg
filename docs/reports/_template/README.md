@@ -10,6 +10,7 @@ so they look the same and work on a phone.
 | `template.css` | Shared styles for every page: layout, light and dark theme, explain kit, mock-up kit |
 | `slides.css`, `slides.js` | Extra styles and keyboard navigation for slide decks |
 | `theme.js` | The light/dark toggle button (follows the device until the reader picks) |
+| `code-kit.css` | Optional extra for code-heavy reports: before/after code (`.compare`), PR plans (`ol.prs`), simple flow boxes (`.flow`), layer stacks (`.layers`). Include it with `<style data-shared="code-kit.css"></style>` |
 
 ## Tooling: create pages and keep them in sync
 
@@ -26,8 +27,8 @@ The shared code is copied into it between tags that name their source, for examp
 `<style data-shared="template.css">` and `<script data-shared="theme.js">`. **Never edit inside
 those tags in a page.** Edit the file in `_template/`, run `sync`, and commit the template change
 together with the updated pages. Styles that only one page needs go in a second `<style>` without
-`data-shared`. Generators that write pages (such as the Python ones used for the refactoring
-reports) should emit the empty tags `<style data-shared="template.css"></style>` and
+`data-shared`. Generators that write pages (such as the Python ones in `_tools/generators/`, which build the refactoring
+and principle reports with `python3 docs/reports/_tools/generators/build.py`) should emit the empty tags `<style data-shared="template.css"></style>` and
 `<script data-shared="theme.js"></script>` and then run `sync`.
 
 ## Rules
