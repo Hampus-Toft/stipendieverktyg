@@ -1,0 +1,24 @@
+/* Slide deck styles, added after template.css in slides. SOURCE OF TRUTH: docs/reports/_template/slides.css. */
+/* ---------- slides ---------- */
+body.slides{background:#10243d}
+.deck{height:100vh;height:100dvh;overflow-y:auto;scroll-snap-type:y mandatory}
+.slide{min-height:100vh;min-height:100dvh;scroll-snap-align:start;display:flex;align-items:center;justify-content:center;padding:24px 16px}
+.slide>.inner{background:var(--card);border-radius:14px;width:min(1000px,100%);min-height:min(560px,85dvh);padding:36px 44px;
+  display:flex;flex-direction:column;justify-content:center;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+.slide h1{font-size:40px;line-height:1.15;margin:0 0 12px;color:var(--brand)}
+.slide h2{font-size:30px;margin:0 0 16px;color:var(--brand)}
+.slide p,.slide li{font-size:20px}
+.slide.title>.inner{background:var(--top-bg);color:#fff}
+.slide.title h1{color:#fff}
+.slide .kicker{font-size:14px;letter-spacing:.08em;text-transform:uppercase;opacity:.75;margin-bottom:10px}
+.slide .cols{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.slide .big{font-size:56px;font-weight:700;color:var(--brand2);line-height:1}
+.pager{position:fixed;right:14px;bottom:12px;color:#cfe0f5;font-size:13px}
+@media (max-width:760px){
+  .slide>.inner{padding:22px 18px;min-height:auto}
+  .slide h1{font-size:28px}.slide h2{font-size:22px}
+  .slide p,.slide li{font-size:16.5px}
+  .slide .cols{grid-template-columns:1fr}
+  .slide .big{font-size:40px}
+}
+@media print{.deck{height:auto;overflow:visible}.slide{break-after:page;min-height:auto}body.slides{background:#fff}.slide>.inner{box-shadow:none}}
