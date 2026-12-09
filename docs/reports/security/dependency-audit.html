@@ -1,0 +1,561 @@
+<!doctype html>
+<!--
+  Stipendieverktyg report template  (docs/reports/_template/report-template.html)
+
+  HOW TO USE
+  1. Create the page with the tool, which copies this file and fills in the title:
+       node docs/reports/_tools/reports.mjs new <topic>/<name> --title "…" --difficulty 1-5
+  2. Change <title>, the breadcrumb, <h1>, the lede and the badges.
+  3. Keep the sections you need, delete the rest. One <section class="doc"> per heading.
+  4. Do not link external CSS, fonts or scripts: every report must open offline,
+     straight from the repository, on a phone or a laptop.
+  5. Wide tables: wrap them in <div class="scroll"> so they scroll sideways on a phone.
+  6. Set the difficulty badge (1-5 circles) in the header, add an "In plain words" box to
+     every hard section, and draw each architecture or process change as an inline SVG
+     diagram (explain kit below). Rules: README.md in this folder.
+
+  The blocks marked data-shared are copies of _template/template.css and theme.js.
+  Never edit them in a page: edit the file in _template, then run
+       node docs/reports/_tools/reports.mjs sync
+  and every report picks up the change. Page-only CSS goes in a second <style>
+  without data-shared. Mock-ups (.win, .m-paper, .m-mail) always render in light colours.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Dependency and pipeline security audit · Stipendieverktyg</title>
+<style data-shared="template.css">
+/* Stipendieverktyg report styles. SOURCE OF TRUTH: docs/reports/_template/template.css.
+   Do not edit the copy inside a report: edit this file, then run `node docs/reports/_tools/reports.mjs sync`. */
+/* ---------- theme: light by default, dark when the device asks for it or the reader picks it ---------- */
+:root{--ink:#1d2530;--muted:#5a6270;--brand:#1f3a5f;--brand2:#2d5a8c;--line:#d7dde6;--bg:#f4f6f9;--card:#fff;--soft:#f7f8fa;--code-bg:#eef1f5;--top-bg:#1f3a5f;
+--warn:#b54708;--warn-bg:#fff4e5;--bad:#b42318;--bad-bg:#ffd7d7;--ok:#05603a;--ok-bg:#dff0d8;--info-bg:#e8f0fb;--eli5-bg:#f3f7ee;--eli5-line:#cfe0bf;
+color-scheme:light;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#e4e7ee;--muted:#a2abb9;--brand:#a9c4f2;--brand2:#8fb0ff;--line:#2e3846;--bg:#0f141b;--card:#171d26;--soft:#1d2430;--code-bg:#242c38;--top-bg:#13233a;
+--warn:#f0b35e;--warn-bg:#33240f;--bad:#f29b93;--bad-bg:#3a1c1a;--ok:#7fd3a4;--ok-bg:#16291f;--info-bg:#1b2a40;--eli5-bg:#16231a;--eli5-line:#2b4a35;color-scheme:dark}}
+:root[data-theme="dark"]{--ink:#e4e7ee;--muted:#a2abb9;--brand:#a9c4f2;--brand2:#8fb0ff;--line:#2e3846;--bg:#0f141b;--card:#171d26;--soft:#1d2430;--code-bg:#242c38;--top-bg:#13233a;
+--warn:#f0b35e;--warn-bg:#33240f;--bad:#f29b93;--bad-bg:#3a1c1a;--ok:#7fd3a4;--ok-bg:#16291f;--info-bg:#1b2a40;--eli5-bg:#16231a;--eli5-line:#2b4a35;color-scheme:dark}
+/* Mock-ups show the app as it looks (light), whatever the page theme is. */
+.win,.m-paper,.m-mail,.m-toast{--ink:#1d2530;--muted:#5a6270;--brand:#1f3a5f;--brand2:#2d5a8c;--line:#d7dde6;--bg:#f4f6f9;--card:#fff;--soft:#f7f8fa;--code-bg:#eef1f5;--top-bg:#1f3a5f;
+--warn:#b54708;--warn-bg:#fff4e5;--bad:#b42318;--bad-bg:#ffd7d7;--ok:#05603a;--ok-bg:#dff0d8;--info-bg:#e8f0fb;--eli5-bg:#f3f7ee;--eli5-line:#cfe0bf;color-scheme:light;color:var(--ink)}
+.theme-toggle{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));z-index:10;
+  min-width:44px;height:44px;padding:0 12px;border-radius:22px;border:1px solid rgba(255,255,255,.35);background:rgba(15,25,40,.55);color:#fff;
+  font:600 13px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:inline-flex;align-items:center;gap:6px;cursor:pointer;backdrop-filter:blur(6px)}
+.theme-toggle:focus-visible{outline:3px solid #8fb0ff;outline-offset:2px}
+.theme-toggle .ico{font-size:17px}
+@media print{.theme-toggle{display:none}}
+*{box-sizing:border-box}
+body{margin:0;line-height:1.55}
+.top{background:var(--top-bg);color:#fff;padding:28px 0 24px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+.top a{color:#cfe0f5}
+.top code{background:rgba(255,255,255,.18);color:#fff}
+.crumb{font-size:13px;opacity:.85;margin-bottom:8px}
+.top h1{margin:0 0 6px;font-size:30px;line-height:1.2}
+.top .lede{margin:0;font-size:17px;opacity:.92;max-width:820px}
+.top .wrap{padding-right:max(24px,env(safe-area-inset-right))}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.badge{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:3px 12px;font-size:13px}
+main.wrap{padding-top:24px;padding-bottom:60px}
+section.doc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px 28px;margin-bottom:18px}
+section.doc h2{margin:0 0 12px;font-size:21px;color:var(--brand)}
+section.doc h3{margin:18px 0 8px;font-size:16.5px}
+p,li{font-size:15px}
+code{background:var(--code-bg);padding:1px 5px;border-radius:4px;font-size:13px}
+pre{background:#0f1b2b;color:#e3ecf7;padding:14px 16px;border-radius:8px;overflow:auto;font-size:13px;line-height:1.45}
+pre code{background:none;padding:0;color:inherit}
+table.t{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}
+table.t th,table.t td{border-bottom:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+table.t th{background:var(--soft)}
+.callout{border-left:4px solid var(--brand2);background:var(--info-bg);padding:10px 14px;border-radius:0 8px 8px 0;margin:12px 0}
+.callout.warn{border-color:var(--warn);background:var(--warn-bg)}
+.toc{columns:2;font-size:14px}
+.toc a{color:var(--brand2)}
+.figure{margin:16px 0 8px}
+.caption{font-size:13px;color:var(--muted);margin-top:6px}
+/* ---------- mock-up kit ---------- */
+.win{border:1px solid #b9c3d1;border-radius:10px;overflow:hidden;box-shadow:0 8px 24px rgba(20,40,70,.12);background:var(--bg);font-size:13px}
+.win .bar{background:#e6eaf0;padding:7px 10px;display:flex;align-items:center;gap:6px;border-bottom:1px solid #cdd5e0}
+.win .bar i{width:11px;height:11px;border-radius:50%;background:#c9d1dc;display:inline-block}
+.win .bar span{margin-left:8px;color:#4a5566;font-size:12px}
+.m-head{background:var(--brand);color:#fff;padding:10px 16px;display:flex;align-items:center;gap:16px}
+.m-head b{font-size:15px}
+.m-tabs{display:flex;gap:2px;margin-left:auto}
+.m-tabs a{color:#cfe0f5;padding:4px 10px;border-radius:6px;text-decoration:none;font-size:12.5px}
+.m-tabs a.on{background:rgba(255,255,255,.18);color:#fff}
+.m-body{padding:14px;display:grid;gap:12px}
+.m-cols{display:grid;gap:12px}
+.m-card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.m-card h4{margin:0 0 8px;font-size:14px;display:flex;align-items:center;gap:8px}
+.m-help{color:var(--muted);font-size:12px;margin:0 0 8px}
+.m-btn{display:inline-block;border:1px solid var(--brand);background:var(--brand);color:#fff;border-radius:6px;padding:5px 12px;font-size:12.5px}
+.m-btn.sec{background:#fff;color:var(--brand)}
+.m-btn.ghost{border-color:var(--line);background:#fff;color:var(--ink)}
+.m-btn.danger{border-color:var(--bad);background:var(--bad);color:#fff}
+.m-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.m-input{border:1px solid #b9c3d1;border-radius:5px;background:#fff;padding:4px 8px;min-width:120px;color:#333}
+.m-input.wide{flex:1}
+.m-label{font-size:12px;color:var(--muted)}
+.m-table{border-collapse:collapse;width:100%;font-size:12.5px}
+.m-table th,.m-table td{border-bottom:1px solid var(--line);padding:5px 7px;text-align:left;vertical-align:top}
+.m-table th{background:#f7f8fa;font-weight:600}
+.m-table tr.sel td{background:#eaf2fd}
+.pill{display:inline-block;border-radius:999px;padding:1px 9px;font-size:11.5px;font-weight:600}
+.pill.ok{background:var(--ok-bg);color:var(--ok)}
+.pill.warn{background:var(--warn-bg);color:var(--warn)}
+.pill.bad{background:var(--bad-bg);color:var(--bad)}
+.pill.info{background:var(--info-bg);color:var(--brand2)}
+.pill.mute{background:var(--code-bg);color:var(--muted)}
+.m-paper{background:#fff;border:1px solid #c8ced8;box-shadow:0 2px 8px rgba(0,0,0,.08);padding:16px 18px;font-family:Helvetica,Arial,sans-serif;font-size:11.5px;color:#111}
+.m-paper .ttl{font-weight:700;font-size:14px;margin-bottom:8px}
+.m-paper .fld{display:flex;gap:8px;align-items:center;margin:5px 0}
+.m-paper .fld span{width:120px;color:#222}
+.m-paper .box{flex:1;height:18px;border:1px solid #6b7c93;background:#eef4ff}
+.m-paper .chk{width:12px;height:12px;border:1px solid #6b7c93;display:inline-block;background:#eef4ff;vertical-align:middle;margin-right:4px}
+.m-paper .foot{margin-top:12px;font-size:9px;color:#666;display:flex;justify-content:space-between}
+.m-list{list-style:none;margin:0;padding:0}
+.m-list li{padding:6px 8px;border-bottom:1px solid var(--line);font-size:12.5px;display:flex;justify-content:space-between;gap:8px}
+.m-list li.sel{background:#eaf2fd;border-left:3px solid var(--brand2)}
+.m-drop{border:2px dashed #9fb0c7;border-radius:8px;padding:18px;text-align:center;color:var(--muted);background:#fafcff}
+.m-crop{background:repeating-linear-gradient(0deg,#fbfbf7,#fbfbf7 14px,#eceee6 15px);border:1px solid #c8ced8;height:38px;font-family:"Segoe Script","Comic Sans MS",cursive;font-size:16px;padding:6px 10px;color:#1b2a6b}
+.m-bar{height:8px;background:#e6eaf0;border-radius:4px;overflow:hidden}
+.m-bar b{display:block;height:100%;background:var(--brand2)}
+.m-kbd{border:1px solid #b9c3d1;border-bottom-width:2px;border-radius:4px;padding:0 5px;font-size:11px;background:#fff}
+.m-toast{background:#10243d;color:#fff;border-radius:8px;padding:8px 12px;font-size:12.5px;display:inline-block}
+.m-split{display:grid;grid-template-columns:230px 1fr;gap:12px}
+.m-split3{display:grid;grid-template-columns:200px 1fr 260px;gap:12px}
+.m-mail{background:#fff;border:1px solid var(--line);border-radius:8px;font-size:12.5px}
+.m-mail .h{border-bottom:1px solid var(--line);padding:8px 12px;color:var(--muted)}
+.m-mail .b{padding:12px}
+.ann{background:#fff7d6;border:1px solid #e9cf6b;border-radius:6px;padding:2px 7px;font-size:11.5px;color:#6b5200}
+footer.f{color:var(--muted);font-size:13px;text-align:center;padding:24px}
+.grid-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.fcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;text-decoration:none;color:inherit;display:block}
+.fcard:hover{border-color:var(--brand2);box-shadow:0 4px 14px rgba(31,58,95,.12)}
+.fcard h3{margin:4px 0 6px;font-size:17px;color:var(--brand)}
+.fcard p{margin:0 0 10px;font-size:14px;color:var(--ink)}
+.fcard .meta{display:flex;gap:6px;flex-wrap:wrap}
+.num{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.04em}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:8px 0}
+.scroll>table{margin:0;min-width:560px}
+.win{max-width:100%}
+.m-card{overflow-x:auto}
+img,svg{max-width:100%;height:auto}
+/* ---------- explain kit: difficulty rating, plain-words box, diagrams ---------- */
+/* Difficulty 1-5 as filled/unfilled circles. Change only data-level (1-5) and the aria-label. */
+.difficulty{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.difficulty i{width:11px;height:11px;border-radius:50%;border:2px solid currentColor;display:inline-block}
+.difficulty[data-level="1"] i:nth-child(-n+1),.difficulty[data-level="2"] i:nth-child(-n+2),
+.difficulty[data-level="3"] i:nth-child(-n+3),.difficulty[data-level="4"] i:nth-child(-n+4),
+.difficulty[data-level="5"] i{background:currentColor}
+.difficulty b{font-weight:600;margin-left:4px}
+/* "In plain words": the beginner explanation with an everyday comparison */
+.eli5{background:var(--eli5-bg);border:1px solid var(--eli5-line);border-left:4px solid var(--ok);border-radius:0 8px 8px 0;padding:10px 14px;margin:12px 0}
+.eli5>b:first-child{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ok);margin-bottom:2px}
+/* Diagrams: inline SVG coloured by these classes. Core = unchanged, new = added, gone = removed. */
+.diagram{margin:16px 0 8px}
+.diagram .canvas{overflow-x:auto;-webkit-overflow-scrolling:touch;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+.diagram svg{display:block;width:100%;height:auto;margin:0 auto;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.diagram svg.wide{min-width:560px}
+.diagram .swipe{display:none;font-size:12px;color:var(--muted);margin-top:6px}
+.d-box{fill:var(--soft);stroke:var(--line);stroke-width:1.5}
+.d-core{fill:var(--info-bg);stroke:var(--brand2);stroke-width:2}
+.d-new{fill:var(--ok-bg);stroke:var(--ok);stroke-width:2}
+.d-gone{fill:var(--bad-bg);stroke:var(--bad);stroke-width:2;stroke-dasharray:6 4}
+.d-edge{fill:none;stroke:var(--muted);stroke-width:1.8}
+.d-edge.bad{stroke:var(--bad);stroke-dasharray:6 4}
+.d-head{fill:var(--muted)}
+.d-title{fill:var(--ink);font-size:15px;font-weight:700}
+.d-text{fill:var(--muted);font-size:13px}
+.d-label{fill:var(--muted);font-size:12px;font-style:italic}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);margin-top:8px}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;border:2px solid}
+.legend .core::before{background:var(--info-bg);border-color:var(--brand2)}
+.legend .new::before{background:var(--ok-bg);border-color:var(--ok)}
+.legend .gone::before{background:var(--bad-bg);border-color:var(--bad);border-style:dashed}
+@media (max-width:760px){
+.top .crumb{padding-right:96px;min-height:44px}
+.diagram .swipe{display:block}
+.m-split,.m-split3{grid-template-columns:1fr}.toc{columns:1}
+.wrap{padding:0 14px}
+.top{padding:20px 0 18px}.top h1{font-size:24px}.top .lede{font-size:15.5px}
+section.doc{padding:16px 16px;border-radius:10px}
+section.doc h2{font-size:19px}
+p,li{font-size:15.5px}
+.m-tabs{display:none}
+.grid-cards{grid-template-columns:1fr}
+}
+@media print{:root,:root[data-theme]{--ink:#1d2530;--muted:#5a6270;--brand:#1f3a5f;--brand2:#2d5a8c;--line:#d7dde6;--bg:#f4f6f9;--card:#fff;--soft:#f7f8fa;--code-bg:#eef1f5;--top-bg:#1f3a5f;
+--warn:#b54708;--warn-bg:#fff4e5;--bad:#b42318;--bad-bg:#ffd7d7;--ok:#05603a;--ok-bg:#dff0d8;--info-bg:#e8f0fb;--eli5-bg:#f3f7ee;--eli5-line:#cfe0bf}.top{background:none;color:var(--ink)}.top a,.badge{color:var(--ink)}section.doc{break-inside:avoid}}
+</style>
+<script data-shared="theme.js">
+/* Stipendieverktyg report theme toggle. SOURCE OF TRUTH: docs/reports/_template/theme.js.
+   Runs in <head> so the page never flashes the wrong theme. Follows the device setting until the
+   reader presses the button; the choice is then remembered for every report on this device. */
+(function () {
+  var KEY = "stipendieverktyg-report-theme";
+  var root = document.documentElement;
+  var saved = null;
+  try { saved = localStorage.getItem(KEY); } catch (e) { /* storage blocked: follow the device */ }
+  if (saved === "light" || saved === "dark") root.setAttribute("data-theme", saved);
+  function isDark() {
+    var t = root.getAttribute("data-theme");
+    return t ? t === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+  }
+  function paint(btn) {
+    var dark = isDark();
+    btn.innerHTML = '<span class="ico" aria-hidden="true">' + (dark ? "☀" : "☾") + "</span>" + (dark ? "Light" : "Dark");
+    btn.setAttribute("aria-pressed", String(dark));
+    btn.title = dark ? "Switch to light mode" : "Switch to dark mode";
+  }
+  document.addEventListener("DOMContentLoaded", function () {
+    var btn = document.createElement("button");
+    btn.type = "button"; btn.className = "theme-toggle"; btn.setAttribute("aria-label", "Dark mode");
+    btn.addEventListener("click", function () {
+      var next = isDark() ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      try { localStorage.setItem(KEY, next); } catch (e) { /* not remembered, still switches */ }
+      paint(btn);
+    });
+    paint(btn);
+    document.body.appendChild(btn);
+  });
+})();
+</script>
+</head>
+<body>
+
+<div class="top"><div class="wrap">
+  <div class="crumb"><a href="../index.html">Reports</a> / Security / Dependency audit</div>
+  <h1>Dependency and pipeline security audit</h1>
+  <p class="lede">Which security tools were run against the app, what they found, what was fixed, and why each remaining item is safe to leave. Audit date: 9 December 2026, on commit <code>1ea6255</code> (branch <code>tauri-app</code>).</p>
+  <div class="badges">
+    <span class="badge">Status: fixes in review</span>
+    <span class="badge">Written: 2026-12-09</span>
+    <span class="badge">Owner: Hampus</span>
+    <span class="badge difficulty" data-level="3" title="1 = a first-year student can follow it on first read; 5 = needs deep experience" aria-label="Difficulty 3 of 5"><i></i><i></i><i></i><i></i><i></i><b>Difficulty 3/5</b></span>
+  </div>
+</div></div>
+
+<main class="wrap">
+
+<section class="doc"><h2>On this page</h2>
+  <ul class="toc">
+    <li><a href="#summary">Summary</a></li>
+    <li><a href="#how">How an audit works</a></li>
+    <li><a href="#results">Results at a glance</a></li>
+    <li><a href="#npm">npm packages: the ExcelJS findings</a></li>
+    <li><a href="#bundle">What npm audit cannot see: ExcelJS's bundled crypto</a></li>
+    <li><a href="#cargo">Rust crates (the Tauri shell)</a></li>
+    <li><a href="#actions">GitHub Actions workflows</a></li>
+    <li><a href="#python">The legacy Python tool</a></li>
+    <li><a href="#policy">Policy: when a dev-only advisory may stay</a></li>
+    <li><a href="#howto">How to run the audits yourself</a></li>
+    <li><a href="#followups">Follow-ups outside this audit</a></li>
+    <li><a href="#changes">The changes, as small pull requests</a></li>
+  </ul>
+</section>
+
+<section class="doc" id="summary"><h2>Summary</h2>
+  <p><b>Every advisory that the audit tools report is fixed.</b> <code>npm audit</code> went from 8 findings (2 high, 6 moderate) to 0. <code>cargo audit</code> finds no vulnerabilities. The GitHub Actions workflows went from 12 findings to 1 false positive.</p>
+  <p>All 8 npm findings came through one library, ExcelJS, and were fixed without changing ExcelJS itself. Four items are left on purpose, and each one is explained below. One is old crypto code bundled <em>inside</em> ExcelJS that the app never runs, which a test now guards. Two are Rust crates marked "unmaintained", which is not the same as vulnerable. The last is a linter false positive.</p>
+  <div class="callout">There are <b>no accepted dev-only advisories</b> today. A new CI workflow re-runs the audits on every push and every Monday.</div>
+</section>
+
+<section class="doc" id="how"><h2>How an audit works</h2>
+  <div class="eli5"><b>In plain words</b>Think of a food recall list. The shop publishes "batch 12 of brand X is bad". You check the labels in your fridge against the list. An <b>advisory</b> is one line on that list ("package X, versions 1.0 to 1.4, has a security bug"). The <b>lock file</b> is the label on every package we use. The <b>audit tool</b> compares the two.</div>
+  <div class="diagram">
+    <div class="canvas">
+    <svg viewBox="0 0 360 300" role="img" aria-labelledby="h1t h1d">
+      <title id="h1t">How a dependency audit works</title>
+      <desc id="h1d">The lock file lists exact versions. A public advisory database lists bad versions. The audit tool compares them and either passes or fails.</desc>
+      <defs><marker id="h1a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="d-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+      <rect class="d-core" x="10" y="10" width="160" height="70" rx="10"/>
+      <text class="d-title" x="90" y="40" text-anchor="middle">Lock file</text>
+      <text class="d-text" x="90" y="60" text-anchor="middle">exact versions we use</text>
+      <rect class="d-core" x="190" y="10" width="160" height="70" rx="10"/>
+      <text class="d-title" x="270" y="40" text-anchor="middle">Advisory database</text>
+      <text class="d-text" x="270" y="60" text-anchor="middle">list of bad versions</text>
+      <path class="d-edge" d="M90,80 L170,123" marker-end="url(#h1a)"/>
+      <path class="d-edge" d="M270,80 L190,123" marker-end="url(#h1a)"/>
+      <rect class="d-box" x="100" y="125" width="160" height="56" rx="28"/>
+      <text class="d-title" x="180" y="152" text-anchor="middle">Audit tool</text>
+      <text class="d-text" x="180" y="170" text-anchor="middle">compares the two</text>
+      <path class="d-edge" d="M150,181 L95,228" marker-end="url(#h1a)"/>
+      <path class="d-edge bad" d="M210,181 L265,228" marker-end="url(#h1a)"/>
+      <rect class="d-new" x="10" y="230" width="160" height="60" rx="10"/>
+      <text class="d-title" x="90" y="257" text-anchor="middle">No match</text>
+      <text class="d-text" x="90" y="276" text-anchor="middle">CI stays green</text>
+      <rect class="d-gone" x="190" y="230" width="160" height="60" rx="10"/>
+      <text class="d-title" x="270" y="257" text-anchor="middle">Match found</text>
+      <text class="d-text" x="270" y="276" text-anchor="middle">CI turns red: fix it</text>
+    </svg>
+    </div>
+    <div class="caption">Figure 1. An audit never runs our code. It only compares version numbers against a public list, so it is quick and safe to run often.</div>
+  </div>
+  <p>Four areas were checked:</p>
+  <div class="scroll"><table class="t">
+    <tr><th>What</th><th>File</th><th>Tool</th><th>Advisory source</th></tr>
+    <tr><td>JavaScript packages (app and dev tools)</td><td><code>app/package-lock.json</code></td><td><code>npm audit</code> (npm 10.9)</td><td>GitHub Advisory Database</td></tr>
+    <tr><td>Rust crates (the Tauri desktop shell)</td><td><code>app/src-tauri/Cargo.lock</code></td><td><code>cargo audit</code> 0.23</td><td>RustSec Advisory Database (1,630 advisories)</td></tr>
+    <tr><td>CI and release pipelines</td><td><code>.github/workflows/*.yml</code></td><td><a href="https://docs.zizmor.sh/">zizmor</a></td><td>zizmor's built-in rules</td></tr>
+    <tr><td>Legacy Python tool</td><td><code>verktyg/requirements.txt</code></td><td><code>pip-audit</code></td><td>PyPI / OSV</td></tr>
+  </table></div>
+  <p>The shipped desktop bundle (<code>app/dist/assets/*.js</code>) was also inspected by hand. Some packages ship pre-built files that hide their own dependencies from <code>npm audit</code>. The section <a href="#bundle">What npm audit cannot see</a> covers this.</p>
+</section>
+
+<section class="doc" id="results"><h2>Results at a glance</h2>
+  <div class="scroll"><table class="t">
+    <tr><th>Area</th><th>Before</th><th>After</th><th>Ships in the app?</th></tr>
+    <tr><td>npm</td><td><span class="pill bad">8</span> 2 high, 6 moderate</td><td><span class="pill ok">0</span></td><td>Yes. All 8 were in an app dependency (ExcelJS).</td></tr>
+    <tr><td>ExcelJS's pre-built bundle</td><td><span class="pill warn">old crypto inside</span></td><td><span class="pill warn">accepted</span> never executed, guarded by a test</td><td>Yes, as dead code</td></tr>
+    <tr><td>Cargo</td><td><span class="pill ok">0 vulnerabilities</span> 2 "unmaintained"</td><td><span class="pill info">accepted</span> see <a href="#cargo">Rust crates</a></td><td>1 of the 2 crates</td></tr>
+    <tr><td>GitHub Actions</td><td><span class="pill bad">12</span> 9 high, 3 medium</td><td><span class="pill ok">1 false positive</span></td><td>Indirectly, because the release workflow builds the installers</td></tr>
+    <tr><td>Legacy Python</td><td><span class="pill ok">0</span></td><td><span class="pill ok">0</span></td><td>No</td></tr>
+  </table></div>
+</section>
+
+<section class="doc" id="npm"><h2>npm packages: the ExcelJS findings <span class="badge difficulty" data-level="3" aria-label="Difficulty 3 of 5"><i></i><i></i><i></i><i></i><i></i><b>3/5</b></span></h2>
+  <p>All eight npm findings came from <b>ExcelJS 4.4.0</b>. The <code>ExcelJsReviewWorkbookStore</code> adapter uses it to read and write the review workbook <code>ansokningar.xlsx</code>. Version 4.4.0 is the newest release. It came out in October 2023 and pins old versions of its own dependencies.</p>
+  <div class="scroll"><table class="t">
+    <tr><th>Advisory</th><th>Package</th><th>Severity</th><th>Problem</th><th>Reachable from our code?</th></tr>
+    <tr><td><a href="https://github.com/advisories/GHSA-2756-j7rr-9464">GHSA-2756-j7rr-9464</a></td><td>unzipper ≤ 0.12.3</td><td><span class="pill bad">high</span></td><td>"Zip slip": when extracted to disk, a crafted zip file can write files outside the target folder.</td><td>No. ExcelJS only uses unzipper in its streaming reader, which keeps entries in memory and never extracts to disk. Our adapter uses <code>xlsx.load()</code>, which reads with JSZip.</td></tr>
+    <tr><td><a href="https://github.com/advisories/GHSA-w5hq-g745-h8pq">GHSA-w5hq-g745-h8pq</a></td><td>uuid &lt; 11.1.1</td><td><span class="pill warn">moderate</span></td><td>The v3, v5 and v6 functions don't check bounds when they are given a buffer.</td><td>No. ExcelJS only calls <code>v4()</code>, without a buffer.</td></tr>
+    <tr><td><a href="https://github.com/advisories/GHSA-c6wh-w8c3-cv3g">GHSA-c6wh-w8c3-cv3g</a></td><td>glob ≤ 14.0.5 (through archiver, archiver-utils, zip-stream and rimraf)</td><td><span class="pill warn">moderate</span></td><td>An absolute <code>ignore</code> pattern is skipped when the path contains braces.</td><td>No. ExcelJS never calls archiver's glob features.</td></tr>
+  </table></div>
+  <p>The app could not trigger any of them. Still, "not reachable today" is fragile. One new line of code could make an advisory reachable, and a red audit hides new findings that are real. So all three were fixed anyway.</p>
+
+  <h3>The fix: npm <code>overrides</code></h3>
+  <div class="eli5"><b>In plain words</b>Imagine ExcelJS is a flat-pack wardrobe that comes with cheap screws, and the screw maker has issued a recall. We can't change the wardrobe, but we can swap in better screws of the same size. npm <code>overrides</code> works the same way: it tells npm "whenever anything asks for <i>unzipper</i>, give it this newer version instead".</div>
+  <div class="diagram">
+    <div class="canvas">
+    <svg viewBox="0 0 360 330" role="img" aria-labelledby="n1t n1d">
+      <title id="n1t">ExcelJS's dependencies before and after the overrides</title>
+      <desc id="n1d">ExcelJS stays at 4.4.0. Below it, unzipper 0.10, uuid 8 and glob 7 are replaced by unzipper 0.12.5, uuid 11.1.1 and glob 14.0.9. archiver stays at 5.3.2.</desc>
+      <defs><marker id="n1a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="d-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+      <rect class="d-core" x="100" y="10" width="160" height="50" rx="10"/>
+      <text class="d-title" x="180" y="32" text-anchor="middle">ExcelJS 4.4.0</text>
+      <text class="d-text" x="180" y="50" text-anchor="middle">unchanged</text>
+      <path class="d-edge" d="M130,60 L60,98" marker-end="url(#n1a)"/>
+      <path class="d-edge" d="M180,60 L180,98" marker-end="url(#n1a)"/>
+      <path class="d-edge" d="M230,60 L300,98" marker-end="url(#n1a)"/>
+      <rect class="d-gone" x="5" y="100" width="110" height="44" rx="8"/>
+      <text class="d-text" x="60" y="127" text-anchor="middle">unzipper 0.10</text>
+      <rect class="d-gone" x="125" y="100" width="110" height="44" rx="8"/>
+      <text class="d-text" x="180" y="127" text-anchor="middle">uuid 8</text>
+      <rect class="d-core" x="245" y="100" width="110" height="44" rx="8"/>
+      <text class="d-text" x="300" y="127" text-anchor="middle">archiver 5.3.2</text>
+      <path class="d-edge" d="M60,144 L60,178" marker-end="url(#n1a)"/>
+      <path class="d-edge" d="M180,144 L180,178" marker-end="url(#n1a)"/>
+      <path class="d-edge" d="M300,144 L300,178" marker-end="url(#n1a)"/>
+      <rect class="d-new" x="5" y="180" width="110" height="44" rx="8"/>
+      <text class="d-text" x="60" y="207" text-anchor="middle">unzipper 0.12.5</text>
+      <rect class="d-new" x="125" y="180" width="110" height="44" rx="8"/>
+      <text class="d-text" x="180" y="207" text-anchor="middle">uuid 11.1.1</text>
+      <rect class="d-gone" x="245" y="180" width="110" height="44" rx="8"/>
+      <text class="d-text" x="300" y="207" text-anchor="middle">glob 7</text>
+      <path class="d-edge" d="M300,224 L300,258" marker-end="url(#n1a)"/>
+      <rect class="d-new" x="245" y="260" width="110" height="44" rx="8"/>
+      <text class="d-text" x="300" y="287" text-anchor="middle">glob 14.0.9</text>
+      <text class="d-label" x="120" y="285" text-anchor="middle">red = old version, removed</text>
+      <text class="d-label" x="120" y="303" text-anchor="middle">green = patched version, now used</text>
+    </svg>
+    </div>
+    <div class="legend"><span class="core">unchanged</span><span class="new">new version</span><span class="gone">old version, removed</span></div>
+    <div class="caption">Figure 2. Only the parts underneath ExcelJS change. ExcelJS and archiver keep the same version, so the code our adapter calls is the same.</div>
+  </div>
+  <pre><code>"overrides": {
+  "unzipper": "^0.12.5",
+  "uuid": "^11.1.1",
+  "glob": "^14.0.9"
+}</code></pre>
+  <div class="callout warn"><b>Why not upgrade <code>archiver</code> too?</b> That was the first thing tried. archiver 6 and newer break ExcelJS's streaming writer: archiver 8 is ESM-only, so <code>Archiver('zip')</code> fails with "not a function", and archiver 7 rejects ExcelJS's stream type. Overriding <code>glob</code> instead removes the advisory without touching archiver. <code>glob</code> 14.0.9 was chosen over 15 because it is the newest line that still ships the CommonJS <code>glob.sync()</code> that archiver-utils calls. For the same reason, <code>uuid</code> 11.1.1 still ships CommonJS.</div>
+  <p><b>How it was verified:</b></p>
+  <ul>
+    <li><code>npm audit</code> reports 0.</li>
+    <li><code>npm ci</code> works from a clean folder.</li>
+    <li>The typecheck passes, and so do all 56 tests. These include the ExcelJS contract test, which opens a workbook made by the original Python tool.</li>
+    <li><code>npm run build</code> passes.</li>
+    <li>A manual script ran the ExcelJS paths that the tests don't cover: buffer load and save, <code>readFile</code>, the streaming writer and the streaming reader.</li>
+  </ul>
+  <p><b>When to remove the overrides:</b> when ExcelJS publishes a release with patched dependencies, or when the adapter moves to another library. Then delete the block and run <code>npm install</code> and <code>npm audit</code>.</p>
+</section>
+
+<section class="doc" id="bundle"><h2>What npm audit cannot see: ExcelJS's bundled crypto <span class="badge difficulty" data-level="4" aria-label="Difficulty 4 of 5"><i></i><i></i><i></i><i></i><i></i><b>4/5</b></span></h2>
+  <div class="eli5"><b>In plain words</b>ExcelJS comes in two forms. For Node (our tests and the command-line tool), it arrives as separate parts, and npm can inspect and swap each one. For the desktop app, it arrives as one sealed, pre-built file, like a ready meal with an ingredients list printed back in 2023. npm can't open the sealed file, so the overrides don't reach inside it. The sealed file contains some old crypto code with known problems. That code sits behind a door marked "worksheet password protection". We never open that door, and a test now keeps it shut.</div>
+  <div class="diagram">
+    <div class="canvas">
+    <svg viewBox="0 0 360 360" role="img" aria-labelledby="b1t b1d">
+      <title id="b1t">The two ways ExcelJS is loaded</title>
+      <desc id="b1d">Tests and the CLI load ExcelJS's separate files, so npm overrides apply. The desktop app loads the pre-built exceljs.min.js, which contains old crypto code that is only reached through worksheet protection. A new test forbids calling worksheet protection.</desc>
+      <defs><marker id="b1a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="d-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+      <rect class="d-core" x="10" y="10" width="160" height="50" rx="10"/>
+      <text class="d-title" x="90" y="32" text-anchor="middle">Tests and CLI</text>
+      <text class="d-text" x="90" y="50" text-anchor="middle">run in Node</text>
+      <rect class="d-core" x="190" y="10" width="160" height="50" rx="10"/>
+      <text class="d-title" x="270" y="32" text-anchor="middle">Desktop app</text>
+      <text class="d-text" x="270" y="50" text-anchor="middle">built by Vite</text>
+      <path class="d-edge" d="M90,60 L90,93" marker-end="url(#b1a)"/>
+      <path class="d-edge" d="M270,60 L270,93" marker-end="url(#b1a)"/>
+      <rect class="d-new" x="10" y="95" width="160" height="70" rx="10"/>
+      <text class="d-title" x="90" y="120" text-anchor="middle">ExcelJS source files</text>
+      <text class="d-text" x="90" y="138" text-anchor="middle">uses npm packages,</text>
+      <text class="d-text" x="90" y="154" text-anchor="middle">so overrides apply</text>
+      <rect class="d-box" x="190" y="95" width="160" height="200" rx="10"/>
+      <text class="d-title" x="270" y="120" text-anchor="middle">exceljs.min.js</text>
+      <text class="d-text" x="270" y="138" text-anchor="middle">sealed, built 2023</text>
+      <rect class="d-core" x="205" y="152" width="130" height="40" rx="8"/>
+      <text class="d-text" x="270" y="177" text-anchor="middle">read / write xlsx</text>
+      <rect class="d-gone" x="205" y="235" width="130" height="48" rx="8"/>
+      <text class="d-text" x="270" y="256" text-anchor="middle">old crypto</text>
+      <text class="d-text" x="270" y="273" text-anchor="middle">(elliptic etc.)</text>
+      <path class="d-edge bad" d="M270,192 L270,233" marker-end="url(#b1a)"/>
+      <text class="d-label" x="278" y="218" text-anchor="start">protect()</text>
+      <rect class="d-new" x="10" y="200" width="160" height="70" rx="10"/>
+      <text class="d-title" x="90" y="225" text-anchor="middle">security.test.ts</text>
+      <text class="d-text" x="90" y="243" text-anchor="middle">fails if our code ever</text>
+      <text class="d-text" x="90" y="259" text-anchor="middle">calls protect()</text>
+      <path class="d-edge" d="M170,226 L262,214" marker-end="url(#b1a)"/>
+      <text class="d-label" x="205" y="210" text-anchor="middle">blocks</text>
+      <text class="d-label" x="180" y="320" text-anchor="middle">Our adapter only uses "read / write xlsx".</text>
+      <text class="d-label" x="180" y="340" text-anchor="middle">The crypto code ships but never runs.</text>
+    </svg>
+    </div>
+    <div class="legend"><span class="core">unchanged</span><span class="new">protected / added</span><span class="gone">vulnerable, never run</span></div>
+    <div class="caption">Figure 3. The overrides fix the left path. The right path can't be fixed from outside, so the test blocks the only way into the old code.</div>
+  </div>
+  <p>The desktop app's front end is built by Vite for a browser (the Tauri web view). For browser builds, Vite follows the <code>"browser"</code> field in ExcelJS's <code>package.json</code>. That field points to <code>dist/exceljs.min.js</code>, one big pre-built file that already contains ExcelJS's dependencies at their October 2023 versions.</p>
+  <p>The file's source map shows that it includes the browserify Node polyfills, among them <code>elliptic</code>, <code>pbkdf2</code>, <code>sha.js</code>, <code>cipher-base</code>, <code>browserify-sign</code> and <code>uuid</code> 8. Several of these got advisories in 2024 and 2025, after the bundle was built. Our build output (<code>dist/assets/index-*.js</code>) contains them. For example, the string <code>secp256k1</code> from <code>elliptic</code> is in it.</p>
+  <h3>Why it is safe to leave for now</h3>
+  <ul>
+    <li>Inside ExcelJS, only <code>lib/utils/encryptor.js</code> uses the crypto polyfills, and only for <b>worksheet password protection</b> (<code>worksheet.protect()</code>). The bundled uuid 8 is only ever called as <code>v4()</code> without a buffer, which the uuid advisory does not cover.</li>
+    <li>Our adapter never protects a worksheet. Code that never runs can't be exploited through the files the app reads (PDFs and workbooks).</li>
+    <li>A test now <b>checks this automatically</b>. <code>app/test/security.test.ts</code> fails in two cases: if any file other than the ExcelJS adapter imports <code>exceljs</code>, or if the adapter calls <code>protect()</code> or <code>unprotect()</code>, or touches <code>sheetProtection</code> or <code>Encryptor</code>.</li>
+  </ul>
+  <div class="callout warn">This is <b>not</b> a dev-only exception, because the code ships. It is accepted only because nothing can reach it and a test guards it. There was no better option. <code>exceljs.bare.min.js</code> contains the same polyfills. The npm forks of ExcelJS are young projects with one maintainer each, which is a supply-chain risk of its own.</div>
+  <div class="callout"><b>Recommended follow-up:</b> replace ExcelJS behind the existing <code>ReviewWorkbookStore</code> port. The port was designed for exactly this, so only one adapter file and its contract test change. That is a refactoring task, not part of this audit.</div>
+</section>
+
+<section class="doc" id="cargo"><h2>Rust crates (the Tauri shell) <span class="badge difficulty" data-level="2" aria-label="Difficulty 2 of 5"><i></i><i></i><i></i><i></i><i></i><b>2/5</b></span></h2>
+  <p><code>cargo audit</code> scanned all 413 crates in <code>Cargo.lock</code>, for every platform, and found <b>no vulnerabilities</b>. It printed two "unmaintained" notices.</p>
+  <div class="eli5"><b>In plain words</b>"Unmaintained" means the author has stopped working on the package. It is like a car model that is no longer made: it still drives fine, but nobody will fix new problems. It does not mean a security bug is known.</div>
+  <div class="scroll"><table class="t">
+    <tr><th>Notice</th><th>Crate</th><th>Where it comes from</th><th>Decision</th></tr>
+    <tr><td><a href="https://rustsec.org/advisories/RUSTSEC-2025-0141">RUSTSEC-2025-0141</a></td><td>bincode 1.3.3</td><td><code>tauri-plugin-persisted-scope</code>, which remembers the folders the user opened</td><td><span class="pill info">accept</span> It only reads a file that the app itself wrote into its own data folder. Revisit when the Tauri plugin stops using bincode. The weekly audit will show when that happens.</td></tr>
+    <tr><td><a href="https://rustsec.org/advisories/RUSTSEC-2026-0543">RUSTSEC-2026-0543</a></td><td>chrono 0.4.45</td><td>Listed in <code>Cargo.lock</code> as an <em>optional</em> dependency of <code>serde_with</code>. That feature is not enabled, so <code>cargo tree -i chrono --target all</code> finds nothing. It is never compiled.</td><td><span class="pill info">accept</span> It is not in the app.</td></tr>
+  </table></div>
+</section>
+
+<section class="doc" id="actions"><h2>GitHub Actions workflows <span class="badge difficulty" data-level="3" aria-label="Difficulty 3 of 5"><i></i><i></i><i></i><i></i><i></i><b>3/5</b></span></h2>
+  <p>The release workflow builds the installers that people download, using a token that can write to the repository. If any step in it were compromised, malicious code could end up in the app itself. So the workflows were audited too.</p>
+  <div class="eli5"><b>In plain words</b>A tag like <code>@v4</code> works like a shop sign: the owner can hang it over a different shop tomorrow. A commit SHA works like a street address: it always points to the same building. We now give the address, not the sign.</div>
+  <div class="diagram">
+    <div class="canvas">
+    <svg viewBox="0 0 360 300" role="img" aria-labelledby="a1t a1d">
+      <title id="a1t">Release pipeline before and after hardening</title>
+      <desc id="a1d">Before: actions referenced by movable tags, shared build caches and a token left on disk. After: actions pinned to commit SHAs, no caches in the release build, token not stored, CI token read-only, plus a new weekly audit workflow.</desc>
+      <defs><marker id="a1a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="d-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+      <text class="d-title" x="90" y="22" text-anchor="middle">Before</text>
+      <text class="d-title" x="270" y="22" text-anchor="middle">After</text>
+      <rect class="d-gone" x="10" y="35" width="160" height="50" rx="8"/>
+      <text class="d-text" x="90" y="57" text-anchor="middle">actions@v4 (tag)</text>
+      <text class="d-text" x="90" y="74" text-anchor="middle">can be moved</text>
+      <rect class="d-new" x="190" y="35" width="160" height="50" rx="8"/>
+      <text class="d-text" x="270" y="57" text-anchor="middle">actions@11d5960…</text>
+      <text class="d-text" x="270" y="74" text-anchor="middle">pinned commit</text>
+      <rect class="d-gone" x="10" y="95" width="160" height="50" rx="8"/>
+      <text class="d-text" x="90" y="117" text-anchor="middle">build caches</text>
+      <text class="d-text" x="90" y="134" text-anchor="middle">in release build</text>
+      <rect class="d-new" x="190" y="95" width="160" height="50" rx="8"/>
+      <text class="d-text" x="270" y="117" text-anchor="middle">clean release build</text>
+      <text class="d-text" x="270" y="134" text-anchor="middle">no caches</text>
+      <rect class="d-gone" x="10" y="155" width="160" height="50" rx="8"/>
+      <text class="d-text" x="90" y="177" text-anchor="middle">token kept in</text>
+      <text class="d-text" x="90" y="194" text-anchor="middle">.git/config</text>
+      <rect class="d-new" x="190" y="155" width="160" height="50" rx="8"/>
+      <text class="d-text" x="270" y="177" text-anchor="middle">persist-credentials:</text>
+      <text class="d-text" x="270" y="194" text-anchor="middle">false; CI read-only</text>
+      <rect class="d-new" x="190" y="215" width="160" height="50" rx="8"/>
+      <text class="d-text" x="270" y="237" text-anchor="middle">audit.yml (new)</text>
+      <text class="d-text" x="270" y="254" text-anchor="middle">every push + Mondays</text>
+      <path class="d-edge" d="M170,60 L188,60" marker-end="url(#a1a)"/>
+      <path class="d-edge" d="M170,120 L188,120" marker-end="url(#a1a)"/>
+      <path class="d-edge" d="M170,180 L188,180" marker-end="url(#a1a)"/>
+      <text class="d-label" x="180" y="290" text-anchor="middle">Same steps, same versions, fewer ways in.</text>
+    </svg>
+    </div>
+    <div class="legend"><span class="new">new / fixed</span><span class="gone">removed</span></div>
+    <div class="caption">Figure 4. Each risky setting on the left is replaced by a safer one on the right. The build itself does the same work as before.</div>
+  </div>
+  <div class="scroll"><table class="t">
+    <tr><th>Finding</th><th>Count</th><th>Risk</th><th>Fix</th></tr>
+    <tr><td>Actions referenced by a movable tag (<code>@v4</code>, <code>@v0</code>, <code>@stable</code>)</td><td>7</td><td>Whoever controls the action's repository can move the tag to new code, which then runs with our token. This has happened in a real attack (tj-actions/changed-files, March 2025).</td><td>Pinned to full commit SHAs. The versions are the same, and each tag is kept as a comment.</td></tr>
+    <tr><td>CI job had no <code>permissions:</code> block</td><td>1</td><td>Depending on the repository settings, the token may get write access.</td><td><code>permissions: contents: read</code></td></tr>
+    <tr><td>Checkout keeps the token in <code>.git/config</code></td><td>2</td><td>Later steps, including npm install scripts, can read it.</td><td><code>persist-credentials: false</code></td></tr>
+    <tr><td>Build caches in the release workflow</td><td>2</td><td>A cache written by an earlier run could be restored into the release build ("cache poisoning").</td><td>Removed the npm and Rust caches, but only from the release workflow. Releases are rare, so a slower build is fine.</td></tr>
+  </table></div>
+  <p><b>What's left:</b> one zizmor note says that <code>setup-node</code> enables caching unless <code>package-manager-cache</code> is set. This is a <b>false positive</b>. That input only exists from setup-node v5 onwards, and v4 (the version we use) only caches when <code>cache:</code> is set. The release workflow no longer sets it.</p>
+  <p><b>Keeping pins up to date:</b> pinned SHAs don't update themselves. If Dependabot is turned on for <code>github-actions</code>, it opens a small PR whenever an action releases a new version.</p>
+</section>
+
+<section class="doc" id="python"><h2>The legacy Python tool <span class="badge difficulty" data-level="1" aria-label="Difficulty 1 of 5"><i></i><i></i><i></i><i></i><i></i><b>1/5</b></span></h2>
+  <p><code>pip-audit -r verktyg/requirements.txt</code> found no vulnerabilities. The file only sets minimum versions (<code>&gt;=</code>), so the result depends on the day the packages are installed. The tool is being removed in favour of the desktop app (PR #1), so nothing was changed here.</p>
+</section>
+
+<section class="doc" id="policy"><h2>Policy: when a dev-only advisory may stay <span class="badge difficulty" data-level="2" aria-label="Difficulty 2 of 5"><i></i><i></i><i></i><i></i><i></i><b>2/5</b></span></h2>
+  <div class="eli5"><b>In plain words</b>A dev-only package is a tool in the workshop, not a part of the finished product. Even so, a dangerous tool can still hurt the person using it. So "dev-only" alone is never enough to accept an advisory.</div>
+  <p>A <b>dev-only</b> advisory is in a package from <code>devDependencies</code>, such as a build tool or test runner, and that package is never part of the installers. It may stay unfixed only if <b>all</b> of these are true:</p>
+  <ol>
+    <li><b>It never ships.</b> <code>npm audit --omit=dev</code> doesn't list it, and the package isn't inside a bundled file in <code>dist/</code>.</li>
+    <li><b>It can't harm a developer's machine.</b> Installing the project (install scripts) can't trigger the problem. Neither can running <code>npm test</code>, <code>npm run build</code> or <code>npm run dev</code> on this repository's own files. A dev server that is open to the network fails this test, and so does code that downloads and runs files.</li>
+    <li><b>No non-breaking fix exists</b>, and an <code>overrides</code> entry has been tried.</li>
+    <li><b>It is written down</b> in a table in this report with the advisory, the package, why points 1 and 2 hold, the date and who decided. It is excluded only by its advisory ID, never by lowering <code>--audit-level</code> for everything.</li>
+  </ol>
+  <div class="callout"><b>Today there are no accepted dev-only advisories.</b> The audit workflow fails on any advisory, dev or not.</div>
+</section>
+
+<section class="doc" id="howto"><h2>How to run the audits yourself</h2>
+  <pre><code># JavaScript packages (reads package-lock.json, installs nothing)
+cd app
+npm audit                 # everything
+npm audit --omit=dev      # only what ships in the app
+
+# Rust crates (install the tool once)
+cargo install cargo-audit --locked
+cd app/src-tauri
+cargo audit
+
+# GitHub Actions workflows
+pipx run zizmor .github/workflows</code></pre>
+  <p>The new workflow <code>.github/workflows/audit.yml</code> runs the npm and cargo checks on every push and pull request, and also every Monday morning. That way a newly published advisory shows up even in weeks when no code changes.</p>
+</section>
+
+<section class="doc" id="followups"><h2>Follow-ups outside this audit</h2>
+  <p>These came up during the audit. They are app design decisions rather than dependency advisories, so each belongs in its own task:</p>
+  <ul>
+    <li><b>The Content Security Policy allows <code>'unsafe-eval'</code></b> (<code>tauri.conf.json</code>). Check whether OpenCV.js really needs it, and remove it if not.</li>
+    <li><b>File access is granted to the whole home folder</b> (<code>fs:scope</code> <code>$HOME/**</code> in <code>capabilities/default.json</code>). The folder picker together with the persisted scope may be enough.</li>
+    <li><b>Replace ExcelJS</b> behind the <code>ReviewWorkbookStore</code> port (see <a href="#bundle">What npm audit cannot see</a>).</li>
+    <li><b>Turn on Dependabot</b> for npm, Cargo and GitHub Actions.</li>
+  </ul>
+</section>
+
+<section class="doc" id="changes"><h2>The changes, as small pull requests</h2>
+  <p>Each change covers one topic and can be reviewed on its own. Merge them in this order, because the audit workflow fails until the first one is in:</p>
+  <div class="scroll"><table class="t">
+    <tr><th>#</th><th>Pull request</th><th>What it does</th></tr>
+    <tr><td>1</td><td>#2 <code>security/override-exceljs-transitive-deps</code></td><td>Adds npm overrides for unzipper, uuid and glob (<a href="#npm">ExcelJS findings</a>).</td></tr>
+    <tr><td>2</td><td>#3 <code>security/guard-exceljs-crypto</code></td><td>Adds <code>app/test/security.test.ts</code> (<a href="#bundle">bundled crypto</a>).</td></tr>
+    <tr><td>3</td><td>#4 <code>security/harden-github-actions</code></td><td>Pins the actions, makes the CI token read-only and removes caches from release builds (<a href="#actions">GitHub Actions</a>).</td></tr>
+    <tr><td>4</td><td>#5 <code>ci/dependency-audit</code></td><td>Adds the audit workflow (<a href="#howto">run the audits</a>).</td></tr>
+    <tr><td>5</td><td>#6 <code>docs/security-audit-report</code></td><td>Adds this report.</td></tr>
+  </table></div>
+  <p>None of these changes adds unfinished behaviour, so no feature toggle is needed.</p>
+</section>
+
+</main>
+<footer class="f">Stipendieverktyg · Dependency and pipeline security audit · 2026-12-09</footer>
+</body>
+</html>
