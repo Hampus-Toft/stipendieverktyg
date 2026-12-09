@@ -543,14 +543,16 @@ pipx run zizmor .github/workflows</code></pre>
 </section>
 
 <section class="doc" id="changes"><h2>The changes, as small pull requests</h2>
-  <p>Each change covers one topic and can be reviewed on its own. Merge them in this order, because the audit workflow fails until the first one is in:</p>
+  <p>Each change covers one topic, and each security fix changes exactly one dependency, so every PR can be reviewed on its own. Merge them in this order, because the audit workflow fails until the first three are in:</p>
   <div class="scroll"><table class="t">
     <tr><th>#</th><th>Pull request</th><th>What it does</th></tr>
-    <tr><td>1</td><td>#2 <code>security/override-exceljs-transitive-deps</code></td><td>Adds npm overrides for unzipper, uuid and glob (<a href="#npm">ExcelJS findings</a>).</td></tr>
-    <tr><td>2</td><td>#3 <code>security/guard-exceljs-crypto</code></td><td>Adds <code>app/test/security.test.ts</code> (<a href="#bundle">bundled crypto</a>).</td></tr>
-    <tr><td>3</td><td>#4 <code>security/harden-github-actions</code></td><td>Pins the actions, makes the CI token read-only and removes caches from release builds (<a href="#actions">GitHub Actions</a>).</td></tr>
-    <tr><td>4</td><td>#5 <code>ci/dependency-audit</code></td><td>Adds the audit workflow (<a href="#howto">run the audits</a>).</td></tr>
-    <tr><td>5</td><td>#6 <code>docs/security-audit-report</code></td><td>Adds this report.</td></tr>
+    <tr><td>1</td><td>#11 <code>deps/unzipper-0.12.5</code></td><td>Overrides unzipper (<a href="#npm">ExcelJS findings</a>).</td></tr>
+    <tr><td>2</td><td>#12 <code>deps/uuid-11.1.1</code></td><td>Overrides uuid. Stacked on #11.</td></tr>
+    <tr><td>3</td><td>#13 <code>deps/glob-14.0.9</code></td><td>Overrides glob. Stacked on #12.</td></tr>
+    <tr><td>4</td><td>#3 <code>security/guard-exceljs-crypto</code></td><td>Adds <code>app/test/security.test.ts</code> (<a href="#bundle">bundled crypto</a>).</td></tr>
+    <tr><td>5</td><td>#4 <code>security/harden-github-actions</code></td><td>Pins the actions, makes the CI token read-only and removes caches from release builds (<a href="#actions">GitHub Actions</a>).</td></tr>
+    <tr><td>6</td><td>#5 <code>ci/dependency-audit</code></td><td>Adds the audit workflow (<a href="#howto">run the audits</a>).</td></tr>
+    <tr><td>7</td><td>#6 <code>docs/security-audit-report</code></td><td>Adds this report.</td></tr>
   </table></div>
   <p>None of these changes adds unfinished behaviour, so no feature toggle is needed.</p>
 </section>
