@@ -197,18 +197,6 @@ export function reviewWorkbookStoreContract(name: string, make: () => ReviewWork
       expect(s2.headers()).toEqual(["mapp", "granskning", "ny"]);
       expect(s2.dataRows().map((r) => r.slice(0, 2))).toEqual([["Anna", "A"], ["Bo", "B"]]);
     });
-    it("opens a workbook made by the Python tool and appends after the existing rows, keeping edits", async () => {
-      const store = make();
-      const wb = await store.load(new Uint8Array(await readFile(join(FIX, "reference", "python-ansokningar.xlsx"))));
-      const s = wb.sheet("Översikt");
-      const before = s.dataRows().length;
-      s.setCell(2, 4, "kommentar från granskare");
-      const r = s.appendRow(["Ny_Sokande", "Ej granskad"]);
-      expect(r).toBe(before + 2);
-      const again = (await store.load(await wb.toBytes())).sheet("Översikt").dataRows();
-      expect(again[0][3]).toBe("kommentar från granskare");
-      expect(again[again.length - 1].slice(0, 2)).toEqual(["Ny_Sokande", "Ej granskad"]);
-    });
   });
 }
 

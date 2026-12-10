@@ -119,7 +119,6 @@ has typed.
 | **Use case** | One thing a user can ask for: *create project*, *build forms*, *import applications*. |
 | **Composition root** | The file that decides which adapter fills which port. There are two: one for the app, one for the command line and tests. |
 | **Contract test** | A set of checks every adapter for a port must pass, so a new library can be verified as a drop-in replacement. |
-| **Parity test** | A check that this program gives exactly the same results as the original Python tool. |
 
 ## 5. How the code is organised
 
@@ -189,10 +188,9 @@ stipendieverktyg/                   the repository
 │  ├─ src-tauri/                    the native shell (Rust): opens the window; file, folder-dialog and folder-memory plugins
 │  ├─ resources/                    the starter blankettdefinitioner.xlsx shipped with the app
 │  ├─ scripts/                      command line, UI smoke test, icon and marker-table generators
-│  └─ test/                         unit, contract, parity, architecture and end-to-end tests (+ fixtures)
-├─ verktyg/, *.bat, LÄS MIG.html    the original Python prototype (kept for reference)
+│  └─ test/                         unit, contract, architecture and end-to-end tests (+ fixtures)
 ├─ blankettdefinitioner.xlsx        the nation's form definitions
-├─ blanketter/, mallar/, exempel/   output and samples from the prototype
+├─ blanketter/, mallar/, exempel/   published forms, template archive and samples
 ├─ .github/workflows/               CI (tests on every push) and Release (installers for every OS)
 ├─ docs/ARCHITECTURE.md             this document
 ├─ README.md                        overview and a Swedish quick start for the nation
@@ -221,7 +219,7 @@ documentation cannot quietly fall behind the code.
    (`model/layout.ts`), not a PDF. Each form is laid out twice: the first pass
    finds the page count and the version code, the second prints them.
 4. **Version code** (`versionHash.ts`): a fingerprint of all field positions,
-   calculated exactly as the Python tool did, so existing forms keep their code.
+   so a form that is rebuilt unchanged keeps its code.
 5. **Draw** the PDF (`PdfFormRenderer` port, pdf-lib) and save it in `blanketter/`
    (to publish) and in `mallar/` (the archive).
 6. **Record** the version in `mallar/index.json`. Old versions are never removed, so
@@ -328,8 +326,7 @@ Keyed by `<id>-<lang>-<code>` (for example `ansokan-sv-848631`). Each entry hold
 title, required witnesses and attachments, build time, every field's page and
 rectangle (`[left, bottom, right, top]` in PDF points from the bottom-left), the
 labels of choose-one groups, and, for versions with scan marks, every marker's
-corners. The format is shared with the Python prototype: either can read the
-other's index. Types: `app/src/kernel/model/template.ts`.
+corners. Types: `app/src/kernel/model/template.ts`.
 
 ### Codes printed on the forms
 
@@ -396,11 +393,11 @@ other's index. Types: `app/src/kernel/model/template.ts`.
   installer is small, and GitHub Actions can build all three for a GitHub Release.
   All PDF work happens in JavaScript libraries, so no Python or other runtime has
   to be installed.
-- **Exact parity with the Python prototype.** Forms built by the prototype may
-  already be in use. The layout engine is therefore a faithful port, down to
-  how reportlab wraps text and how Python formats numbers when making the
-  version code (`versionHash.ts`). Parity tests compare both the forms and the
-  import results.
+- **No compatibility with the Python prototype** (ADR 0006). The app was ported
+  from it, but nothing has to match its output any more, and the parity tests
+  were removed. Some code still carries the port's habits (Python number
+  formatting in `versionHash.ts`, reportlab-style wrapping in `layoutEngine.ts`);
+  simplifying it is follow-up work.
 - **The kernel decides, adapters only report.** For example, the signature
   adapter reports facts (intact? covers the whole file?) and the kernel decides
   what is "OK". A new library therefore cannot silently change the rules.
@@ -445,7 +442,6 @@ Run from `app/`:
 | `test/kernel/kernel.test.ts` | The kernel's rules, with in-memory fake ports (proves no library is needed) |
 | `test/kernel/scanMarks.test.ts` | Scan marks are printer-safe and never overlap content, on every real page |
 | `test/contracts/contracts.ts` + `test/adapters/contracts.test.ts` | Every adapter keeps its port's promise. **A replacement library must pass the same contract.** |
-| `test/parity/*.parity.test.ts` | Same forms and same review workbook as the Python prototype, on real samples |
 | `test/adapters/scan.e2e.test.ts` | Print → tick with a pen → photograph badly (tilted, upside down, thumb over a corner) → import |
 | `test/architecture.test.ts` | The dependency rules of [section 5](#5-how-the-code-is-organised) |
 | `test/documentation.test.ts` | Every source file has a banner; every export has hover documentation |
@@ -488,7 +484,7 @@ every push.
 1. `cd app && npm outdated` lists newer versions.
 2. Update one library at a time (`npm install <name>@latest`).
 3. Run `npm test`. A failing **contract test** points at the adapter that needs
-   adjusting; a failing **parity test** means a form or result changed.
+   adjusting.
 4. Run `npm run build && npm run test:ui`.
 5. For Tauri, update the npm packages and `src-tauri/Cargo.toml` together (same major version).
 

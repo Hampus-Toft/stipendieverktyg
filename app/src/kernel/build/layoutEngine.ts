@@ -7,11 +7,10 @@
  * produces a `LayoutDocument` (what to draw, page by page) plus the exact
  * position of every field.
  *
- * **Why it is our own code and not a library:** the positions must be *identical*
- * to those of the original Python tool (built on reportlab), so that already
- * published forms keep their version code and can still be read. This class is
- * a line-by-line port of the Python `Layout` class; keep it that way. The parity
- * test (`test/parity/build.parity.test.ts`) fails if a single field moves.
+ * **Why it is our own code and not a library:** it was ported line by line from
+ * the `Layout` class of the original Python tool (built on reportlab), whose
+ * positions it had to match. That compatibility was dropped (ADR 0006); the
+ * code still follows the Python original until it is simplified (#64).
  *
  * **How a page is filled:** a cursor `y` starts at the top margin and moves down
  * as elements are placed. When the next element does not fit above the bottom
