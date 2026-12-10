@@ -63,8 +63,17 @@ feature stays behind the toggle, so it can be merged and reviewed on its own.
 Then, each in its own PR: turn the toggle on by default, and one release later
 remove the toggle. Plan the PRs in the feature's issue.
 
-## 5. Review
+## 5. Language and text
+
+Code, comments, identifiers and translation keys are English and use only ASCII
+characters. Every text a user can see is a key such as
+`build-main-button-buildForms` (`<procedure>-<window>-<element>-<name>`), written
+first in English in `app/src/locales/en.json` and translated in
+`app/src/locales/sv.json` in the same PR. Å, ä and ö appear only in `sv.json`. See
+[ADR 0004](docs/explanation/decisions/0004-english-source-language.md).
+
+## 6. Review
 
 Reviewers check: one topic, tests, architecture rules, unfinished work behind a
-toggle, readable for a first-year student, no personal data. Mark optional
-comments with `nit:` or `suggestion:`.
+toggle, readable for a first-year student, user-facing texts as translation keys, no personal
+data. Mark optional comments with `nit:` or `suggestion:`.
