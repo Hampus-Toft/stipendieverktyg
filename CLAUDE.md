@@ -6,9 +6,13 @@ forms from `blankettdefinitioner.xlsx` and **imports** submitted applications
 (digital, eduSign-signed, or scanned/photographed paper) into `ansokningar.xlsx`.
 Full explanation: `docs/ARCHITECTURE.md`. Read it before any non-trivial change.
 
-The app lives in `app/`. Everything else at the root (`verktyg/`, `*.bat`,
-`LÄS MIG.html`, `blanketter/`, `mallar/`, `exempel/`) is the original Python
-prototype, kept for reference. Do not modify it.
+The app lives in `app/`. At the root, `blankettdefinitioner.xlsx`, `blanketter/`,
+`mallar/` and `exempel/` are the nation's form definitions, published forms,
+template archive and samples. Do not modify them by hand.
+
+The app was ported from a Python prototype, which has been removed (it is in git
+history at `1ea6255`). The app does **not** stay compatible with it: nothing has
+to match the prototype's output any more (ADR 0006).
 
 ## Commands (run in `app/`)
 
@@ -18,7 +22,6 @@ npm run typecheck                 # tsc (TypeScript 7)
 npm run build && npm run test:ui  # built UI end to end in Chrome (needs /usr/bin/google-chrome or CHROME_PATH)
 npm run app:build                 # native installer (needs Rust; Linux: libwebkit2gtk-4.1-dev etc.)
 npm run cli -- build <project>    # same use cases from the terminal
-npx vitest run test/parity        # quickest check that forms/results still match the Python tool
 ```
 
 ## Architecture rules (enforced by `test/architecture.test.ts`)
@@ -47,16 +50,11 @@ replaced by rewriting one adapter.
 
 ## Invariants: do not break
 
-- **Version codes and field positions must match the Python prototype.**
-  `test/parity/build.parity.test.ts` must stay green. The layout engine
-  (`kernel/build/layoutEngine.ts`) is a line-by-line port of reportlab-based
-  Python. Do not "clean up" its arithmetic. `versionHash.ts` reproduces Python's
-  `json.dumps` int/float formatting (`PyNum`). Moving any field changes the code
-  of that form, which is expected only when the definitions change.
-- **Import results must match the prototype** (`test/parity/import.parity.test.ts`):
-  same sheets, columns, values, warning texts and warning order.
+- **Moving any field changes the version code of that form**, which is expected
+  only when the definitions or the layout change. Forms the app has already built
+  stay readable because their entries stay in `mallar/index.json`.
 - **`mallar/index.json` entries are never deleted** (old forms must stay readable).
-  Its format is shared with the Python tool; only add optional keys (as `scan` was).
+  Only add optional keys (as `scan` was), so older entries still load.
 - **Scan marks** (`kernel/model/scanMarks.ts`) stay ≥ 8 mm from the paper edge and
   never overlap content (`test/kernel/scanMarks.test.ts`). They must not move fields.
 - **Works offline.** Never load anything from the network at run time. Bundle
@@ -118,9 +116,7 @@ replaced by rewriting one adapter.
 
 `app/test/fixtures/`: `blankettdefinitioner.xlsx`, sample applications in
 `exempel/HT26/inkommet/` (signed and flattened, unsigned, missing witness,
-misspelled witness, overflow, invalid personnummer), and the Python reference
-output in `reference/`. Regenerate the references only with the Python prototype
-(`python verktyg/bygg.py`, `python verktyg/importera.py <term>`), never from this app.
+misspelled witness, overflow, invalid personnummer).
 
 ## Before you finish
 
