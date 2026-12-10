@@ -23,6 +23,7 @@ import { tmpdir } from "node:os";
 import { extname, join, resolve } from "node:path";
 import { chromium } from "playwright-core";
 import { createNodeImportPorts } from "../src/composition/node";
+import { KEY_PART } from "../src/kernel/i18n/messages";
 import { S, penCross, photograph } from "../test/support/paper";
 
 const ROOT = resolve(import.meta.dirname, "..");
@@ -147,7 +148,7 @@ async function main() {
   if (!existsSync(join(term, "ansokningar.xlsx"))) fail("ansokningar.xlsx was not written");
 
   // 4. every text is translated
-  const KEY = /\b(?:project|build|import|scan|settings|common)-[a-z]\w*-[a-z]\w*-[a-z]\w*\b/g;
+  const KEY = new RegExp(`\\b(?:project|build|import|scan|settings|common)(?:-${KEY_PART}){3}\\b`, "g");
   const untranslated = (await page.locator("body").innerText()).match(KEY);
   if (untranslated) fail(`untranslated keys shown: ${untranslated.join(", ")}`);
 
