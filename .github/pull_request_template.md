@@ -50,5 +50,5 @@ Closes #
 - [ ] Tests added or updated in this PR; `npm test` and `npm run typecheck` pass
 - [ ] Unfinished work is behind a feature toggle that is off by default
 - [ ] New or changed code has its banner and TSDoc comments; docs/ADR updated if behaviour, a dependency or a decision changed
-- [ ] User-facing text is in plain Swedish and says what to do
+- [ ] Code is English and ASCII-only; every user-facing text is a key in `en.json` with its Swedish translation in `sv.json`
 - [ ] No personal data, real applications or secrets anywhere in the PR

@@ -259,7 +259,7 @@ pre .cm{color:#8fbf7f}
   <h1>Code documentation standards: making the code readable for a first-year student</h1>
   <p class="lede">How the code and its documentation should be written so that a student in the first year of a computer science programme, who has never seen this project, can read it, understand why it is built the way it is, and safely change it if the app becomes part of the committee's work.</p>
   <div class="badges">
-    <span class="badge">Status: proposal</span>
+    <span class="badge">Status: accepted with changes (2026-12-10)</span>
     <span class="badge">Written: 2026-12-09</span>
     <span class="badge difficulty" data-level="1" title="1 = a first-year student can follow it on first read; 5 = needs deep experience" aria-label="Difficulty 1 of 5"><i></i><i></i><i></i><i></i><i></i><b>Difficulty 1/5</b></span>
   </div>
@@ -280,6 +280,7 @@ pre .cm{color:#8fbf7f}
     <li><a href="#reference">Proposal 8: a generated API reference</a></li>
     <li><a href="#tests">Proposal 9: tests that read like specifications</a></li>
     <li><a href="#style">Proposal 10: a writing style guide</a></li>
+    <li><a href="#l10n">Proposal 11: English as the source language, with translation files</a></li>
     <li><a href="#enforce">Keeping it true: automatic checks</a></li>
     <li><a href="#rollout">Rollout as small pull requests</a></li>
     <li><a href="#sources">Sources</a></li>
@@ -287,7 +288,7 @@ pre .cm{color:#8fbf7f}
 </section>
 
 <section class="doc" id="summary"><h2>In short</h2>
-<p>The code is already well documented: every source file has a plain-language banner, every export has a TSDoc comment, and a test enforces both. What is missing is everything <em>around</em> the code that a beginner needs: a guided first day, a glossary for the Swedish domain words, short task recipes, decisions recorded one per file, and a browsable reference. This report proposes a small set of rules for writing comments and names, a documentation folder organised by what the reader is trying to do (the Diátaxis model), and automatic checks so the documentation cannot quietly go out of date.</p>
+<p>The code is already well documented: every source file has a plain-language banner, every export has a TSDoc comment, and a test enforces both. What is missing is everything <em>around</em> the code that a beginner needs: a guided first day, a glossary for the Swedish domain words, short task recipes, decisions recorded one per file, and a browsable reference. This report proposes a small set of rules for writing comments and names, a documentation folder organised by what the reader is trying to do (the Diátaxis model), and automatic checks so the documentation cannot quietly go out of date. Following the owner's review, all code is English and ASCII-only, with English as the source language and every user-facing text in translation files (<code>en.json</code>, <code>sv.json</code>).</p>
 </section>
 
 <section class="doc" id="reader"><h2>Who we are writing for</h2>
@@ -313,6 +314,7 @@ pre .cm{color:#8fbf7f}
   <tr><td><code>CLAUDE.md</code></td><td>Written for an AI assistant. Much of it (architecture rules, invariants, pitfalls) is equally valuable to humans but is not linked from any human-facing page.</td></tr>
   <tr><td>Decisions in ARCHITECTURE.md section 10</td><td>Decisions are listed, but not dated and not linked from the code they affect. When one is reversed, the old reasoning is lost.</td></tr>
   <tr><td>No guided start</td><td>The READMEs list commands but there is no "do this on your first day and you will have made a real change".</td></tr>
+  <tr><td>Swedish inside the code</td><td>About 15 source files contain Swedish user-facing strings and identifiers (warnings, column names, button texts). The owner has decided on English-only code with translation files; see <a href="#l10n">Proposal 11</a>.</td></tr>
   <tr><td>No glossary</td><td>The code mixes English identifiers with Swedish domain words that mirror the Excel columns (<code>namn</code>, <code>tid</code>, <code>granskning</code>, <code>etikettbredd</code>). This is reasonable but never explained in one place.</td></tr>
   <tr><td>Some short names in tricky files</td><td>For example <code>M</code>, <code>CW</code> and <code>lw</code> in <code>kernel/build/layoutEngine.ts</code>. Each has a comment, but a beginner meets the name dozens of lines later without it.</td></tr>
 </table></div>
@@ -459,7 +461,7 @@ day = day - 60;</code></pre>
   <tr><th>Rule</th><th>Example</th></tr>
   <tr><td>Whole words, no abbreviations except well-known ones (<code>pdf</code>, <code>id</code>, <code>url</code>, <code>qr</code>).</td><td><code>contentWidth</code>, not <code>CW</code>. <code>labelWidth</code>, not <code>lw</code>.</td></tr>
   <tr><td>Functions are verbs, values are nouns, booleans are questions.</td><td><code>readFields()</code>, <code>applicant</code>, <code>isSigned</code>, <code>hasAttachments</code>.</td></tr>
-  <tr><td>English for code. Swedish only for words that mirror Swedish data the user sees (Excel columns, form ids), and each such word is in the glossary.</td><td><code>summary.namn</code> is fine because it is the <i>namn</i> column; <code>beräknaSumma()</code> is not.</td></tr>
+  <tr><td>English only, and only ASCII characters, in every identifier, comment, file name and translation key. Swedish lives only in <code>sv.json</code> (see <a href="#l10n">Proposal 11</a>).</td><td><code>summary.name</code>, not <code>summary.namn</code>; <code>calculateTotal()</code>, not <code>beräknaSumma()</code>.</td></tr>
   <tr><td>Units in names of measured values.</td><td><code>markerMarginMm</code>, <code>fontSizePt</code>.</td></tr>
   <tr><td>One word per concept, used everywhere: pick one and put it in the glossary.</td><td>Do not mix <i>form</i>, <i>blankett</i> and <i>template</i> for the same thing.</td></tr>
 </table></div>
@@ -468,7 +470,7 @@ day = day - 60;</code></pre>
 
 <section class="doc" id="glossary"><h2>Proposal 5: a glossary of domain words</h2>
 <p class="sec-level"><span class="difficulty" data-level="1" aria-label="Difficulty 1 of 5"><i></i><i></i><i></i><i></i><i></i><b>Difficulty 1/5</b></span></p>
-<p><b>What.</b> <code>docs/reference/glossary.md</code>: one table of every domain word, in Swedish and English, with where it appears in the code.</p>
+<p><b>What.</b> <code>docs/reference/glossary.md</code>: one table of every domain word, in Swedish and English, with the English name the code uses for it. It is also the word list translators use, so <code>sv.json</code> always says <i>granskning</i> for what the code calls <i>review</i>.</p>
 <p><b>Why.</b> A student from outside Uppsala's nation culture, or one who does not read Swedish fluently, otherwise has to guess what <i>granskning</i>, <i>intygare</i> or <i>samordningsnummer</i> mean. Misunderstood domain words are a common source of subtle bugs.</p>
 <div class="mock"><div class="bar">docs/reference/glossary.md (excerpt)</div><div class="body">
 <div class="scroll"><table class="t" style="margin:0">
@@ -555,9 +557,83 @@ day = day - 60;</code></pre>
   <li><b>Short sentences, active voice.</b> "The adapter reads the file", not "The file is read by the adapter".</li>
   <li><b>Define a term the first time</b> it appears on a page, or link to the glossary.</li>
   <li><b>Show, then tell.</b> An example before the general rule.</li>
-  <li><b>Say what to do</b> when something goes wrong, not only what went wrong. (Already the rule for Swedish user-facing text; apply it to developer docs too.)</li>
-  <li><b>Code, comments and developer docs in English</b>; everything the user sees in Swedish. (Existing rule, kept.)</li>
+  <li><b>Say what to do</b> when something goes wrong, not only what went wrong. (Already the rule for user-facing text; apply it to developer docs too.)</li>
+  <li><b>Code, comments, keys and developer docs in English, ASCII only.</b> Everything the user sees is written in English in <code>en.json</code> and translated in <code>sv.json</code>. (Replaces the old rule "user-facing text in Swedish in the code".)</li>
   <li><b>Link, do not copy.</b> One fact in one place. If the same command appears in three docs, two will be wrong after the next change.</li>
+</ul>
+</section>
+
+<section class="doc" id="l10n"><h2>Proposal 11: English as the source language, with translation files</h2>
+<p class="sec-level"><span class="difficulty" data-level="2" aria-label="Difficulty 2 of 5"><i></i><i></i><i></i><i></i><i></i><b>Difficulty 2/5</b></span> · rule decided by the owner on 2026-12-10</p>
+<div class="eli5"><b>In plain words</b>In a cloakroom you get a ticket number, not your coat. The code works the same way: it never holds the sentence
+the user reads, only a ticket (a <i>key</i>) such as <code>build-main-button-buildForms</code>. The translation file is the cloakroom: hand it the
+ticket and it returns "Build forms" in English or "Bygg blanketter" in Swedish.</div>
+<p><b>What.</b> Every text a user can see moves out of the code into two translation files (<i>catalogs</i>): <code>app/src/locales/en.json</code>,
+the <b>source language</b>, written first, and <code>app/src/locales/sv.json</code>, its Swedish translation. The code refers to texts only by key.
+All code, identifiers, comments, file names and keys are English and use only ASCII characters; <b>å, ä and ö appear only in <code>sv.json</code></b>
+and in data that belongs to the users, such as the form definitions workbook.</p>
+<p><b>Why.</b> Three reasons. (1) Characters outside ASCII are the classic source of encoding bugs: a file saved in the wrong encoding by an
+editor, a terminal or a Windows tool turns <i>ä</i> into <i>Ã¤</i>, and nothing warns you. Keeping them out of the source files removes that risk.
+(2) A maintainer who does not read Swedish can still read every line of code. (3) The app can be offered in English, for example to international
+students on the committee, without touching the code.</p>
+<div class="diagram"><div class="canvas">
+<svg viewBox="0 0 370 380" role="img" aria-labelledby="f9t f9d"><title id="f9t">From a decision to a translated sentence</title>
+<desc id="f9d">The kernel decides what happened and returns a message made of a key and values. A translate function looks the key up in en.json or sv.json, depending on the chosen language, and the window, Excel workbook or log shows the sentence. Swedish text hard-coded in the source files is removed.</desc>
+<defs><marker id="a9" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="d-head" d="M0,0 L10,5 L0,10 z"/></marker></defs><rect class="d-gone" x="200" y="10" width="160" height="56" rx="10"/><text class="d-title" x="280.0" y="34.0" text-anchor="middle">Swedish text</text><text class="d-text" x="280.0" y="52.0" text-anchor="middle">hard-coded in .ts files</text><rect class="d-core" x="10" y="10" width="170" height="56" rx="10"/><text class="d-title" x="95.0" y="34.0" text-anchor="middle">Kernel decides</text><text class="d-text" x="95.0" y="52.0" text-anchor="middle">what happened</text><path class="d-edge" d="M95,66 L95,96" marker-end="url(#a9)"/><rect class="d-new" x="10" y="98" width="170" height="64" rx="10"/><text class="d-title" x="95.0" y="126.0" text-anchor="middle">Message</text><text class="d-text" x="95.0" y="144.0" text-anchor="middle">key + values</text><text class="d-text" x="95" y="180" text-anchor="middle" style="font-size:11px">import-log-warning-</text><text class="d-text" x="95" y="194" text-anchor="middle" style="font-size:11px">invalidCheckDigit</text><path class="d-edge" d="M95,200 L95,226" marker-end="url(#a9)"/><rect class="d-new" x="10" y="228" width="170" height="56" rx="10"/><text class="d-title" x="95.0" y="252.0" text-anchor="middle">translate()</text><text class="d-text" x="95.0" y="270.0" text-anchor="middle">key → sentence</text><rect class="d-new" x="200" y="214" width="75" height="40" rx="10"/><text class="d-title" x="237.5" y="239.0" text-anchor="middle">en.json</text><rect class="d-new" x="285" y="214" width="75" height="40" rx="10"/><text class="d-title" x="322.5" y="239.0" text-anchor="middle">sv.json</text><path class="d-edge" d="M238,254 C238,270 210,262 182,258" marker-end="url(#a9)"/><path class="d-edge" d="M322,254 C322,285 230,280 182,270" marker-end="url(#a9)"/><text class="d-label" x="280" y="300" text-anchor="middle">the chosen language</text><path class="d-edge" d="M95,284 L95,316" marker-end="url(#a9)"/><rect class="d-core" x="10" y="318" width="350" height="52" rx="10"/><text class="d-title" x="185.0" y="340.0" text-anchor="middle">Window · Excel workbook · log</text><text class="d-text" x="185.0" y="358.0" text-anchor="middle">shows the sentence</text><path class="d-edge bad" d="M280,66 L280,96"/><text class="d-label" x="280" y="112" text-anchor="middle">removed from code</text>
+</svg></div><div class="legend"><span class="core">unchanged</span><span class="new">new</span><span class="gone">removed</span></div>
+<div class="caption">Figure 4. The code only ever names a text by its key. Which language the reader sees is decided in one place, at the very end.</div></div>
+
+<h3>The key format</h3>
+<p>A key has exactly four parts separated by dashes: <code>&lt;procedure&gt;-&lt;window&gt;-&lt;element&gt;-&lt;name&gt;</code>. The first three
+say <i>where</i> the text is shown, so a translator knows the context; the last describes the text itself. Each part is ASCII letters and digits,
+starting lower-case, with camelCase inside a part, so a key always splits into exactly four parts.</p>
+<div class="scroll"><table class="t">
+<tr><th>Part</th><th>Meaning</th><th>Allowed values (extend when needed)</th></tr>
+<tr><td>procedure</td><td>What the user is doing</td><td><code>project</code>, <code>build</code>, <code>import</code>, <code>scan</code>, <code>settings</code>, <code>common</code> (used everywhere)</td></tr>
+<tr><td>window</td><td>Where the text appears</td><td><code>main</code> (app window), <code>dialog</code>, <code>log</code>, <code>workbook</code> (Excel review file), <code>pdf</code> (printed form)</td></tr>
+<tr><td>element</td><td>What kind of text it is</td><td><code>heading</code>, <code>label</code>, <code>button</code>, <code>text</code>, <code>tooltip</code>, <code>warning</code>, <code>error</code>, <code>column</code>, <code>sheet</code></td></tr>
+<tr><td>name</td><td>A short English description of this text</td><td>camelCase, e.g. <code>chooseTermFolder</code>, <code>invalidCheckDigit</code></td></tr>
+</table></div>
+<div class="scroll"><table class="t">
+<tr><th>Key</th><th><code>en.json</code></th><th><code>sv.json</code></th></tr>
+<tr><td><code>build-main-button-buildForms</code></td><td>Build forms</td><td>Bygg blanketter</td></tr>
+<tr><td><code>import-main-button-chooseTermFolder</code></td><td>Choose term folder and read…</td><td>Välj terminsmapp och läs in…</td></tr>
+<tr><td><code>import-log-warning-invalidCheckDigit</code></td><td>Personal identity number: wrong check digit</td><td>personnummer: fel kontrollsiffra</td></tr>
+<tr><td><code>import-workbook-column-reviewStatus</code></td><td>review</td><td>granskning</td></tr>
+<tr><td><code>import-workbook-text-signatureInvalid</code></td><td>INVALID</td><td>OGILTIG</td></tr>
+<tr><td><code>common-dialog-error-fileOpenInExcel</code></td><td>{file} is open in Excel. Close it and try again.</td><td>{file} är öppen i Excel. Stäng den och försök igen.</td></tr>
+</table></div>
+
+<h3>How it fits the architecture</h3>
+<ul>
+  <li><b>The kernel returns messages, not sentences.</b> A warning becomes <code>{ key: "import-log-warning-invalidCheckDigit", params: {} }</code>.
+  Tests then check the key, so changing a wording never breaks a test.</li>
+  <li><b>Translation is a small, pure kernel function</b> (<code>translate(catalog, key, params)</code>, about 30 lines, no library): it looks up
+  the key and fills in <code>{placeholders}</code>. The composition roots load the catalog for the chosen language and hand it to the UI and to the
+  workbook writer, so the kernel still imports nothing outside itself.</li>
+  <li><b>No i18n library is needed</b> for two languages. If plurals or date formats are ever needed, the browser's built-in <code>Intl</code> covers
+  them. A library such as i18next could come later behind a port, like every other dependency.</li>
+  <li><b>Default language Swedish</b> for the committee, with a setting to switch to English.</li>
+</ul>
+<div class="callout warn"><b>Careful with the review workbook.</b> The app finds the committee's columns by their header text. If the
+language could change between imports, a re-import would not find <i>granskning</i> under the name <i>review</i>, and would add duplicate
+columns. So a project records its workbook language once, when the workbook is created, and the column headers always use that language.</div>
+
+<h3>Rules</h3>
+<ol>
+  <li>Write the English text first, in <code>en.json</code>. Add the Swedish translation to <code>sv.json</code> in the same PR.</li>
+  <li>Never build a sentence from pieces (<code>"Fil " + name + " saknas"</code>); word order differs between languages. Use one key with a placeholder.</li>
+  <li>Not translated: developer log messages, code comments, test names, and the form texts themselves (those already come from the definitions workbook, which has Swedish and English columns).</li>
+  <li>All text files are UTF-8 without BOM and use LF line endings, fixed by <code>.editorconfig</code> and <code>.gitattributes</code>.
+  (The Windows checkout currently shows about 110 files as changed only because of line endings; <code>.gitattributes</code> stops that.)</li>
+</ol>
+
+<h3>Checks (one test file)</h3>
+<ul>
+  <li>Every key in <code>en.json</code> matches the four-part format.</li>
+  <li><code>sv.json</code> has exactly the same keys, and each translation has the same <code>{placeholders}</code>.</li>
+  <li>Every key used in the code exists, and no key in the catalogs is unused.</li>
+  <li>Every file in <code>app/src</code> and <code>app/test</code> (except <code>locales/</code> and fixtures) contains only ASCII.</li>
 </ul>
 </section>
 
@@ -571,6 +647,7 @@ day = day - 60;</code></pre>
   <tr><td>No broken links in TSDoc</td><td>TypeDoc build in CI with <code>--treatWarningsAsErrors</code></td><td>Renamed functions still mentioned in comments</td></tr>
   <tr><td>No broken links in Markdown</td><td>A small test that resolves every relative link in <code>docs/**/*.md</code> (no extra dependency needed)</td><td>Moved or renamed docs</td></tr>
   <tr><td>Docs updated with behaviour</td><td>Checkbox in the PR template, checked by the reviewer</td><td>Out-of-date how-tos and ADRs</td></tr>
+  <tr><td>Translations complete, keys well formed, code ASCII-only</td><td>Locale test (<a href="#l10n">Proposal 11</a>)</td><td>Missing Swedish texts, encoding bugs</td></tr>
   <tr><td>Tutorial still works</td><td>Once per term, the person handing over runs it from a clean checkout</td><td>Setup steps that rotted</td></tr>
 </table></div>
 </section>
@@ -589,6 +666,9 @@ day = day - 60;</code></pre>
   <tr><td>7</td><td><code>build: generate API reference with TypeDoc in CI</code> (+ ADR)</td><td>Small</td></tr>
   <tr><td>8</td><td><code>refactor: spell out short names in layoutEngine</code></td><td>Small, behaviour-neutral</td></tr>
   <tr><td>9</td><td><code>test: split kernel tests by topic</code></td><td>Medium, behaviour-neutral</td></tr>
+  <tr><td>10</td><td><code>build: add .gitattributes and .editorconfig (UTF-8, LF)</code></td><td>Small</td></tr>
+  <tr><td>11</td><td><code>feat(i18n): add translate() and en/sv catalogs with the locale test</code></td><td>Small</td></tr>
+  <tr><td>12–15</td><td><code>refactor(ui|import|build): move texts to the catalogs</code>, one area per PR, then <code>test: require ASCII-only source files</code> and an updated language rule in <code>CLAUDE.md</code></td><td>Medium each, behaviour-neutral (Swedish stays the default)</td></tr>
 </table></div>
 </section>
 

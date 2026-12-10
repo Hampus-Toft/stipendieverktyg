@@ -259,7 +259,7 @@ pre .cm{color:#8fbf7f}
   <h1>Contribution standards: issues, pull requests, trunk-based development and feature toggles</h1>
   <p class="lede">How a change should travel from "I found a problem" to "it is on <code>main</code>": how to write an issue, how to label it, how to cut work into small pull requests, what a pull request description must and must not contain, how CI guards <code>main</code>, and how feature toggles let an unfinished feature be merged safely in pieces. Based on published practice from Google, GitHub, Martin Fowler and the trunk-based development community, scaled down for a project with one or two volunteer maintainers.</p>
   <div class="badges">
-    <span class="badge">Status: proposal; templates added</span>
+    <span class="badge">Status: accepted (2026-12-10)</span>
     <span class="badge">Written: 2026-12-09</span>
     <span class="badge difficulty" data-level="2" title="1 = a first-year student can follow it on first read; 5 = needs deep experience" aria-label="Difficulty 2 of 5"><i></i><i></i><i></i><i></i><i></i><b>Difficulty 2/5</b></span>
   </div>
@@ -453,7 +453,7 @@ pre .cm{color:#8fbf7f}
     <h3>How was this tested?</h3>
     <p>Contract test runs against an in-memory fake. <code>npm test</code> and <code>npm run typecheck</code> pass locally.</p>
     <h3>Checklist</h3>
-    <p>☑ One topic ☑ Tests in this PR ☑ Docs/ADR updated (ports table) ☑ No personal data ☑ User-facing text in Swedish (none in this PR)</p>
+    <p>☑ One topic ☑ Tests in this PR ☑ Docs/ADR updated (ports table) ☑ No personal data ☑ Texts as keys in en.json + sv.json (none in this PR)</p>
   </div>
   <div class="checks">
     <div><span class="ok">✓</span> CI / test — typecheck, unit, contract, architecture and documentation tests</div>
@@ -558,8 +558,8 @@ pre .cm{color:#8fbf7f}
 
 /** Describes one toggle. */
 export interface FeatureToggle {
-  /** Shown in the app's "Experimentella funktioner" panel (Swedish). */
-  readonly label: string;
+  /** Translation key of the text shown in the settings panel, e.g. `settings-main-label-wordImport`. */
+  readonly labelKey: string;
   /** Issue that tracks the feature, and later the toggle's removal. */
   readonly issue: string;
   /** Date the toggle was added; CI warns when a toggle is older than 90 days. */
@@ -568,7 +568,7 @@ export interface FeatureToggle {
 
 /** Every toggle in the app. Remove an entry when its feature is finished. */
 export const FEATURE_TOGGLES = {
-  wordImport: { label: "Läs ansökningar som Word-filer (.docx)", issue: "#42", added: "2027-01-15" },
+  wordImport: { labelKey: "settings-main-label-wordImport", issue: "#42", added: "2027-01-15" },
 } as const satisfies Record&lt;string, FeatureToggle&gt;;
 
 /** The name of a toggle, e.g. `"wordImport"`. A typo is a compile error. */
@@ -639,7 +639,7 @@ const readable = features.has("wordImport")
   <tr><td>3</td><td><code>feat(import): add .docx adapter for WordDocumentReader</code></td><td>The adapter in <code>src/adapters/&lt;library&gt;/</code>, passing the contract; wired in both composition roots; an ADR for the library choice; <code>npm audit</code> clean.</td><td>No</td></tr>
   <tr><td>4</td><td><code>feat(import): add WordTemplateMatcher port to validate Word applications</code></td><td>A separate port and kernel rule for <i>validity</i>: is this .docx one of our templates, which version, are required answers present? Same pattern as the version codes on PDFs.</td><td>No</td></tr>
   <tr><td>5</td><td><code>feat(import): map Word answers to applicant rows</code></td><td>Kernel logic that turns the reader's output into the same applicant data as a PDF, reusing existing checks (personnummer, signatures not applicable → a clear warning).</td><td>Only with toggle on</td></tr>
-  <tr><td>6</td><td><code>feat(ui): show Word files in the import summary</code></td><td>UI text and counts in Swedish, screenshots in the PR.</td><td>Only with toggle on</td></tr>
+  <tr><td>6</td><td><code>feat(ui): show Word files in the import summary</code></td><td>New texts as keys in <code>en.json</code> and <code>sv.json</code>, screenshots in the PR.</td><td>Only with toggle on</td></tr>
   <tr><td>7</td><td><code>feat(import): turn on wordImport by default</code></td><td>One-line default change, a CI run with toggles on, release notes, docs updated.</td><td>Yes</td></tr>
   <tr><td>8</td><td><code>chore(import): remove wordImport toggle</code></td><td>Deletes the toggle and the off path, one release later. Closes #42.</td><td>No change</td></tr>
 </table></div>
@@ -655,7 +655,7 @@ const readable = features.has("wordImport")
   <li><b>Does it respect the architecture?</b> (The architecture test catches most violations.)</li>
   <li><b>Is unfinished work behind a toggle</b> that is off?</li>
   <li><b>Can a first-year student read it?</b> Names, comments, docs per the <a href="code-documentation-standards.html">documentation standards</a>.</li>
-  <li><b>Is user-facing text in plain Swedish</b> and does it say what to do?</li>
+  <li><b>Is every user-facing text a translation key</b>, written first in English in <code>en.json</code> and translated in <code>sv.json</code>, plain and saying what to do? Is the code English and ASCII-only? (See the <a href="code-documentation-standards.html#l10n">localisation rules</a>.)</li>
   <li><b>No personal data, no secrets.</b></li>
 </ol>
 <p>Comment style, following Google's reviewer guide: be kind, explain why, and mark optional points with <code>nit:</code> (a small thing the author may ignore) or <code>suggestion:</code>, so the author knows what blocks the merge. Respond to a review within one working day, or say when you will.</p>
