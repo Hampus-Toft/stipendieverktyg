@@ -20,6 +20,8 @@
 import type { SheetData } from "../ports";
 import { DefinitionError } from "../model/errors";
 import { DEFINITIONS_FILE } from "../project/projectFiles";
+import { msg } from "../i18n/messages";
+import { rowRef } from "./texts";
 
 /**
  * One spreadsheet row: column heading (in lower case) → cell text.
@@ -80,7 +82,7 @@ export function rowsOf(sheet: SheetData): Row[] {
 export function parseDefinitions(sheets: SheetData[]): Definitions {
   const byName = new Map(sheets.map((s) => [s.name, s]));
   for (const name of ["Blanketter", "Gemensamt", "Stipendier"]) {
-    if (!byName.has(name)) throw new DefinitionError(`Fliken '${name}' saknas i ${DEFINITIONS_FILE}`);
+    if (!byName.has(name)) throw new DefinitionError(msg("build-dialog-error-sheetMissing", { sheet: name, file: DEFINITIONS_FILE }));
   }
   const gem: Definitions["gem"] = { sv: {}, en: {} };
   for (const r of rowsOf(byName.get("Gemensamt")!)) {
@@ -96,7 +98,7 @@ export function parseDefinitions(sheets: SheetData[]): Definitions {
     const med = (r.med ?? "ja").toLowerCase();
     if (["nej", "no", "n", "0"].includes(med)) continue;
     const sheet = byName.get(r.id);
-    if (!sheet) throw new DefinitionError(`Blanketter rad ${r._rad}: det finns ingen flik som heter '${r.id}'`);
+    if (!sheet) throw new DefinitionError(msg("build-dialog-error-formSheetMissing", { where: rowRef("Blanketter", r._rad), sheet: r.id }));
     forms.push({ meta: r, id: r.id, rows: rowsOf(sheet) });
   }
   return { gem, stip, forms };
