@@ -28,6 +28,7 @@
  *
  * @packageDocumentation
  */
+import { msg, type Message } from "../i18n/messages";
 import type { GrayImage, PointPair, ScanPorts } from "../ports";
 import type { TemplateEntry, TemplateIndex } from "../model/template";
 import {
@@ -48,8 +49,8 @@ export interface ScanPageResult {
   manual: string[];
   /** How many corner markers were found (0–4). */
   markersFound: number;
-  /** Why the page could not be read, or `""` on success. */
-  note: string;
+  /** Why the page could not be read, or `null` on success. */
+  note: Message | null;
 }
 
 /** Minimum markers needed for a trustworthy alignment (each gives 4 points). */
@@ -104,7 +105,7 @@ async function readQr(scans: ScanPorts, img: GrayImage, pairs: PointPair[], warp
  *   and must be reviewed by a person.
  */
 export async function readScannedPage(scans: ScanPorts, img: GrayImage, index: TemplateIndex): Promise<ScanPageResult> {
-  const result = (note: string, extra: Partial<ScanPageResult> = {}): ScanPageResult =>
+  const result = (note: Message, extra: Partial<ScanPageResult> = {}): ScanPageResult =>
     ({ entry: null, page: null, values: {}, manual: [], markersFound: 0, note, ...extra });
 
   // 1. markers → page
@@ -116,8 +117,8 @@ export async function readScannedPage(scans: ScanPorts, img: GrayImage, index: T
     byPage.get(page)!.set(d.id, d.corners);
   }
   const [page, found] = [...byPage.entries()].sort((a, b) => b[1].size - a[1].size)[0] ?? [null, new Map()];
-  if (page === null) return result("inga hörnmarkeringar hittades – granska manuellt");
-  if (found.size < MIN_MARKERS) return result(`för få hörnmarkeringar hittades (${found.size} av 4) – granska manuellt`, { page, markersFound: found.size });
+  if (page === null) return result(msg("import-log-warning-noCornerMarks"));
+  if (found.size < MIN_MARKERS) return result(msg("import-log-warning-tooFewCornerMarks", { found: found.size }), { page, markersFound: found.size });
 
   // 2. straighten onto the page
   const S = RENDER_SCALE;
@@ -129,14 +130,14 @@ export async function readScannedPage(scans: ScanPorts, img: GrayImage, index: T
       return { from, to: [x * S, (A4_HEIGHT - y) * S] as [number, number] };
     }));
   const warped = await scans.rectifier.warp(img, pairs, Math.round(A4_WIDTH * S), Math.round(A4_HEIGHT * S));
-  if (!warped) return result("kunde inte räta upp sidan – granska manuellt", { page, markersFound: found.size });
+  if (!warped) return result(msg("import-log-warning-cannotStraighten"), { page, markersFound: found.size });
 
   // 3. QR → template
   const qr = await readQr(scans, img, pairs, warped, A4_HEIGHT);
-  if (!qr) return result("blankettkoden (QR) kunde inte läsas – granska manuellt", { page, markersFound: found.size });
+  if (!qr) return result(msg("import-log-warning-qrUnreadable"), { page, markersFound: found.size });
   const entry = Object.values(index).find((e) => e.hash === qr.hash && e.scan) ?? null;
-  if (!entry || !entry.scan) return result(`okänd blankettversion ${qr.hash} (mallen saknas i mappen mallar)`, { page, markersFound: found.size });
-  if (qr.page !== page) return result(`sidnumret i QR-koden (${qr.page + 1}) stämmer inte med hörnmarkeringarna (${page + 1})`, { entry, page, markersFound: found.size });
+  if (!entry || !entry.scan) return result(msg("import-log-warning-unknownFormVersionCode", { code: qr.hash }), { page, markersFound: found.size });
+  if (qr.page !== page) return result(msg("import-log-warning-qrPageMismatch", { qrPage: qr.page + 1, markerPage: page + 1 }), { entry, page, markersFound: found.size });
 
   // 4. ticks
   const values: Values = {};
@@ -150,7 +151,7 @@ export async function readScannedPage(scans: ScanPorts, img: GrayImage, index: T
       manual.push(f.name);
     }
   }
-  return { entry, page, values, manual, markersFound: found.size, note: "" };
+  return { entry, page, values, manual, markersFound: found.size, note: null };
 }
 
 /** All scanned pages of one form version from one applicant, merged. */
@@ -190,11 +191,11 @@ export function mergeScannedPages(results: { file: string; result: ScanPageResul
 }
 
 /** Notes for the reviewer about a paper form: check signatures by hand, missing pages, fields to read by hand. */
-export function scannedFormWarnings(form: ScannedForm): string[] {
-  const w: string[] = ["pappersblankett: kontrollera underskrifter manuellt"];
+export function scannedFormWarnings(form: ScannedForm): Message[] {
+  const w: Message[] = [msg("import-log-warning-paperCheckSignatures")];
   const total = form.entry.scan?.pages ?? 1;
   const missing = [...Array(total).keys()].filter((p) => !form.pages.has(p)).map((p) => p + 1);
-  if (missing.length) w.push(`sida ${missing.join(", ")} saknas i skanningen`);
-  if (form.manual.length) w.push(`${form.manual.length} handskrivna textfält måste läsas av manuellt`);
+  if (missing.length) w.push(msg("import-log-warning-pagesMissing", { pages: missing.join(", ") }));
+  if (form.manual.length) w.push(msg("import-log-warning-handwrittenFields", { count: form.manual.length }));
   return w;
 }

@@ -33,8 +33,11 @@ export const LANGUAGES: readonly Language[] = ["en", "sv"];
 /** The language used when nothing else is chosen: Swedish, for the committee. */
 export const DEFAULT_LANGUAGE: Language = "sv";
 
-/** A value for a placeholder: plain text, a number, or another message (translated first). */
-export type ParamValue = string | number | Message;
+/**
+ * A value for a placeholder: plain text, a number, another message (translated
+ * first), or a list of these (each translated, then joined with "; ").
+ */
+export type ParamValue = string | number | Message | readonly (string | Message)[];
 
 /** Something to tell the user, before it is put into words. */
 export interface Message {
@@ -98,7 +101,7 @@ export function isMessage(value: unknown): value is Message {
  * A missing key gives the key itself, so a forgotten translation is visible but
  * never crashes the program (the locale test stops it from being merged). A
  * placeholder without a value is left as it is. Message values are translated
- * with the same catalog first.
+ * with the same catalog first; lists are joined with "; ".
  * @param catalog - The texts of one language.
  * @param key - The key, or a whole message.
  * @param params - Values for the placeholders (ignored when `key` is a message).
@@ -115,9 +118,14 @@ export function translate(catalog: Catalog, key: string | Message, params: Reado
   const values = m.params ?? {};
   return text.replace(PLACEHOLDER, (whole, name: string) => {
     if (!(name in values)) return whole;
-    const v = values[name];
-    return isMessage(v) ? translate(catalog, v) : String(v);
+    return paramText(catalog, values[name]);
   });
+}
+
+/** One placeholder value as text. */
+function paramText(catalog: Catalog, v: ParamValue): string {
+  if (Array.isArray(v)) return v.map((x) => paramText(catalog, x)).join("; ");
+  return isMessage(v) ? translate(catalog, v) : String(v);
 }
 
 /**

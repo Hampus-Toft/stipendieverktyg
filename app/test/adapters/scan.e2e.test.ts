@@ -14,6 +14,7 @@ import ExcelJS from "exceljs";
 import { buildForms } from "../../src/kernel/build/buildForms";
 import { importTerm } from "../../src/kernel/import/importTerm";
 import type { TemplateIndex } from "../../src/kernel/model/template";
+import { msg } from "../../src/kernel/i18n/messages";
 import { createNodeBuildPorts, createNodePorts } from "../../src/composition/node";
 import { S, penCross, photograph } from "../support/paper";
 
@@ -85,6 +86,6 @@ describe("paper copies (scan marks)", () => {
       expect(r.varningar, who).toContain("handskrivna textfält måste läsas av manuellt");
     }
     const summary = res.applicants.find((a) => a.folder === "Papper_UppNer")!;
-    expect(summary.forms).toEqual(["ansokan (sv, papper)"]);
+    expect(summary.forms).toEqual([msg("import-workbook-text-formPaper", { form: "ansokan", lang: "sv" })]);
   });
 });

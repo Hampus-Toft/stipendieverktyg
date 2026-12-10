@@ -84,15 +84,18 @@ Every field gets a fixed name; that name later becomes a column in the review
 workbook.
 
 **Reading applications.** Each applicant's files are put in a folder of their own
-under `inkommet/`. Pressing *Läs in ansökningar* produces `ansokningar.xlsx` with:
+under `inkommet/`. Pressing *Import applications* (*Läs in ansökningar* in
+Swedish) produces `ansokningar.xlsx` with:
 
-- **Översikt**: one row per applicant, all warnings in plain Swedish, and
-  columns where the committee records its decision
-- **Bilagor**: one row per file: what it is, who signed it
+- **Översikt** (*Overview*): one row per applicant, all warnings in plain
+  language, and columns where the committee records its decision
+- **Bilagor** (*Attachments*): one row per file: what it is, who signed it
 - **one sheet per form type**: one row per application, one column per question
 
 Running it again later adds new applicants and keeps everything the committee
-has typed.
+has typed. The workbook is written in the app's language when it is created
+(Swedish by default) and keeps that language on every later import, because the
+committee's columns are found by their header text.
 
 **What is checked automatically:**
 
@@ -256,7 +259,9 @@ flowchart LR
    missing, files to review, all warnings.
 3. **Write the workbook** (`reviewBook.ts`, `ReviewWorkbookStore` port, ExcelJS),
    adding only rows that are not there yet and never touching the committee's
-   own columns.
+   own columns. Sheet names, headers and warnings are translated here, into the
+   workbook's language (`workbookLanguage()` recognises it by the overview
+   sheet's name). Until this step, warnings are messages (a key and values).
 
 ### Paper copies (`kernel/import/scans.ts`)
 

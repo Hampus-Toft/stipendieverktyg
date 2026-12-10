@@ -2,13 +2,14 @@
  * # Import applications — Use case
  *
  * **What it does:** reads every application of a term into the review workbook.
- * It is what happens when the user presses "Läs in ansökningar".
+ * It is what happens when the user presses "Import applications".
  *
  * **Steps:**
  * 1. Find the term's `inkommet` folder (one subfolder per applicant) and the
  *    template index of the project.
- * 2. Open `ansokningar.xlsx` if it exists, so earlier work is kept; otherwise
- *    start a new one.
+ * 2. Open `ansokningar.xlsx` if it exists, so earlier work is kept, and keep
+ *    writing it in the language it was created in; otherwise start a new one in
+ *    the chosen language.
  * 3. For each applicant, in alphabetical order:
  *    - inspect each file (`inspectFile.ts`)
  *    - summarise the applicant (`applicant.ts`)
@@ -21,11 +22,12 @@
  */
 import type { ImportPorts, Reporter } from "../ports";
 import { FileBusyError, UserError } from "../model/errors";
+import { DEFAULT_LANGUAGE, msg, translator, type Language, type Message } from "../i18n/messages";
 import { baseName, cleanPathInput, joinPath, parentPath } from "../util/path";
 import { INBOX_DIR, INDEX_FILE, TEMPLATE_DIR, WORKBOOK_FILE, readTemplateIndex } from "../project/projectFiles";
 import { summariseApplicant } from "./applicant";
 import { inspectFile, type FileRef, type FileReport } from "./inspectFile";
-import { newReviewWorkbook, ReviewBook } from "./reviewBook";
+import { newReviewWorkbook, ReviewBook, workbookLanguage } from "./reviewBook";
 
 /** Import settings. */
 export interface ImportOptions {
@@ -35,16 +37,21 @@ export interface ImportOptions {
   projectDir: string;
   /** Receives progress messages. */
   reporter?: Reporter;
+  /**
+   * Language of a new review workbook (default Swedish). An existing workbook
+   * keeps the language it was created in.
+   */
+  language?: Language;
 }
 
 /** Short result per applicant, for the app window. */
 export interface ApplicantSummary {
   /** The applicant's folder name. */
   folder: string;
-  /** Forms found, e.g. `"ansokan (sv)"`. */
-  forms: string[];
-  /** Warnings, in Swedish. */
-  warnings: string[];
+  /** Forms found, e.g. "ansokan (sv)". */
+  forms: Message[];
+  /** Warnings. */
+  warnings: Message[];
 }
 
 /** What an import produced. */
@@ -66,16 +73,17 @@ export interface ImportResult {
 export async function importTerm(ports: ImportPorts, opts: ImportOptions): Promise<ImportResult> {
   const { inbox, workbookPath } = await locateFolders(ports, opts.termDir);
   const index = await readTemplateIndex(ports.fs, opts.projectDir);
-  if (!index) throw new UserError(`Hittar inte ${TEMPLATE_DIR}/${INDEX_FILE} i ${opts.projectDir}. Bygg blanketterna först.`);
+  if (!index) {
+    throw new UserError(msg("import-dialog-error-templateIndexMissing", { file: `${TEMPLATE_DIR}/${INDEX_FILE}`, folder: opts.projectDir }));
+  }
 
-  const book = new ReviewBook(
-    (await ports.fs.exists(workbookPath))
-      ? await ports.workbooks.load(await readWorkbook(ports, workbookPath))
-      : newReviewWorkbook(ports.workbooks),
-  );
+  const chosen = opts.language ?? DEFAULT_LANGUAGE;
+  const existing = (await ports.fs.exists(workbookPath)) ? await ports.workbooks.load(await readWorkbook(ports, workbookPath)) : null;
+  const t = translator(ports.texts[existing ? workbookLanguage(existing, ports.texts, chosen) : chosen]);
+  const book = new ReviewBook(existing ?? newReviewWorkbook(ports.workbooks, t), t);
 
   const folders = (await ports.fs.readDir(inbox)).filter((e) => e.isDirectory).map((e) => e.name).sort();
-  if (!folders.length) opts.reporter?.info(`Inga sökandemappar i ${inbox}`);
+  if (!folders.length) opts.reporter?.info(msg("import-log-text-noApplicantFolders", { folder: inbox }));
 
   const applicants: ApplicantSummary[] = [];
   for (const folder of folders) {
@@ -84,13 +92,15 @@ export async function importTerm(ports: ImportPorts, opts: ImportOptions): Promi
     const applicant = summariseApplicant(folder, reports);
     book.recordApplicant(applicant);
     applicants.push({ folder, forms: applicant.forms, warnings: applicant.warnings });
-    opts.reporter?.info(`${folder.padEnd(30)} ${applicant.forms.length} blankett(er), ${applicant.warnings.length} varning(ar)`);
+    opts.reporter?.info(msg("import-log-text-applicantSummary", {
+      folder: folder.padEnd(30), forms: applicant.forms.length, warnings: applicant.warnings.length,
+    }));
   }
 
   try {
     await ports.fs.writeFile(workbookPath, await book.toBytes());
   } catch (e) {
-    if (e instanceof FileBusyError) throw new UserError(`Kunde inte spara ${WORKBOOK_FILE}: filen är öppen i Excel. Stäng den och kör igen.`);
+    if (e instanceof FileBusyError) throw new UserError(msg("import-dialog-error-workbookSaveBusy", { file: WORKBOOK_FILE }));
     throw e;
   }
   return { workbookPath, applicants };
@@ -101,12 +111,12 @@ async function locateFolders(ports: ImportPorts, input: string): Promise<{ inbox
   const termDir = cleanPathInput(input);
   const sub = joinPath(termDir, INBOX_DIR);
   const inbox = (await ports.fs.exists(sub)) ? sub : termDir;
-  if (!(await ports.fs.exists(inbox))) throw new UserError(`Hittar inte mappen ${inbox}`);
+  if (!(await ports.fs.exists(inbox))) throw new UserError(msg("import-dialog-error-folderMissing", { folder: inbox }));
   const workbookDir = baseName(inbox) === INBOX_DIR ? parentPath(inbox) : termDir;
   return { inbox, workbookPath: joinPath(workbookDir, WORKBOOK_FILE) };
 }
 
-/** Every file in an applicant's folder and its subfolders, in a stable order. Hidden files and Office lock files (`~$…`) are skipped. */
+/** Every file in an applicant's folder and its subfolders, in a stable order. Hidden files and Office lock files (`~$...`) are skipped. */
 async function applicantFiles(ports: ImportPorts, dir: string): Promise<FileRef[]> {
   const found: (FileRef & { parts: string[] })[] = [];
   const walk = async (d: string, parts: string[]) => {
@@ -133,7 +143,7 @@ async function readWorkbook(ports: ImportPorts, path: string): Promise<Uint8Arra
   try {
     return await ports.fs.readFile(path);
   } catch (e) {
-    if (e instanceof FileBusyError) throw new UserError(`${WORKBOOK_FILE} är öppen i Excel. Stäng den och kör igen.`);
+    if (e instanceof FileBusyError) throw new UserError(msg("import-dialog-error-workbookOpenBusy", { file: WORKBOOK_FILE }));
     throw e;
   }
 }

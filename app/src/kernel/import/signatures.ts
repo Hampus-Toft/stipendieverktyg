@@ -2,33 +2,44 @@
  * # Signature rules — Kernel logic (importing)
  *
  * **What it does:** decides what the facts about a signature *mean* (OK, invalid,
- * changed after signing) and formats signatures for the review workbook.
+ * changed after signing) and describes signatures for the review workbook.
  *
  * **Why it is separate from the signature adapter:** the adapter (`PKI.js`) only
  * reports facts. The judgement lives here, in our own code, where it is easy to
  * read, test and change, and where a new signature library cannot change it by
  * accident.
  *
- * **What you will find here:** {@link signatureStatus}, {@link summarise},
+ * **What you will find here:** {@link signatureStatus}, {@link signatureStatusText}, {@link summarise},
  * {@link formatSigningTime}, {@link signatureCountText} and {@link signerListText}.
  *
  * @packageDocumentation
  */
 import type { SignatureFacts } from "../ports";
-import type { SignatureSummary } from "./checks";
+import { msg, type Message } from "../i18n/messages";
+import type { SignatureStatus, SignatureSummary } from "./checks";
 
 /**
- * The status of one signature, as shown to reviewers:
- * - `FEL: …` — the signature could not be checked at all
- * - `OGILTIG` — the signed content was altered, or the signature is broken
- * - `OK` — covers the whole file, or everything added later was signed by someone else too
- * - `ÄNDRAD EFTER SIGNERING` — something was added after signing that nobody signed
+ * The verdict on one signature:
+ * - `error`: the signature could not be checked at all
+ * - `invalid`: the signed content was altered, or the signature is broken
+ * - `ok`: covers the whole file, or everything added later was signed by someone else too
+ * - `changedAfterSigning`: something was added after signing that nobody signed
  */
-export function signatureStatus(f: SignatureFacts): string {
-  if (f.error) return `FEL: ${f.error}`;
-  if (!f.intact) return "OGILTIG";
-  if (f.coversWholeFile || f.laterRevisionsSigned) return "OK";
-  return "ÄNDRAD EFTER SIGNERING";
+export function signatureStatus(f: SignatureFacts): SignatureStatus {
+  if (f.error) return "error";
+  if (!f.intact) return "invalid";
+  if (f.coversWholeFile || f.laterRevisionsSigned) return "ok";
+  return "changedAfterSigning";
+}
+
+/** The status as reviewers read it, e.g. "OK", "INVALID" or "ERROR: TypeError". */
+export function signatureStatusText(s: SignatureSummary): Message {
+  switch (s.status) {
+    case "ok": return msg("import-workbook-text-signatureOk");
+    case "invalid": return msg("import-workbook-text-signatureInvalid");
+    case "changedAfterSigning": return msg("import-workbook-text-signatureChanged");
+    case "error": return msg("import-workbook-text-signatureError", { error: s.error });
+  }
 }
 
 /** A signing time as `"YYYY-MM-DD HH:MM"` in UTC (as the original tool showed it); `""` if unknown. */
@@ -42,18 +53,19 @@ export function formatSigningTime(d: Date | null): string {
 export function summarise(facts: SignatureFacts[]): SignatureSummary[] {
   return facts.map((f) => ({
     status: signatureStatus(f),
-    namn: f.error ? "" : f.signerName,
+    error: f.error ?? "",
+    name: f.error ? "" : f.signerName,
     id: f.error ? "" : f.signerId,
-    tid: f.error ? "" : formatSigningTime(f.signingTime),
+    time: f.error ? "" : formatSigningTime(f.signingTime),
   }));
 }
 
-/** E.g. `"2 OK av 3"`; `""` for an unsigned file. */
-export function signatureCountText(sigs: SignatureSummary[]): string {
-  return sigs.length ? `${sigs.filter((s) => s.status === "OK").length} OK av ${sigs.length}` : "";
+/** E.g. "2 OK of 3"; `""` for an unsigned file. */
+export function signatureCountText(sigs: SignatureSummary[]): Message | string {
+  return sigs.length ? msg("import-workbook-text-signatureCount", { ok: sigs.filter((s) => s.status === "ok").length, total: sigs.length }) : "";
 }
 
 /** One line per signer: `"Name (id) time"`. */
 export function signerListText(sigs: SignatureSummary[]): string {
-  return sigs.map((s) => `${s.namn} (${s.id}) ${s.tid}`.trim()).join("\n");
+  return sigs.map((s) => `${s.name} (${s.id}) ${s.time}`.trim()).join("\n");
 }
