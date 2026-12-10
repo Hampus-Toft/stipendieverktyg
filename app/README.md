@@ -9,7 +9,7 @@ design (ports and adapters), the data formats and every dependency.
 | Command | What it does |
 |---|---|
 | `npm install` | Install dependencies |
-| `npm test` | Unit, contract, parity, architecture and paper end-to-end tests |
+| `npm test` | Unit, contract, architecture and paper end-to-end tests |
 | `npm run typecheck` | Type-check everything |
 | `npm run build` | Build the app's web page into `dist/` |
 | `npm run test:ui` | Run the built page in Chrome, end to end (after `npm run build`) |
@@ -31,7 +31,7 @@ src/adapters/      one folder per library, each implementing a port
 src/composition/   which adapter fills which port (app: tauri.ts, Node: node.ts)
 src/ui/            the app window (index.html is in this folder)
 src-tauri/         the native shell (Rust): window, file and dialog plugins
-test/              tests; fixtures/ holds sample applications and the Python reference output
+test/              tests; fixtures/ holds the sample definitions and applications
 scripts/           command line, UI smoke test, generators
 resources/         starter blankettdefinitioner.xlsx shipped with the app
 ```

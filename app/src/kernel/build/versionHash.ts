@@ -9,9 +9,9 @@
  * positions: if any field moves, the code changes; if nothing moves, it stays
  * the same.
  *
- * **Why it looks the way it does:** the code must come out *identical* to the one
- * the original Python tool produced, so that forms already published keep their
- * code when rebuilt. The Python tool fingerprinted Python's own text form of
+ * **Why it looks the way it does:** it was written to give the same code as the
+ * original Python tool. That compatibility was dropped (ADR 0006) and this file
+ * can be simplified (#64). The Python tool fingerprinted Python's own text form of
  * the field list (`json.dumps`). That text writes a coordinate as `50` when
  * Python held it as a whole number, and as `50.0` when it held it as a
  * decimal. This file reproduces those rules exactly. The layout engine

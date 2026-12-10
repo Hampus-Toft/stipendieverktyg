@@ -55,7 +55,6 @@ Releases are built by GitHub Actions when a `v*` tag is pushed; see
 `blankettdefinitioner.xlsx`, `blanketter/`, `mallar/` and `exempel/` are the
 nation's form definitions, published forms, template archive and samples.
 
-The app was ported from an earlier **Python prototype** and produces identical
-forms and results (this is tested against frozen reference output in
-`app/test/fixtures/reference/`). The prototype has been removed from the tree but
+The app was ported from an earlier **Python prototype**. The app does not stay
+compatible with it (ADR 0006). The prototype has been removed from the tree but
 is kept in git history: `git checkout 1ea6255 -- verktyg` brings it back.
