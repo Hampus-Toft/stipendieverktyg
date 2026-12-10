@@ -1,5 +1,5 @@
 /**
- * # Import parity with the Python tool — Test
+ * # Import parity with the Python tool - Test
  *
  * **What it checks:** importing the sample term (`test/fixtures/exempel/HT26`) gives
  * the same review workbook as the original Python tool: same sheets, same rows,
@@ -59,7 +59,7 @@ describe("import parity with the Python prototype", () => {
     expect(Object.keys(ours).sort()).toEqual(Object.keys(python).sort());
   });
 
-  for (const sheet of ["Översikt", "Bilagor", "ansokan", "sjalvdeklaration", "bevakning"]) {
+  for (const sheet of ["\u00d6versikt", "Bilagor", "ansokan", "sjalvdeklaration", "bevakning"]) {
     it(`fills sheet ${sheet} like the Python tool`, () => {
       expect(ours[sheet].map(trimRow)).toEqual(python[sheet].map(trimRow));
     });

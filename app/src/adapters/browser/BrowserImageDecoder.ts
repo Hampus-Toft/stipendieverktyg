@@ -1,5 +1,5 @@
 /**
- * # BrowserImageDecoder — Adapter for the `ImageDecoder` port (+ canvas factory)
+ * # BrowserImageDecoder - Adapter for the `ImageDecoder` port (+ canvas factory)
  *
  * **Library:** none. Uses the picture decoding and `<canvas>` built into the
  * app's web view.

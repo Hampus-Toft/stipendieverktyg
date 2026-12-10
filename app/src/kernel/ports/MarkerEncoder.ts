@@ -1,5 +1,5 @@
 /**
- * # MarkerEncoder — Port (interface)
+ * # MarkerEncoder - Port (interface)
  *
  * **What it does:** produces the black-and-white square patterns printed on each
  * page: four corner markers (ArUco markers, a kind of simple machine-readable

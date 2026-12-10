@@ -1,5 +1,5 @@
 /**
- * # PdfPageRasterizer — Port (interface)
+ * # PdfPageRasterizer - Port (interface)
  *
  * **What it does:** turns a PDF page into a picture (grey pixels), like a scanner
  * would.
@@ -32,7 +32,7 @@ export interface GrayImage {
   width: number;
   /** Height in pixels. */
   height: number;
-  /** `width × height` bytes. */
+  /** `width x height` bytes. */
   pixels: Uint8Array;
 }
 
@@ -44,7 +44,7 @@ export interface RasterDocument {
    * Draws one page on a white background.
    * @param pageIndex - 0 for the first page.
    * @param scale - Pixels per PDF point. 1 gives 72 dots per inch; 3 gives 216.
-   * @returns The picture; its size is the page size × `scale`, rounded down.
+   * @returns The picture; its size is the page size x `scale`, rounded down.
    */
   renderPage(pageIndex: number, scale: number): Promise<GrayImage>;
   /** Frees the memory used by the document. Call when done. */

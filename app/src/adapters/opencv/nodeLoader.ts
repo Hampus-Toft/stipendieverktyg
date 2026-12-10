@@ -1,5 +1,5 @@
 /**
- * # Node loader for OpenCV — Adapter helper
+ * # Node loader for OpenCV - Adapter helper
  *
  * **What it does:** loads OpenCV.js in Node (command line and tests).
  *

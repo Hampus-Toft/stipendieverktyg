@@ -1,5 +1,5 @@
 /**
- * # Reporter — Port (interface)
+ * # Reporter - Port (interface)
  *
  * **What it does:** receives progress messages ("built form X", "applicant Y:
  * 2 warnings") while the program works.
@@ -19,7 +19,7 @@ import type { Message } from "../i18n/messages";
 /** Receives progress messages, still to be translated (see `kernel/i18n/messages.ts`). */
 export interface Reporter {
   /** Ordinary progress. */
-  info(message: Message | string): void;
+  info(message: Message): void;
   /** Something the user should notice. */
-  warn(message: Message | string): void;
+  warn(message: Message): void;
 }

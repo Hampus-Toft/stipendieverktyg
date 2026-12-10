@@ -1,5 +1,5 @@
 /**
- * # Create project — Use case
+ * # Create project - Use case
  *
  * **What it does:** starts a new project folder by copying in a ready-made
  * `blankettdefinitioner.xlsx`. The nation then edits the texts in Excel and

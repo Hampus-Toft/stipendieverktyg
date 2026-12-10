@@ -1,5 +1,5 @@
 /**
- * # Simulated paper copies — Test helpers
+ * # Simulated paper copies - Test helpers
  *
  * **What it is:** helpers that fake a filled-in, photographed paper form: draw a
  * pen cross in a box, then tilt, stretch, add noise and save as JPEG. Used by
@@ -38,7 +38,7 @@ export function penCross(img: GrayImage, rect: number[], pageH: number) {
 
 /**
  * Simulates a bad phone photo of a page: perspective tilt on a grey table,
- * optional 180° rotation or a "thumb" over the bottom-right marker, sensor
+ * optional 180-degree rotation or a "thumb" over the bottom-right marker, sensor
  * noise, JPEG compression.
  * @returns The photo as JPEG bytes.
  */

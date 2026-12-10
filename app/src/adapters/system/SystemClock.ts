@@ -1,5 +1,5 @@
 /**
- * # SystemClock, FixedClock — Adapters for the `Clock` port
+ * # SystemClock, FixedClock - Adapters for the `Clock` port
  *
  * **Library:** none.
  *

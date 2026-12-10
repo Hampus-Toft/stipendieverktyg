@@ -1,5 +1,5 @@
 /**
- * # PdfFormFieldReader — Port (interface)
+ * # PdfFormFieldReader - Port (interface)
  *
  * **What it does:** reads the answers stored in the fillable fields of a PDF,
  * for forms that are still fillable (not yet signed).

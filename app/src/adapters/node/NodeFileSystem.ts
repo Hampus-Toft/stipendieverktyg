@@ -1,5 +1,5 @@
 /**
- * # NodeFileSystem — Adapter for the `FileSystem` port
+ * # NodeFileSystem - Adapter for the `FileSystem` port
  *
  * **Library:** none (Node's built-in `fs`).
  *

@@ -1,5 +1,5 @@
 /**
- * # StandardFontMetrics — Adapter for the `TextMetrics` port
+ * # StandardFontMetrics - Adapter for the `TextMetrics` port
  *
  * **Library:** `@pdf-lib/standard-fonts` (MIT). This is the font-metrics data
  * package that pdf-lib itself uses.

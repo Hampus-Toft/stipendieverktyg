@@ -1,5 +1,5 @@
 /**
- * # Template index — Model (shared types)
+ * # Template index - Model (shared types)
  *
  * **What it is:** the format of `mallar/index.json`. Every time forms are built,
  * the builder records, for each form version, where every field sits on the
@@ -60,7 +60,7 @@ export interface TemplateEntry {
   byggd: string;
   /** Every field, in layout order. */
   fields: FieldPlacement[];
-  /** For radio groups: value → Swedish label, e.g. `{ termin: { ht: "HT", vt: "VT" } }`. */
+  /** For radio groups: value -> Swedish label, e.g. `{ termin: { ht: "HT", vt: "VT" } }`. */
   radio_labels: Record<string, Record<string, string>>;
   /**
    * Where the scan markers are. Present when the PDF was built with markers

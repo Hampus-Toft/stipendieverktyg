@@ -1,5 +1,5 @@
 /**
- * # Build parity with the Python tool — Test
+ * # Build parity with the Python tool - Test
  *
  * **What it checks:** from the same `blankettdefinitioner.xlsx`, this app produces
  * the same form version codes and puts every field in exactly the same place

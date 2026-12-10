@@ -1,12 +1,12 @@
 /**
- * # Port contracts — Test definitions
+ * # Port contracts - Test definitions
  *
  * **What it is:** for every port, a set of checks that *any* adapter must pass to
  * be a drop-in replacement. The checks use real sample files.
  *
  * **How to use it:** to try a new library, write an adapter for the port and add
  * one line to `test/adapters/contracts.test.ts` calling the matching
- * `…Contract` function with it. When the contract passes, the rest of the
+ * `...Contract` function with it. When the contract passes, the rest of the
  * program will work with the new library.
  */
 import { readFile } from "node:fs/promises";
@@ -27,8 +27,8 @@ export function textMetricsContract(name: string, make: () => TextMetrics) {
     const m = make();
     it("matches the standard Helvetica metrics (reportlab reference values)", () => {
       expect(m.widthOf("Namn", "regular", 10)).toBeCloseTo(26.67, 2);
-      expect(m.widthOf("Åäö Göransson", "bold", 10)).toBeCloseTo(74.46, 2);
-      expect(m.widthOf("Hello – world", "italic", 10)).toBeCloseTo(57.79, 2);
+      expect(m.widthOf("\u00c5\u00e4\u00f6 G\u00f6ransson", "bold", 10)).toBeCloseTo(74.46, 2);
+      expect(m.widthOf("Hello \u2013 world", "italic", 10)).toBeCloseTo(57.79, 2);
     });
     it("does not apply kerning", () => {
       expect(m.widthOf("AV", "regular", 10)).toBeCloseTo(m.widthOf("A", "regular", 10) + m.widthOf("V", "regular", 10), 6);
@@ -50,7 +50,7 @@ export function spreadsheetReaderContract(name: string, make: () => SpreadsheetR
       const ansokan = blanketter.rows.find((r) => r[0] === "ansokan")!;
       expect(ansokan[head.indexOf("etikettbredd")]).toBe("150");
       expect(ansokan[head.indexOf("vittnen")]).toBe("2");
-      expect(ansokan[head.indexOf("titel_svenska")]).toBe("Ansökan nationsstipendium");
+      expect(ansokan[head.indexOf("titel_svenska")]).toBe("Ans\u00f6kan nationsstipendium");
       for (const s of sheets) for (const r of s.rows) for (const c of r) expect(typeof c).toBe("string");
     });
   });
@@ -58,13 +58,13 @@ export function spreadsheetReaderContract(name: string, make: () => SpreadsheetR
 
 // ---------------------------------------------------------------- PdfFormRenderer (+ readers, round trip)
 export const tinyLayout: LayoutDocument = {
-  title: "Kontrakt – test",
+  title: "Kontrakt \u2013 test",
   width: 595.28,
   height: 841.89,
   pages: [
     {
       items: [
-        { kind: "text", x: 50, y: 800, text: "Rubrik åäö", font: "bold", size: 14, color: { r: 0, g: 0, b: 0 }, align: "left" },
+        { kind: "text", x: 50, y: 800, text: "Rubrik \u00e5\u00e4\u00f6", font: "bold", size: 14, color: { r: 0, g: 0, b: 0 }, align: "left" },
         { kind: "text", x: 56, y: 28, text: "GH-blankett test-sv-abcdef", font: "regular", size: 6.5, color: { r: 0, g: 0, b: 0 }, align: "left" },
         { kind: "rect", x: 100, y: 100, width: 50, height: 50, fill: { r: 0, g: 0, b: 0 }, lineWidth: 0 },
         { kind: "textField", name: "namn", x: 200, y: 700, width: 200, height: 16, tooltip: "Namn", fontSize: 10, comb: false, multiline: false, style: { border: { r: 0.5, g: 0.5, b: 0.6 }, background: { r: 0.93, g: 0.95, b: 0.98 }, borderWidth: 0.6 } },
@@ -74,7 +74,7 @@ export const tinyLayout: LayoutDocument = {
         { kind: "radio", name: "termin", value: "vt", x: 90, y: 610, size: 11, tooltip: "VT", style: { border: { r: 0.5, g: 0.5, b: 0.6 }, background: { r: 0.93, g: 0.95, b: 0.98 }, borderWidth: 0.6 } },
       ],
     },
-    { items: [{ kind: "text", x: 50, y: 800, text: "Sida två", font: "regular", size: 9, color: { r: 0, g: 0, b: 0 }, align: "left" }] },
+    { items: [{ kind: "text", x: 50, y: 800, text: "Sida tv\u00e5", font: "regular", size: 9, color: { r: 0, g: 0, b: 0 }, align: "left" }] },
   ],
 };
 
@@ -91,7 +91,7 @@ export function pdfFormRendererContract(name: string, make: () => PdfFormRendere
       expect(doc.pageCount).toBe(2);
       const runs = await doc.textRuns(0);
       expect(runs.map((r) => r.text).join(" ")).toContain("GH-blankett test-sv-abcdef");
-      expect(runs.map((r) => r.text).join(" ")).toContain("Rubrik åäö");
+      expect(runs.map((r) => r.text).join(" ")).toContain("Rubrik \u00e5\u00e4\u00f6");
       await doc.close();
     });
   });
@@ -186,27 +186,27 @@ export function reviewWorkbookStoreContract(name: string, make: () => ReviewWork
     it("round-trips sheets, headers and rows", async () => {
       const store = make();
       const wb = store.create();
-      const s = wb.addSheet({ name: "Översikt", header: ["mapp", "granskning"], freezeAt: { row: 2, column: 3 }, listValidations: [{ column: 2, fromRow: 2, toRow: 50, values: ["A", "B"] }] });
+      const s = wb.addSheet({ name: "\u00d6versikt", header: ["mapp", "granskning"], freezeAt: { row: 2, column: 3 }, listValidations: [{ column: 2, fromRow: 2, toRow: 50, values: ["A", "B"] }] });
       expect(s.appendRow(["Anna", "A"])).toBe(2);
       expect(s.appendRow(["Bo", ""])).toBe(3);
       s.setCell(3, 2, "B", { fill: "warning", wrap: true });
       s.appendHeader("ny");
       const again = await store.load(await wb.toBytes());
-      expect(again.sheetNames()).toEqual(["Översikt"]);
-      const s2 = again.sheet("Översikt");
+      expect(again.sheetNames()).toEqual(["\u00d6versikt"]);
+      const s2 = again.sheet("\u00d6versikt");
       expect(s2.headers()).toEqual(["mapp", "granskning", "ny"]);
       expect(s2.dataRows().map((r) => r.slice(0, 2))).toEqual([["Anna", "A"], ["Bo", "B"]]);
     });
     it("opens a workbook made by the Python tool and appends after the existing rows, keeping edits", async () => {
       const store = make();
       const wb = await store.load(new Uint8Array(await readFile(join(FIX, "reference", "python-ansokningar.xlsx"))));
-      const s = wb.sheet("Översikt");
+      const s = wb.sheet("\u00d6versikt");
       const before = s.dataRows().length;
-      s.setCell(2, 4, "kommentar från granskare");
+      s.setCell(2, 4, "kommentar fr\u00e5n granskare");
       const r = s.appendRow(["Ny_Sokande", "Ej granskad"]);
       expect(r).toBe(before + 2);
-      const again = (await store.load(await wb.toBytes())).sheet("Översikt").dataRows();
-      expect(again[0][3]).toBe("kommentar från granskare");
+      const again = (await store.load(await wb.toBytes())).sheet("\u00d6versikt").dataRows();
+      expect(again[0][3]).toBe("kommentar fr\u00e5n granskare");
       expect(again[again.length - 1].slice(0, 2)).toEqual(["Ny_Sokande", "Ej granskad"]);
     });
   });

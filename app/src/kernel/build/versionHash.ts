@@ -1,5 +1,5 @@
 /**
- * # Version code — Kernel logic (form building)
+ * # Version code - Kernel logic (form building)
  *
  * **What it does:** calculates the six-character version code of a form (e.g.
  * `848631`). It is printed in the footer and stored in the template index.
@@ -76,7 +76,7 @@ function pyNumber(n: PyNum): string {
 
 /** Python's text form of a string (non-ASCII characters written as `\uXXXX`). */
 function pyString(s: string): string {
-  return JSON.stringify(s).replace(/[\u0080-￿]/g, (c) => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"));
+  return JSON.stringify(s).replace(/[\u0080-\uffff]/g, (c) => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"));
 }
 
 /** Values {@link pyDumps} can write. Plain numbers are written as whole numbers. */
@@ -86,7 +86,7 @@ export type PyJson = string | number | null | PyNum | PyJson[];
  * Writes a value exactly like Python's `json.dumps` with default settings.
  * @example
  * ```ts
- * pyDumps(["ö", 1, [pyInt(50), pyFloat(200)], null]); // '["\\u00f6", 1, [50, 200.0], null]'
+ * pyDumps(["\u00f6", 1, [pyInt(50), pyFloat(200)], null]); // '["\\u00f6", 1, [50, 200.0], null]'
  * ```
  */
 export function pyDumps(v: PyJson): string {
@@ -111,7 +111,7 @@ export interface HashableField {
 
 /**
  * The version code of a form: the first 6 characters of the SHA-1 fingerprint of
- * `[formId, lang, [[name, page, rect, value], …]]` written as Python would.
+ * `[formId, lang, [[name, page, rect, value], ...]]` written as Python would.
  * @param hasher - How to calculate SHA-1.
  * @param formId - Form id, e.g. `"ansokan"`.
  * @param lang - `"sv"` or `"en"`.

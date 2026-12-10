@@ -1,5 +1,5 @@
 /**
- * # SpreadsheetReader — Port (interface)
+ * # SpreadsheetReader - Port (interface)
  *
  * **What it does:** reads every sheet of an Excel file as plain text. It is used
  * for `blankettdefinitioner.xlsx`, the workbook in which the nation describes its
