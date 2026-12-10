@@ -13,6 +13,7 @@
  *
  * @packageDocumentation
  */
+import { msg, type Message, type ParamValue } from "../i18n/messages";
 import { DefinitionError } from "../model/errors";
 
 /**
@@ -35,15 +36,24 @@ export function split(s: string | undefined): string[] {
  * @param where - Sheet and row, for the error message.
  * @throws `DefinitionError` if the text is not a number.
  */
-export function num(s: string | undefined, def: number | undefined = undefined, where = ""): number {
+export function num(s: string | undefined, def: number | undefined = undefined, where: ParamValue = ""): number {
   if (!s) {
-    if (def === undefined) throw new DefinitionError(`${where}: tal saknas`);
+    if (def === undefined) throw new DefinitionError(msg("build-dialog-error-numberMissing", { where }));
     return def;
   }
   const t = s.replace(",", ".").trim();
   const v = Number(t);
-  if (t === "" || !Number.isFinite(v)) throw new DefinitionError(`${where}: '${s}' är inte ett tal`);
+  if (t === "" || !Number.isFinite(v)) throw new DefinitionError(msg("build-dialog-error-notANumber", { where, value: s }));
   return v;
+}
+
+/**
+ * Where something is in the definitions workbook, for messages: "ansokan row 14".
+ * @param sheet - The sheet's name (a form's sheet is named by its id).
+ * @param row - The Excel row number.
+ */
+export function rowRef(sheet: string, row: string | number): Message {
+  return msg("build-dialog-text-sheetRow", { sheet, row });
 }
 
 /** `true` if {@link num} would accept the text. */
@@ -67,16 +77,16 @@ const PLACEHOLDER = /\{([a-z0-9_]+)\}/g;
  * @throws `DefinitionError` for a placeholder that has no text.
  * @example
  * ```ts
- * fillText("Signeras av {roll}", { roll: "sökanden" }); // "Signeras av sökanden"
+ * fillText("Signed by {role}", { role: "the applicant" }); // "Signed by the applicant"
  * ```
  */
-export function fillText(text: string, shared: Record<string, string>, extra: Record<string, string> = {}, where = ""): string {
+export function fillText(text: string, shared: Record<string, string>, extra: Record<string, string> = {}, where: ParamValue = ""): string {
   const values: Record<string, string> = { ...shared, ...extra };
   let current = text;
   for (let i = 0; i < 5; i++) {
     const next = current.replace(PLACEHOLDER, (_m, k: string) => {
       if (!(k in values)) {
-        throw new DefinitionError(`${where}: okänd platshållare {${k}} (finns inte på fliken Gemensamt)`);
+        throw new DefinitionError(msg("build-dialog-error-unknownPlaceholder", { where, name: k }));
       }
       return values[k];
     });
@@ -87,17 +97,17 @@ export function fillText(text: string, shared: Record<string, string>, extra: Re
 }
 
 /**
- * Makes a file name that works on every computer and website: å/ä/ö become a/a/o
- * and other unusual characters are removed.
+ * Makes a file name that works on every computer and website: Swedish a-ring,
+ * a-umlaut and o-umlaut become a, a and o, and other unusual characters are removed.
  * @returns The safe name, or `"blankett"` if nothing is left.
  * @example
  * ```ts
- * safeFileName("GH-Ansökan Göransson"); // "GH-Ansokan Goransson"
+ * safeFileName("GH-Ans\u00f6kan G\u00f6ransson"); // "GH-Ansokan Goransson"
  * ```
  */
 export function safeFileName(name: string): string {
   const mapped = name
-    .replace(/[åä]/g, "a").replace(/ö/g, "o")
-    .replace(/[ÅÄ]/g, "A").replace(/Ö/g, "O");
+    .replace(/[\u00e5\u00e4]/g, "a").replace(/\u00f6/g, "o")
+    .replace(/[\u00c5\u00c4]/g, "A").replace(/\u00d6/g, "O");
   return mapped.replace(/[^A-Za-z0-9 ._-]/g, "").trim() || "blankett";
 }
