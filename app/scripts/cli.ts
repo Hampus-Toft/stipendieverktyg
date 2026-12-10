@@ -51,7 +51,7 @@ async function main() {
     const { importTerm } = await import("../src/kernel/import/importTerm");
     const i = rest.indexOf("--templates");
     const projectDir = i >= 0 ? rest[i + 1] : process.cwd();
-    const res = await importTerm(await createNodePorts(), { termDir: target, projectDir, reporter });
+    const res = await importTerm(await createNodePorts(), { termDir: target, projectDir, reporter, language });
     console.log("\n" + t(msg("import-cli-text-done", { path: res.workbookPath })));
   } else {
     console.log("Usage: cli create <folder> | cli build <project-folder> [--no-scan-marks] | cli import <term-folder> --templates <project-folder>"

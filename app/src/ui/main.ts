@@ -176,7 +176,7 @@ importButton.addEventListener("click", () =>
     const termDir = await chooseFolder(msg("import-dialog-heading-chooseTermFolder"));
     if (!termDir) return "";
     appendLog(t(msg("import-log-text-reading", { folder: termDir })));
-    return renderImport(await importTerm(ports, { termDir, projectDir: projectDir!, reporter }));
+    return renderImport(await importTerm(ports, { termDir, projectDir: projectDir!, reporter, language }));
   }),
 );
 

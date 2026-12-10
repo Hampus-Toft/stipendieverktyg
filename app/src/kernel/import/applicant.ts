@@ -14,7 +14,8 @@
  *
  * @packageDocumentation
  */
-import { OLD_FORMS, REVIEW_KINDS } from "./classify";
+import { msg, type Message } from "../i18n/messages";
+import { kindText, OLD_FORMS, REVIEW_KINDS } from "./classify";
 import type { FileReport } from "./inspectFile";
 import { tickWarnings } from "./inspectFile";
 import { mergeScannedPages, scannedFormWarnings, type ScannedForm } from "./scans";
@@ -23,8 +24,8 @@ import { mergeScannedPages, scannedFormWarnings, type ScannedForm } from "./scan
 export interface PaperForm {
   /** The merged pages. */
   form: ScannedForm;
-  /** Notes for the reviewer, in Swedish. */
-  warnings: string[];
+  /** Notes for the reviewer. */
+  warnings: Message[];
 }
 
 /** Everything about one applicant. */
@@ -35,12 +36,12 @@ export interface ApplicantReport {
   files: FileReport[];
   /** Paper forms, merged across pages and files. */
   paperForms: PaperForm[];
-  /** Forms found, e.g. `"ansokan (sv)"`, `"ansokan (sv, papper)"`. */
-  forms: string[];
-  /** All warnings for the overview, in Swedish. */
-  warnings: string[];
-  /** Count of files per kind, e.g. `"ansokan: 1, ladok_intyg: 1"`. */
-  fileTypes: string;
+  /** Forms found, e.g. "ansokan (sv)", "ansokan (sv, paper)". */
+  forms: Message[];
+  /** All warnings for the overview. */
+  warnings: Message[];
+  /** Number of files per kind (form id, attachment kind or `KIND_...` value), e.g. `{ ansokan: 1, ladok_intyg: 1 }`. */
+  fileKinds: Record<string, number>;
 }
 
 /**
@@ -49,37 +50,34 @@ export interface ApplicantReport {
  * @param files - The reports of its files, in folder order.
  */
 export function summariseApplicant(folder: string, files: FileReport[]): ApplicantReport {
-  const warnings: string[] = [];
-  const forms: string[] = [];
+  const warnings: Message[] = [];
+  const forms: Message[] = [];
   const types = new Map<string, number>();
   const required = new Set<string>();
 
   for (const f of files) {
     types.set(f.kind, (types.get(f.kind) ?? 0) + 1);
-    if (f.note && f.noteIsWarning) warnings.push(`${f.name}: ${f.note}`);
+    if (f.notes.length && f.noteIsWarning) warnings.push(msg("import-log-warning-aboutFile", { file: f.name, warning: f.notes }));
     if (f.form) {
       const { entry } = f.form;
-      warnings.push(...f.form.warnings.map((w) => `${entry.id}: ${w}`));
+      warnings.push(...f.form.warnings.map((w) => msg("import-log-warning-aboutForm", { form: entry.id, warning: w })));
       entry.kraver?.forEach((k) => required.add(k));
-      forms.push(`${entry.id} (${entry.lang})`);
+      forms.push(msg("import-workbook-text-formDigital", { form: entry.id, lang: entry.lang }));
     }
   }
 
   const paperForms = mergeScannedPages(files.flatMap((f) => f.paperPages.map((result) => ({ file: f.name, result })))).map((form) => {
     const w = [...scannedFormWarnings(form), ...tickWarnings(form.values)];
-    warnings.push(...w.map((x) => `${form.entry.id}: ${x}`));
+    warnings.push(...w.map((x) => msg("import-log-warning-aboutForm", { form: form.entry.id, warning: x })));
     form.entry.kraver?.forEach((k) => required.add(k));
-    forms.push(`${form.entry.id} (${form.entry.lang}, papper)`);
+    forms.push(msg("import-workbook-text-formPaper", { form: form.entry.id, lang: form.entry.lang }));
     return { form, warnings: w };
   });
 
-  if (!forms.length && ![...types.keys()].some((k) => OLD_FORMS.has(k))) warnings.push("ingen blankett hittad i mappen");
-  for (const req of [...required].sort()) if (!types.has(req)) warnings.push(`saknar ${req}`);
-  for (const k of REVIEW_KINDS) if (types.has(k)) warnings.push(`${types.get(k)} fil(er) av typen '${k}' att granska`);
-
-  const fileTypes = [...types.entries()]
-    .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0))
-    .map(([k, v]) => `${k}: ${v}`)
-    .join(", ");
-  return { folder, files, paperForms, forms, warnings, fileTypes };
+  if (!forms.length && ![...types.keys()].some((k) => OLD_FORMS.has(k))) warnings.push(msg("import-log-warning-noFormFound"));
+  for (const req of [...required].sort()) if (!types.has(req)) warnings.push(msg("import-log-warning-missingAttachment", { kind: req }));
+  for (const k of REVIEW_KINDS) {
+    if (types.has(k)) warnings.push(msg("import-log-warning-filesToReview", { count: types.get(k)!, kind: kindText(k) }));
+  }
+  return { folder, files, paperForms, forms, warnings, fileKinds: Object.fromEntries(types) };
 }

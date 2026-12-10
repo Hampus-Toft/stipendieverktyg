@@ -12,7 +12,9 @@
 import { describe, expect, it } from "vitest";
 import { checkRoles, personnummerProblem, samePerson } from "../../src/kernel/import/checks";
 import { signatureStatus } from "../../src/kernel/import/signatures";
-import { classifyPdfText } from "../../src/kernel/import/classify";
+import { msg, translator } from "../../src/kernel/i18n/messages";
+import { CATALOGS } from "../../src/locales/catalogs";
+import { classifyPdfText, KIND_SCANNED } from "../../src/kernel/import/classify";
 import { inkRatio, readLiveValues, textInRect } from "../../src/kernel/import/readFields";
 import { pyDumps, pyFloat, pyInt, pyRound2 } from "../../src/kernel/build/versionHash";
 import { wrapText } from "../../src/kernel/build/wrap";
@@ -35,13 +37,13 @@ const entry = (over: Partial<TemplateEntry> = {}): TemplateEntry => ({
 
 describe("personnummer", () => {
   it("accepts a valid number, and coordination numbers (day + 60)", () => {
-    expect(personnummerProblem("198112189876")).toBe("");
-    expect(personnummerProblem("198112789876")).not.toBe("personnummer: ogiltigt datum");
+    expect(personnummerProblem("198112189876")).toBeNull();
+    expect(personnummerProblem("198112789876")?.key).not.toBe("import-log-warning-personalNumberDate");
   });
   it("explains what is wrong", () => {
-    expect(personnummerProblem("12345")).toBe("personnummer: ska vara 12 siffror");
-    expect(personnummerProblem("200102301234")).toBe("personnummer: ogiltigt datum");
-    expect(personnummerProblem("198112189875")).toBe("personnummer: fel kontrollsiffra");
+    expect(personnummerProblem("12345")?.key).toBe("import-log-warning-personalNumberLength");
+    expect(personnummerProblem("200102301234")?.key).toBe("import-log-warning-personalNumberDate");
+    expect(personnummerProblem("198112189875")?.key).toBe("import-log-warning-invalidCheckDigit");
   });
 });
 
@@ -53,17 +55,21 @@ describe("names and signatures", () => {
     expect(samePerson("Cecilia Karlsson", "Cecilia Carlsson")).toBe(false);
   });
   it("finds who has not signed", () => {
-    const sigs = [{ status: "OK", namn: "Anna Andersson", id: "anan1234@user.uu.se", tid: "" }];
+    const sigs = [{ status: "ok" as const, error: "", name: "Anna Andersson", id: "anan1234@user.uu.se", time: "" }];
     const w = checkRoles({ namn: "Anna Andersson", vittne1_namn: "Bo Ek" }, sigs, 1, 0);
-    expect(w).toEqual(["1 av 2 signaturer", "vittne 1 (Bo Ek) har inte signerat"]);
+    expect(w).toEqual([
+      msg("import-log-warning-tooFewSignatures", { count: 1, expected: 2 }),
+      msg("import-log-warning-witnessNotSigned", { n: 1, name: "Bo Ek" }),
+    ]);
+    expect(w.map(translator(CATALOGS.sv))).toEqual(["1 av 2 signaturer", "vittne 1 (Bo Ek) har inte signerat"]);
   });
   it("turns signature facts into a status", () => {
     const base = { signerName: "", signerId: "", signingTime: null, intact: true, coversWholeFile: false, laterRevisionsSigned: false };
-    expect(signatureStatus({ ...base, coversWholeFile: true })).toBe("OK");
-    expect(signatureStatus({ ...base, laterRevisionsSigned: true })).toBe("OK");
-    expect(signatureStatus(base)).toBe("ÄNDRAD EFTER SIGNERING");
-    expect(signatureStatus({ ...base, intact: false })).toBe("OGILTIG");
-    expect(signatureStatus({ ...base, error: "ASN1Error" })).toBe("FEL: ASN1Error");
+    expect(signatureStatus({ ...base, coversWholeFile: true })).toBe("ok");
+    expect(signatureStatus({ ...base, laterRevisionsSigned: true })).toBe("ok");
+    expect(signatureStatus(base)).toBe("changedAfterSigning");
+    expect(signatureStatus({ ...base, intact: false })).toBe("invalid");
+    expect(signatureStatus({ ...base, error: "ASN1Error" })).toBe("error");
   });
 });
 
@@ -71,9 +77,9 @@ describe("reading values", () => {
   it("recognises our forms by the footer and other files by keywords", () => {
     const index = { "ansokan-sv-abcdef": entry() };
     expect(classifyPdfText("... GH-blankett ansokan-sv-abcdef ...", "", index).entry).toBe(index["ansokan-sv-abcdef"]);
-    expect(classifyPdfText("GH-blankett ansokan-sv-123456", "", index).note).toContain("okänd blankettversion");
+    expect(classifyPdfText("GH-blankett ansokan-sv-123456", "", index).note?.key).toBe("import-log-warning-unknownFormVersion");
     expect(classifyPdfText("", "Utdrag ur Ladok Resultatintyg", index).kind).toBe("ladok_intyg");
-    expect(classifyPdfText("", "   ", index).kind).toBe("skannad/utan text");
+    expect(classifyPdfText("", "   ", index).kind).toBe(KIND_SCANNED);
   });
   it("maps live button states to labels", () => {
     const e = entry({ radio_labels: { termin: { ht: "HT", vt: "VT" } } });

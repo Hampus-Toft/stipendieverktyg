@@ -16,6 +16,7 @@
  */
 import type { GrayImage, ImportPorts, PdfTextDocument } from "../ports";
 import type { TemplateEntry, TemplateIndex } from "../model/template";
+import { msg, type Message } from "../i18n/messages";
 import { extension } from "../util/path";
 import { checkRoles, personnummerProblem, type SignatureSummary } from "./checks";
 import { classifyPdfText, IMAGE_EXTENSIONS, KIND_IMAGE, KIND_OTHER_FILE, KIND_SCANNED, KIND_UNREADABLE, runsToText, type Classification } from "./classify";
@@ -37,19 +38,19 @@ export interface DigitalForm {
   entry: TemplateEntry;
   /** The answers. */
   values: Values;
-  /** Problems found (signatures, personal number, overflowing text, …), in Swedish. */
-  warnings: string[];
+  /** Problems found (signatures, personal number, overflowing text, ...). */
+  warnings: Message[];
 }
 
 /** Everything learned about one file. */
 export interface FileReport {
   /** File name. */
   name: string;
-  /** What the file is (see `classify.ts`): a form id, an attachment kind or a `KIND_…` value. */
+  /** What the file is (see `classify.ts`): a form id, an attachment kind or a `KIND_...` value. */
   kind: string;
-  /** Remark shown in the "Bilagor" sheet. */
-  note: string;
-  /** Whether {@link FileReport.note} also goes into the applicant's warnings. */
+  /** Remarks shown in the file sheet's note column (joined with "; "); empty when there is nothing to say. */
+  notes: Message[];
+  /** Whether {@link FileReport.notes} also go into the applicant's warnings. */
   noteIsWarning: boolean;
   /** Digital signatures (PDFs only). */
   signatures: SignatureSummary[];
@@ -60,7 +61,7 @@ export interface FileReport {
 }
 
 /** Remark for a successfully read paper form (informational, not a warning). */
-export const NOTE_PAPER_FORM = "pappersblankett";
+export const NOTE_PAPER_FORM: Message = msg("import-workbook-text-paperForm");
 
 /**
  * Inspects one submitted file.
@@ -72,7 +73,7 @@ export const NOTE_PAPER_FORM = "pappersblankett";
  */
 export async function inspectFile(ports: ImportPorts, index: TemplateIndex, file: FileRef): Promise<FileReport> {
   const ext = extension(file.name);
-  const report: FileReport = { name: file.name, kind: "", note: "", noteIsWarning: true, signatures: [], form: null, paperPages: [] };
+  const report: FileReport = { name: file.name, kind: "", notes: [], noteIsWarning: true, signatures: [], form: null, paperPages: [] };
 
   if (IMAGE_EXTENSIONS.has(ext)) {
     report.kind = KIND_IMAGE;
@@ -95,10 +96,10 @@ export async function inspectFile(ports: ImportPorts, index: TemplateIndex, file
       textDoc = await ports.textInspector.open(bytes);
       cls = await classify(textDoc, index);
     } catch {
-      cls = { kind: KIND_UNREADABLE, entry: null, note: "" };
+      cls = { kind: KIND_UNREADABLE, entry: null, note: null };
     }
     report.kind = cls.kind;
-    report.note = cls.note;
+    report.notes = cls.note ? [cls.note] : [];
     report.signatures = await readSignatures(ports, bytes);
 
     if (cls.kind === KIND_SCANNED && ports.scans) {
@@ -109,7 +110,7 @@ export async function inspectFile(ports: ImportPorts, index: TemplateIndex, file
       try {
         report.form = await readDigitalForm(ports, cls.entry, bytes, textDoc, report.signatures);
       } catch {
-        report.note = "blankettens fält kunde inte läsas – granska manuellt";
+        report.notes = [msg("import-log-warning-formFieldsUnreadable")];
       }
     }
     return report;
@@ -125,12 +126,12 @@ async function classify(doc: PdfTextDocument, index: TemplateIndex): Promise<Cla
   return classifyPdfText(texts[0] ?? "", texts.join(" "), index);
 }
 
-/** The file's signatures; one `FEL:` entry if the file could not be checked. */
+/** The file's signatures; one `error` entry if the file could not be checked. */
 async function readSignatures(ports: ImportPorts, bytes: Uint8Array): Promise<SignatureSummary[]> {
   try {
     return summarise(await ports.signatures.inspect(bytes));
   } catch (e) {
-    return [{ status: `FEL: ${(e as Error).name || "Error"}`, namn: "", id: "", tid: "" }];
+    return [{ status: "error", error: (e as Error).name || "Error", name: "", id: "", time: "" }];
   }
 }
 
@@ -148,18 +149,18 @@ async function rasterizeAll(ports: ImportPorts, bytes: Uint8Array): Promise<Gray
 
 /** Reads pictures of paper forms into the report. Pages that look like ours but cannot be read are explained in the note. */
 async function readPaper(ports: ImportPorts, index: TemplateIndex, pages: GrayImage[], report: FileReport): Promise<void> {
-  const problems: string[] = [];
+  const problems: Message[] = [];
   for (const img of pages) {
     const page = await readScannedPage(ports.scans!, img, index);
     if (page.entry && !page.note) report.paperPages.push(page);
-    else if (page.page !== null || page.entry) problems.push(page.note);
+    else if (page.note && (page.page !== null || page.entry)) problems.push(page.note);
   }
   if (report.paperPages.length) {
     report.kind = report.paperPages[0].entry!.id;
-    report.note = problems.length ? problems.join("; ") : NOTE_PAPER_FORM;
+    report.notes = problems.length ? problems : [NOTE_PAPER_FORM];
     report.noteIsWarning = problems.length > 0;
   } else if (problems.length) {
-    report.note = problems.join("; ");
+    report.notes = problems;
   }
 }
 
@@ -193,27 +194,27 @@ async function readDigitalForm(
     ({ values, overflow } = await readFlattenedValues(pages, entry));
   }
 
-  const warnings: string[] = [];
-  if (!flattened && !sigs.length) warnings.push("inte signerad (formuläret är fortfarande ifyllbart)");
+  const warnings: Message[] = [];
+  if (!flattened && !sigs.length) warnings.push(msg("import-log-warning-notSignedStillFillable"));
   else warnings.push(...checkRoles(values, sigs, entry.vittnen, entry.intygare));
-  warnings.push(...overflow.map((n) => `text kan vara avklippt i '${n}' (hela texten finns i cellen)`));
+  warnings.push(...overflow.map((field) => msg("import-log-warning-textMayBeCut", { field })));
   warnings.push(...typedValueWarnings(values), ...tickWarnings(values));
   return { entry, values, warnings };
 }
 
 /** Checks on typed answers (forms filled in on a computer only; on paper the text is handwritten). */
-export function typedValueWarnings(values: Values): string[] {
-  const w: string[] = [];
+export function typedValueWarnings(values: Values): Message[] {
+  const w: Message[] = [];
   const p = personnummerProblem(values.personnummer ?? "");
   if (p) w.push(p);
-  if ("personnummer" in values && !values.personnummer && !values.fodelsedatum) w.push("varken personnummer eller födelsedatum");
+  if ("personnummer" in values && !values.personnummer && !values.fodelsedatum) w.push(msg("import-log-warning-noPersonalNumberOrBirthDate"));
   return w;
 }
 
 /** Checks on ticked boxes (digital and paper forms): things the committee must look at. */
-export function tickWarnings(values: Values): string[] {
-  const w: string[] = [];
-  if (values.fortsattning_bilaga === "X") w.push("texten fortsätter i en separat bilaga");
-  if (values.stip_goransson_sandviken_stud === "X") w.push("Göransson-Sandvikens studerandestipendium: kontrollera kandidatuppsats och studiemål");
+export function tickWarnings(values: Values): Message[] {
+  const w: Message[] = [];
+  if (values.fortsattning_bilaga === "X") w.push(msg("import-log-warning-textContinuesInAttachment"));
+  if (values.stip_goransson_sandviken_stud === "X") w.push(msg("import-log-warning-checkGoranssonSandvikenThesis"));
   return w;
 }

@@ -22,6 +22,7 @@
 import * as pdfjs from "pdfjs-dist";
 import pdfWorkerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import zxingWasmUrl from "zxing-wasm/reader/zxing_reader.wasm?url";
+import { CATALOGS } from "../locales/catalogs";
 import type { AllPorts } from "../kernel/ports";
 import { TauriFileSystem } from "../adapters/tauri/TauriFileSystem";
 import { ReadExcelFileSpreadsheetReader } from "../adapters/read-excel-file/ReadExcelFileSpreadsheetReader";
@@ -55,6 +56,7 @@ export function createTauriPorts(): AllPorts {
     rasterizer: new PdfJsRasterizer(getDocument, createBrowserCanvas as unknown as CreateCanvas),
     signatures: new PkijsSignatureInspector(),
     workbooks: new ExcelJsReviewWorkbookStore(),
+    texts: CATALOGS,
     scans: {
       rectifier: new OpenCvScanRectifier(loadOpenCvFromPackage),
       qr: new ZxingQrReader({ wasmUrl: zxingWasmUrl }),

@@ -21,6 +21,10 @@ describe("translate", () => {
     const m = msg("import-log-warning-signature", { name: "Bo", status: msg("import-workbook-text-signatureInvalid") });
     expect(translate(catalog, m)).toBe("signature by Bo: INVALID");
   });
+  it("joins lists with a semicolon", () => {
+    const m = msg("import-log-warning-signature", { name: ["a", msg("import-workbook-text-signatureInvalid")], status: "x" });
+    expect(translate(catalog, m)).toBe("signature by a; INVALID: x");
+  });
   it("shows the key for a missing text and keeps unknown placeholders", () => {
     expect(translate(catalog, "build-main-button-missing")).toBe("build-main-button-missing");
     expect(translate(catalog, "common-dialog-error-fileOpen")).toBe("{file} is open. Close it and try again.");

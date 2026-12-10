@@ -16,6 +16,7 @@
 import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { dirname, join, sep } from "node:path";
+import { CATALOGS } from "../locales/catalogs";
 import type { AllPorts, BuildPorts, ImportPorts } from "../kernel/ports";
 import { NodeFileSystem } from "../adapters/node/NodeFileSystem";
 import { NodeImageDecoder } from "../adapters/node/NodeImageDecoder";
@@ -63,6 +64,7 @@ export async function createNodeImportPorts(): Promise<ImportPorts> {
     rasterizer: new PdfJsRasterizer(pdfjs.getDocument, createCanvas as unknown as CreateCanvas, pdfjsParams),
     signatures: new PkijsSignatureInspector(),
     workbooks: new ExcelJsReviewWorkbookStore(),
+    texts: CATALOGS,
     scans: {
       rectifier: new OpenCvScanRectifier(loadOpenCvWithRequire),
       qr: new ZxingQrReader({ wasmBinary: wasm.buffer.slice(wasm.byteOffset, wasm.byteOffset + wasm.byteLength) as ArrayBuffer }),
