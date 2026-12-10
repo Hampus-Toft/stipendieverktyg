@@ -1,0 +1,40 @@
+name: 🔧 Improvement / refactoring
+description: Make existing code cleaner, safer, faster or easier to maintain, without changing what the app does.
+title: "[Improvement]: "
+labels: ["type: refactor"]
+body:
+  - type: textarea
+    id: current
+    attributes:
+      label: What is wrong with the current code?
+      description: Link the file(s) and explain the cost, e.g. hard to read, duplicated, slow, risky to change.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: Keep it to one topic. If it is large, list the separate PRs it can be split into.
+    validations:
+      required: true
+  - type: textarea
+    id: safety
+    attributes:
+      label: How do we know nothing broke?
+      description: Which existing tests cover this code, and which tests need to be added first?
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      multiple: true
+      options:
+        - build-forms
+        - import
+        - scan
+        - review-workbook
+        - ui
+        - architecture
+        - ci-release
+        - tests
