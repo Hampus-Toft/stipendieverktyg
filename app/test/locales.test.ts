@@ -16,7 +16,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 import { CATALOGS } from "../src/locales/catalogs";
-import { KEY_PATTERN, placeholdersOf } from "../src/kernel/i18n/messages";
+import { KEY_PART, KEY_PATTERN, placeholdersOf } from "../src/kernel/i18n/messages";
 
 const ROOT = join(__dirname, "..");
 const PROCEDURES = ["project", "build", "import", "scan", "settings", "common"];
@@ -33,7 +33,7 @@ function files(dir: string, ext: string[]): string[] {
 /** Every key the code names, with the files that name it. */
 function keysInCode(): Map<string, string[]> {
   const sources = [...files(join(ROOT, "src"), [".ts"]), ...files(join(ROOT, "scripts"), [".ts"]), join(ROOT, "index.html")];
-  const re = new RegExp(`["']((?:${PROCEDURES.join("|")})-[a-z][a-zA-Z0-9]*-[a-z][a-zA-Z0-9]*-[a-z][a-zA-Z0-9]*)["']`, "g");
+  const re = new RegExp(`["']((?:${PROCEDURES.join("|")})(?:-${KEY_PART}){3})["']`, "g");
   const found = new Map<string, string[]>();
   for (const f of sources) {
     const code = readFileSync(f, "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");

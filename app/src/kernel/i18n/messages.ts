@@ -54,13 +54,21 @@ export type Catalogs = Readonly<Record<Language, Catalog>>;
 export type Translate = (message: Message | string) => string;
 
 /**
- * What every key looks like: `<procedure>-<window>-<element>-<name>`.
+ * What one part of a key looks like: ASCII letters and digits in camelCase,
+ * starting with a lower-case letter. A regular-expression source, so it can be
+ * reused inside larger patterns.
+ */
+export const KEY_PART = "[a-z][a-zA-Z0-9]*";
+
+/**
+ * What every key looks like: `<procedure>-<window>-<element>-<name>`, four
+ * {@link KEY_PART}s joined by `-`.
  * @example
  * ```ts
  * KEY_PATTERN.test("build-main-button-buildForms"); // true
  * ```
  */
-export const KEY_PATTERN = /^[a-z][a-zA-Z0-9]*-[a-z][a-zA-Z0-9]*-[a-z][a-zA-Z0-9]*-[a-z][a-zA-Z0-9]*$/;
+export const KEY_PATTERN = new RegExp(`^${KEY_PART}(?:-${KEY_PART}){3}$`);
 
 /** Placeholders in a text: `{name}`. */
 const PLACEHOLDER = /\{([a-zA-Z0-9_]+)\}/g;
