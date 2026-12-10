@@ -1,6 +1,6 @@
 # Runs the type checker and all tests on every push and pull request.
-# The tests include parity checks against the original Python tool, the port
-# contract tests, the architecture rules and the paper-scan end-to-end test.
+# The tests include the port contract tests, the architecture rules and the
+# paper-scan end-to-end test.
 name: CI
 
 on:

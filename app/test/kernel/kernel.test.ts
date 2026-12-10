@@ -2,8 +2,8 @@
  * # Kernel unit tests — Test
  *
  * **What it checks:** the kernel's rules one by one: personal numbers, name
- * matching, signature verdicts, file classification, answer reading, Python
- * compatibility helpers, word wrap, placeholders, paths, definitions validation,
+ * matching, signature verdicts, file classification, answer reading, the
+ * version-code helpers, word wrap, placeholders, paths, definitions validation,
  * and a whole build run.
  *
  * **Why no libraries:** ports are replaced by the in-memory fakes in `fakes.ts`,

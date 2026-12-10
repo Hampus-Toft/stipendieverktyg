@@ -9,8 +9,7 @@
  *
  * **Why it exists:** it is the "memory" shared by the two halves of the program.
  * Old entries are never deleted, so forms handed out before a redesign can
- * still be read. The format is the same as in the original Python tool, so
- * either tool can read the other's index.
+ * still be read. Add only optional keys, so older entries still load.
  *
  * **What you will find here:** {@link TemplateEntry}, {@link TemplateIndex},
  * {@link FieldPlacement}, {@link ScanMarkInfo}, and the footer code helpers
