@@ -24,6 +24,8 @@ import { importTerm, type ImportResult } from "../kernel/import/importTerm";
 import { createProject } from "../kernel/project/createProject";
 import { UserError } from "../kernel/model/errors";
 import type { Reporter } from "../kernel/ports";
+import { DEFAULT_LANGUAGE, isLanguage, translator } from "../kernel/i18n/messages";
+import { CATALOGS } from "../locales/catalogs";
 import { loadSetting, saveSetting } from "./settings";
 
 /** The app's adapters. */
@@ -34,6 +36,11 @@ const projectPath = $("project-path");
 const buildButton = $<HTMLButtonElement>("build");
 const importButton = $<HTMLButtonElement>("import");
 const log = $("log");
+/** The chosen language, remembered between runs (Swedish unless changed). */
+const savedLanguage = loadSetting("language");
+const language = isLanguage(savedLanguage) ? savedLanguage : DEFAULT_LANGUAGE;
+/** Translates messages into the chosen language. */
+const t = translator(CATALOGS[language]);
 /** The chosen project folder, remembered between runs. */
 let projectDir: string | null = loadSetting("projectDir");
 
@@ -76,7 +83,7 @@ async function run(target: HTMLElement, action: () => Promise<string>) {
   try {
     target.innerHTML = await action();
   } catch (e) {
-    const message = e instanceof UserError ? e.message : `Ett oväntat fel inträffade:\n${(e as Error)?.message ?? e}`;
+    const message = e instanceof UserError ? e.toText(t) : `Ett oväntat fel inträffade:\n${(e as Error)?.message ?? e}`;
     target.innerHTML = `<div class="error">${escapeHtml(message)}</div>`;
     appendLog(message);
   } finally {

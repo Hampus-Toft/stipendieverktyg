@@ -180,9 +180,11 @@ stipendieverktyg/                   the repository
 │  │  │  ├─ project/                folder/file names; the "create project" use case
 │  │  │  ├─ build/                  the "build forms" use case and its rules
 │  │  │  ├─ import/                 the "import applications" use case and its rules
+│  │  │  ├─ i18n/                   messages (key + values) and translate(); no texts of its own
 │  │  │  └─ util/                   small path and picture helpers
 │  │  ├─ adapters/<library>/        one folder per library (+ shared/ for helpers several adapters share)
 │  │  ├─ composition/               tauri.ts (app) and node.ts (command line, tests)
+│  │  ├─ locales/                   en.json (source language) and sv.json: every text the user sees
 │  │  └─ ui/                        the app window's code (index.html is in app/)
 │  ├─ src-tauri/                    the native shell (Rust): opens the window; file, folder-dialog and folder-memory plugins
 │  ├─ resources/                    the starter blankettdefinitioner.xlsx shipped with the app
@@ -425,6 +427,18 @@ other's index. Types: `app/src/kernel/model/template.ts`.
   automatically; handwriting is not (it is too unreliable). Those fields are
   listed for manual entry.
 - **Scan marks never move fields**, so turning them on did not change any version code.
+- **English is the source language; texts live in translation files.** The code
+  is English and ASCII only. Every text the user sees (window, log, warnings,
+  error messages, review workbook) is written in English in
+  `app/src/locales/en.json` and translated in `sv.json`. The code names a text
+  only by its key, `<procedure>-<window>-<element>-<name>` (for example
+  `build-main-button-buildForms`). The kernel returns messages (a key and values);
+  the window, the command line and the workbook writer translate them at the very
+  end with `kernel/i18n/messages.ts`. No i18n library is needed for two
+  languages. Swedish stays the default; `test/locales.test.ts` keeps the two files
+  in step. Reason: characters outside ASCII cause encoding errors, a maintainer
+  who does not read Swedish can still read the code, and the app can be offered
+  in English.
 - **Folders outside the home folder** (other drives, network shares) work: a
   folder picked in the dialog is granted to the app and remembered between runs
   (Tauri `persisted-scope` plugin).
