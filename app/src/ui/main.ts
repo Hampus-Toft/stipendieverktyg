@@ -7,11 +7,15 @@
  *
  * **Design:** deliberately thin. Each button calls one use case from the kernel
  * (`createProject`, `buildForms`, `importTerm`) with the app's ports and shows
- * the result. No business rules live here. All texts are in Swedish, for the
- * nation's volunteers.
+ * the result. No business rules live here.
+ *
+ * **Texts:** the window names every text by its key (`data-i18n` attributes in
+ * `index.html`, keys in this file) and shows it in the chosen language, Swedish
+ * unless the user picks English in the header. Back-quoted words in a text
+ * (`` `blanketter` ``) are shown as code.
  *
  * **Error handling:** a `UserError` (something the user can fix) is shown as is;
- * anything else is shown as "Ett oväntat fel inträffade" plus details, and also
+ * anything else is shown as "An unexpected error occurred" plus details, and also
  * written to the log.
  *
  * @packageDocumentation
@@ -24,7 +28,7 @@ import { importTerm, type ImportResult } from "../kernel/import/importTerm";
 import { createProject } from "../kernel/project/createProject";
 import { UserError } from "../kernel/model/errors";
 import type { Reporter } from "../kernel/ports";
-import { DEFAULT_LANGUAGE, isLanguage, translator } from "../kernel/i18n/messages";
+import { DEFAULT_LANGUAGE, isLanguage, msg, translator, type Message } from "../kernel/i18n/messages";
 import { CATALOGS } from "../locales/catalogs";
 import { loadSetting, saveSetting } from "./settings";
 
@@ -35,6 +39,7 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
 const projectPath = $("project-path");
 const buildButton = $<HTMLButtonElement>("build");
 const importButton = $<HTMLButtonElement>("import");
+const languageSelect = $<HTMLSelectElement>("language");
 const log = $("log");
 /** The chosen language, remembered between runs (Swedish unless changed). */
 const savedLanguage = loadSetting("language");
@@ -46,8 +51,8 @@ let projectDir: string | null = loadSetting("projectDir");
 
 /** Shows progress messages in the log box. */
 const reporter: Reporter = {
-  info: (m) => appendLog(m),
-  warn: (m) => appendLog("! " + m),
+  info: (m) => appendLog(t(m)),
+  warn: (m) => appendLog("! " + t(m)),
 };
 
 /** Adds a line to the log box. */
@@ -61,17 +66,33 @@ function escapeHtml(s: string): string {
   return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 }
 
+/** A translated text as HTML: escaped, with back-quoted words shown as code. */
+function html(m: Message | string): string {
+  return escapeHtml(t(m)).replace(/`([^`]+)`/g, "<code>$1</code>");
+}
+
+/** Fills every element marked with `data-i18n` with its text in the chosen language. */
+function applyTexts() {
+  document.documentElement.lang = language;
+  for (const el of document.querySelectorAll<HTMLElement>("[data-i18n]")) {
+    const key = el.dataset.i18n!;
+    if (el.tagName === "TITLE") el.textContent = t(msg(key));
+    else el.innerHTML = html(msg(key));
+  }
+  languageSelect.value = language;
+}
+
 /** Shows the project folder and enables the buttons that need one. */
 function showProject() {
-  projectPath.textContent = projectDir ?? "Ingen mapp vald";
+  projectPath.textContent = projectDir ?? t(msg("project-main-text-noFolderChosen"));
   buildButton.disabled = !projectDir;
   importButton.disabled = !projectDir;
 }
 
 /** Opens the system's folder dialog. Returns `null` if the user cancels. */
-async function chooseFolder(title: string): Promise<string | null> {
+async function chooseFolder(title: Message): Promise<string | null> {
   // recursive: grants access to everything inside the picked folder (persisted by the persisted-scope plugin)
-  const picked = await open({ directory: true, multiple: false, recursive: true, title });
+  const picked = await open({ directory: true, multiple: false, recursive: true, title: t(title) });
   return typeof picked === "string" ? picked : null;
 }
 
@@ -79,11 +100,13 @@ async function chooseFolder(title: string): Promise<string | null> {
 async function run(target: HTMLElement, action: () => Promise<string>) {
   const buttons = [...document.querySelectorAll("button")];
   buttons.forEach((b) => (b.disabled = true));
-  target.innerHTML = "<em>Arbetar…</em>";
+  target.innerHTML = `<em>${html(msg("common-main-text-working"))}</em>`;
   try {
     target.innerHTML = await action();
   } catch (e) {
-    const message = e instanceof UserError ? e.toText(t) : `Ett oväntat fel inträffade:\n${(e as Error)?.message ?? e}`;
+    const message = e instanceof UserError
+      ? e.toText(t)
+      : t(msg("common-dialog-error-unexpected", { details: String((e as Error)?.message ?? e) }));
     target.innerHTML = `<div class="error">${escapeHtml(message)}</div>`;
     appendLog(message);
   } finally {
@@ -94,25 +117,34 @@ async function run(target: HTMLElement, action: () => Promise<string>) {
 
 /** The build result as HTML: one row per created PDF, then any notes. */
 function renderBuild(report: BuildReport): string {
-  const rows = report.built.map((b) => `<tr><td>${escapeHtml(b.file)}</td><td>${b.pages} sid</td><td>version ${b.hash}</td></tr>`).join("");
+  const rows = report.built
+    .map((b) => `<tr><td>${escapeHtml(b.file)}</td><td>${html(msg("build-main-text-pageCount", { pages: b.pages }))}</td>`
+      + `<td>${html(msg("build-main-text-version", { hash: b.hash }))}</td></tr>`)
+    .join("");
   const warnings = report.warnings.length
-    ? `<p><strong>Observera:</strong></p><ul>${report.warnings.map((w) => `<li>${escapeHtml(w)}</li>`).join("")}</ul>`
+    ? `<p><strong>${html(msg("build-main-heading-notes"))}</strong></p><ul>${report.warnings.map((w) => `<li>${html(w)}</li>`).join("")}</ul>`
     : "";
-  return `<p>${report.built.length} blanketter skapade i mappen <code>blanketter</code>.</p><table>${rows}</table>${warnings}`;
+  return `<p>${html(msg("build-main-text-formsBuilt", { count: report.built.length }))}</p><table>${rows}</table>${warnings}`;
 }
 
 /** The import result as HTML: one row per applicant with forms and warnings. */
 function renderImport(res: ImportResult): string {
   const rows = res.applicants
-    .map((a) => `<tr><td>${escapeHtml(a.folder)}</td><td>${escapeHtml(a.forms.join(", ") || "–")}</td>`
-      + `<td class="${a.warnings.length ? "warn" : "ok"}">${a.warnings.map(escapeHtml).join("<br>") || "Inga varningar"}</td></tr>`)
+    .map((a) => `<tr><td>${escapeHtml(a.folder)}</td><td>${escapeHtml(a.forms.map(t).join(", ") || "-")}</td>`
+      + `<td class="${a.warnings.length ? "warn" : "ok"}">${a.warnings.map((w) => escapeHtml(t(w))).join("<br>") || html(msg("import-main-text-noWarnings"))}</td></tr>`)
     .join("");
-  return `<p>Klart. Resultatet finns i <code>${escapeHtml(res.workbookPath)}</code></p>`
-    + `<table><tr><th>Sökande</th><th>Blanketter</th><th>Varningar</th></tr>${rows}</table>`;
+  return `<p>${html(msg("import-main-text-done", { path: res.workbookPath }))}</p>`
+    + `<table><tr><th>${html(msg("import-main-column-applicant"))}</th><th>${html(msg("import-main-column-forms"))}</th>`
+    + `<th>${html(msg("import-main-column-warnings"))}</th></tr>${rows}</table>`;
 }
 
+languageSelect.addEventListener("change", () => {
+  saveSetting("language", languageSelect.value);
+  location.reload();
+});
+
 $("choose-project").addEventListener("click", async () => {
-  const dir = await chooseFolder("Välj projektmappen (där blankettdefinitioner.xlsx finns)");
+  const dir = await chooseFolder(msg("project-dialog-heading-chooseProjectFolder"));
   if (!dir) return;
   projectDir = dir;
   saveSetting("projectDir", dir);
@@ -121,19 +153,19 @@ $("choose-project").addEventListener("click", async () => {
 
 $("create-project").addEventListener("click", () =>
   run($("build-result"), async () => {
-    const dir = await chooseFolder("Välj en tom mapp för det nya projektet");
+    const dir = await chooseFolder(msg("project-dialog-heading-chooseEmptyFolder"));
     if (!dir) return "";
     const template = new Uint8Array(await (await fetch(templateUrl)).arrayBuffer());
     const file = await createProject(ports.fs, dir, template);
     projectDir = dir;
     saveSetting("projectDir", dir);
-    return `<p>Skapade <code>${escapeHtml(file)}</code>. Öppna den i Excel, anpassa texterna, spara och tryck sedan <em>Bygg blanketter</em>.</p>`;
+    return `<p>${html(msg("project-main-text-projectCreated", { file, button: msg("build-main-button-buildForms") }))}</p>`;
   }),
 );
 
 buildButton.addEventListener("click", () =>
   run($("build-result"), async () => {
-    appendLog("Bygger blanketter…");
+    appendLog(t(msg("build-log-text-building")));
     const scanMarks = $<HTMLInputElement>("scan-marks").checked;
     return renderBuild(await buildForms(ports, projectDir!, { scanMarks, reporter }));
   }),
@@ -141,11 +173,12 @@ buildButton.addEventListener("click", () =>
 
 importButton.addEventListener("click", () =>
   run($("import-result"), async () => {
-    const termDir = await chooseFolder("Välj terminsmappen (t.ex. HT26)");
+    const termDir = await chooseFolder(msg("import-dialog-heading-chooseTermFolder"));
     if (!termDir) return "";
-    appendLog(`Läser in ${termDir}…`);
+    appendLog(t(msg("import-log-text-reading", { folder: termDir })));
     return renderImport(await importTerm(ports, { termDir, projectDir: projectDir!, reporter }));
   }),
 );
 
+applyTexts();
 showProject();

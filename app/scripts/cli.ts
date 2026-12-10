@@ -12,6 +12,7 @@
  * npm run cli -- build  <project-folder> [--no-scan-marks]
  * npm run cli -- import <term-folder> --templates <project-folder>
  * ```
+ * Add `--lang en` at the end for English output (Swedish is the default).
  *
  * @packageDocumentation
  */
@@ -20,7 +21,7 @@ import { UserError } from "../src/kernel/model/errors";
 import type { Reporter } from "../src/kernel/ports";
 import { createNodeBuildPorts, createNodePorts } from "../src/composition/node";
 import { createProject } from "../src/kernel/project/createProject";
-import { DEFAULT_LANGUAGE, isLanguage, translator } from "../src/kernel/i18n/messages";
+import { DEFAULT_LANGUAGE, isLanguage, msg, translator } from "../src/kernel/i18n/messages";
 import { CATALOGS } from "../src/locales/catalogs";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -33,8 +34,8 @@ const t = translator(CATALOGS[language]);
 
 /** Prints progress to the terminal. */
 const reporter: Reporter = {
-  info: (m) => console.log("  " + m),
-  warn: (m) => console.log("  ! " + m),
+  info: (m) => console.log("  " + t(m)),
+  warn: (m) => console.log("  ! " + t(m)),
 };
 
 /** Runs the command given on the command line. */
@@ -42,18 +43,19 @@ async function main() {
   const [cmd, target, ...rest] = process.argv.slice(2);
   if (cmd === "create" && target) {
     const template = new Uint8Array(await readFile(join(import.meta.dirname, "..", "resources", "blankettdefinitioner.xlsx")));
-    console.log("Skapade " + (await createProject(createNodeBuildPorts().fs, target, template)));
+    console.log(t(msg("project-cli-text-created", { file: await createProject(createNodeBuildPorts().fs, target, template) })));
   } else if (cmd === "build" && target) {
-    console.log("Byggda blanketter (mappen blanketter):");
+    console.log(t(msg("build-cli-heading-builtForms")));
     await buildForms(createNodeBuildPorts(), target, { reporter, scanMarks: !rest.includes("--no-scan-marks") });
   } else if (cmd === "import" && target) {
     const { importTerm } = await import("../src/kernel/import/importTerm");
     const i = rest.indexOf("--templates");
     const projectDir = i >= 0 ? rest[i + 1] : process.cwd();
     const res = await importTerm(await createNodePorts(), { termDir: target, projectDir, reporter });
-    console.log(`\nKlart: ${res.workbookPath}`);
+    console.log("\n" + t(msg("import-cli-text-done", { path: res.workbookPath })));
   } else {
-    console.log("Usage: cli create <folder> | cli build <project-folder> [--no-scan-marks] | cli import <term-folder> --templates <project-folder>");
+    console.log("Usage: cli create <folder> | cli build <project-folder> [--no-scan-marks] | cli import <term-folder> --templates <project-folder>"
+      + "  (add --lang en for English)");
     process.exit(2);
   }
 }
