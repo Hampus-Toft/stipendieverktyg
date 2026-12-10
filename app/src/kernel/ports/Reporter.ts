@@ -14,11 +14,12 @@
  *
  * @packageDocumentation
  */
+import type { Message } from "../i18n/messages";
 
-/** Receives progress messages. */
+/** Receives progress messages, still to be translated (see `kernel/i18n/messages.ts`). */
 export interface Reporter {
   /** Ordinary progress. */
-  info(message: string): void;
+  info(message: Message | string): void;
   /** Something the user should notice. */
-  warn(message: string): void;
+  warn(message: Message | string): void;
 }
