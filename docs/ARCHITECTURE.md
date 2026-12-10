@@ -180,9 +180,11 @@ stipendieverktyg/                   the repository
 │  │  │  ├─ project/                folder/file names; the "create project" use case
 │  │  │  ├─ build/                  the "build forms" use case and its rules
 │  │  │  ├─ import/                 the "import applications" use case and its rules
+│  │  │  ├─ i18n/                   messages (key + values) and translate(); no texts of its own (ADR 0004)
 │  │  │  └─ util/                   small path and picture helpers
 │  │  ├─ adapters/<library>/        one folder per library (+ shared/ for helpers several adapters share)
 │  │  ├─ composition/               tauri.ts (app) and node.ts (command line, tests)
+│  │  ├─ locales/                   en.json (source language) and sv.json: every text the user sees
 │  │  └─ ui/                        the app window's code (index.html is in app/)
 │  ├─ src-tauri/                    the native shell (Rust): opens the window; file, folder-dialog and folder-memory plugins
 │  ├─ resources/                    the starter blankettdefinitioner.xlsx shipped with the app

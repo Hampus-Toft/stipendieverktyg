@@ -13,25 +13,48 @@
  *
  * @packageDocumentation
  */
+import type { Message, Translate } from "../i18n/messages";
 
 /**
- * A problem the user can fix. Its message is shown exactly as written, so it
- * must be understandable without technical knowledge (and is written in Swedish,
- * like the rest of the user interface).
+ * A problem the user can fix. Its text is shown exactly as written, so it must
+ * be understandable without technical knowledge. It is given as a
+ * {@link Message} (a catalog key and values), which the window or command line
+ * translates into the chosen language.
  */
 export class UserError extends Error {
-  /** @param message - What went wrong and what to do about it, in Swedish. */
-  constructor(message: string) {
-    super(message);
+  /** What went wrong and what to do about it, still to be translated. */
+  readonly text: Message | string;
+  /** Further lines shown under the text, e.g. one per mistake in the definitions. */
+  readonly details: readonly (Message | string)[];
+
+  /**
+   * @param text - What went wrong and what to do about it.
+   * @param details - Further lines, e.g. one per mistake found.
+   */
+  constructor(text: Message | string, details: readonly (Message | string)[] = []) {
+    super(typeof text === "string" ? text : `${text.key} ${JSON.stringify(text.params ?? {})}`);
     this.name = "UserError";
+    this.text = text;
+    this.details = details;
+  }
+
+  /**
+   * The whole message in one language: the text, then each detail on its own line.
+   * @param t - Translates into the chosen language.
+   */
+  toText(t: Translate): string {
+    return [t(this.text), ...this.details.map((d) => "  - " + t(d))].join("\n");
   }
 }
 
 /** A mistake in `blankettdefinitioner.xlsx`, for example an unknown row type. */
 export class DefinitionError extends UserError {
-  /** @param message - Which sheet and row is wrong, and why. */
-  constructor(message: string) {
-    super(message);
+  /**
+   * @param text - Which sheet and row is wrong, and why.
+   * @param details - One line per mistake, when there are several.
+   */
+  constructor(text: Message | string, details: readonly (Message | string)[] = []) {
+    super(text, details);
     this.name = "DefinitionError";
   }
 }

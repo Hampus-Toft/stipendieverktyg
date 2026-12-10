@@ -20,8 +20,13 @@ import { UserError } from "../src/kernel/model/errors";
 import type { Reporter } from "../src/kernel/ports";
 import { createNodeBuildPorts, createNodePorts } from "../src/composition/node";
 import { createProject } from "../src/kernel/project/createProject";
+import { DEFAULT_LANGUAGE, translator } from "../src/kernel/i18n/messages";
+import { CATALOGS } from "../src/locales/catalogs";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+
+/** Translates messages into the default language (Swedish). */
+const t = translator(CATALOGS[DEFAULT_LANGUAGE]);
 
 /** Prints progress to the terminal. */
 const reporter: Reporter = {
@@ -52,7 +57,7 @@ async function main() {
 
 main().catch((e) => {
   if (e instanceof UserError) {
-    console.error("\n" + e.message + "\n");
+    console.error("\n" + e.toText(t) + "\n");
     process.exit(1);
   }
   throw e;
