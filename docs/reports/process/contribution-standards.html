@@ -292,7 +292,7 @@ pre .cm{color:#8fbf7f}
     <li><b>Every pull request does one thing</b> and is small enough to review in one sitting (aim for under 200 changed lines, excluding tests and generated files).</li>
     <li><b>Everyone works against <code>main</code></b> with short-lived branches that live for hours or a few days. <code>main</code> is protected: changes arrive only through pull requests that pass CI.</li>
     <li><b>A feature that needs several pull requests starts with a feature toggle</b>, off by default, so each later piece can be merged and reviewed on its own without the app showing half a feature.</li>
-    <li>The matching files are added in this branch: <code>.github/ISSUE_TEMPLATE/*</code>, <code>.github/pull_request_template.md</code>, <code>.github/labels.yml</code> and <code>CONTRIBUTING.md</code>.</li>
+    <li>The matching files are added in this branch: <code>.github/ISSUE_TEMPLATE/*</code>, <code>.github/pull_request_template.md</code> and <code>CONTRIBUTING.md</code>.</li>
   </ol>
 </section>
 
@@ -355,7 +355,7 @@ pre .cm{color:#8fbf7f}
 
 <section class="doc" id="labels"><h2>Labels</h2>
 <p class="sec-level"><span class="difficulty" data-level="1" aria-label="Difficulty 1 of 5"><i></i><i></i><i></i><i></i><i></i><b>Difficulty 1/5</b></span></p><div class="eli5"><b>In plain words</b>Labels are like the coloured tabs in a binder: one tab says what kind of paper it is, one says which subject, one says whether it is done.</div>
-<p><b>What.</b> A small, fixed set of labels in three prefixed groups, defined in <code>.github/labels.yml</code> so they can be recreated in a new repository. Each issue gets exactly one <code>type:</code> label, at least one <code>area:</code> label, and a <code>status:</code> label while it is not yet being worked on.</p>
+<p><b>What.</b> A small, fixed set of labels in three prefixed groups, kept only in GitHub's labels page, so there is no second copy in the repository that can go out of date. Each issue gets exactly one <code>type:</code> label, at least one <code>area:</code> label, and a <code>status:</code> label while it is not yet being worked on.</p>
 <p><b>Why.</b> Prefixes make the purpose of a label obvious and let GitHub's filter (<code>label:"type: bug" label:"area: import"</code>) answer questions like "what is broken in importing?". The repository is owned by a personal account, so GitHub's organisation-level <i>issue types</i> are not available; type labels do the same job.</p>
 <div class="scroll"><table class="t">
   <tr><th>Group</th><th>Labels</th><th>Meaning</th></tr>
@@ -682,15 +682,14 @@ const readable = features.has("wordImport")
   <tr><td><code>.github/ISSUE_TEMPLATE/improvement.yml</code></td><td>Improvement / refactoring form.</td></tr>
   <tr><td><code>.github/ISSUE_TEMPLATE/documentation.yml</code></td><td>Documentation form.</td></tr>
   <tr><td><code>.github/ISSUE_TEMPLATE/config.yml</code></td><td>Turns off blank issues; links to private security reporting.</td></tr>
-  <tr><td><code>.github/labels.yml</code></td><td>The label set from section 3, with colours and descriptions. Creation commands are in <code>CONTRIBUTING.md</code>.</td></tr>
-</table></div>
-<p>The labels must exist in the repository for the issue forms to apply them. They can be created once with the <code>gh</code> commands listed in <code>CONTRIBUTING.md</code>.</p>
+  </table></div>
+<p>The labels must exist in GitHub for the issue forms to apply them. The owner creates them once on the repository's labels page; GitHub is then the only place they are defined.</p>
 </section>
 
 <section class="doc" id="rollout"><h2>Rollout</h2>
 <ol>
   <li>Merge the templates and <code>CONTRIBUTING.md</code> (this branch).</li>
-  <li>Create the labels (one-time, commands in <code>CONTRIBUTING.md</code>).</li>
+  <li>Create the labels once on the repository's labels page (names and colours in section 3).</li>
   <li>Turn on the repository settings in section 8 (one-time, by the owner).</li>
   <li>Small CI PRs from section 8, one at a time.</li>
   <li>Add the toggle registry with the first feature that needs it, not before. A registry with no toggles is code without a user.</li>

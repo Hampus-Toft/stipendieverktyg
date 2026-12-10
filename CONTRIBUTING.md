@@ -20,7 +20,8 @@ Pick the matching form when you open an issue: bug, feature, improvement or
 documentation. Describe the problem before the solution. One problem per issue.
 
 Labels: one `type:`, at least one `area:`, and a `status:` until work starts.
-The full list is in [`.github/labels.yml`](.github/labels.yml).
+The labels themselves are kept only in GitHub, so there is no copy to go out of date:
+see [the repository's labels page](https://github.com/Hampus-Toft/stipendieverktyg/labels).
 
 ## 2. Work on a short-lived branch from `main`
 
@@ -78,37 +79,3 @@ first in English in `app/src/locales/en.json` and translated in
 Reviewers check: one topic, tests, architecture rules, unfinished work behind a
 toggle, readable for a first-year student, user-facing texts as translation keys, no personal
 data. Mark optional comments with `nit:` or `suggestion:`.
-
-## One-time setup for maintainers
-
-Create the labels (needs the GitHub CLI, run from the repository root):
-
-```bash
-gh label create "type: bug" --color d73a4a --description "The app does something wrong" --force
-gh label create "type: feature" --color a2eeef --description "New behaviour" --force
-gh label create "type: refactor" --color c5def5 --description "Cleaner code, same behaviour" --force
-gh label create "type: docs" --color 0075ca --description "Documentation only" --force
-gh label create "type: chore" --color fef2c0 --description "Build, CI, tooling" --force
-gh label create "type: dependencies" --color 0366d6 --description "Dependency updates" --force
-gh label create "type: security" --color b60205 --description "Fix for a vulnerability (report privately first)" --force
-gh label create "area: build-forms" --color bfd4f2 --description "Building the fillable PDF forms" --force
-gh label create "area: import" --color bfd4f2 --description "Reading submitted applications" --force
-gh label create "area: scan" --color bfd4f2 --description "Paper scans and photos" --force
-gh label create "area: review-workbook" --color bfd4f2 --description "The Excel review workbook" --force
-gh label create "area: ui" --color bfd4f2 --description "The app window" --force
-gh label create "area: architecture" --color bfd4f2 --description "Ports, adapters, composition roots" --force
-gh label create "area: ci-release" --color bfd4f2 --description "CI, releases, installers" --force
-gh label create "status: needs triage" --color ededed --description "Not looked at yet" --force
-gh label create "status: needs info" --color d4c5f9 --description "Waiting for the reporter" --force
-gh label create "status: ready" --color 0e8a16 --description "Understood and accepted; anyone may pick it up" --force
-gh label create "status: blocked" --color e99695 --description "Waiting on something else" --force
-gh label create "good first issue" --color 7057ff --description "Good for a new contributor" --force
-gh label create "help wanted" --color 008672 --description "Extra attention is needed" --force
-gh label create "feature-toggle" --color f9d0c4 --description "Work behind a feature toggle, including its removal" --force
-gh label create "breaking change" --color fbca04 --description "Old forms or project folders stop working" --force
-```
-
-Repository settings (section 8 of the contribution standards report): protect
-`main` with a ruleset (pull request required, CI `test` check required, linear
-history, no force pushes), allow squash merge only, delete branches after merge,
-and turn on private vulnerability reporting.
