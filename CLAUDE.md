@@ -6,9 +6,12 @@ forms from `blankettdefinitioner.xlsx` and **imports** submitted applications
 (digital, eduSign-signed, or scanned/photographed paper) into `ansokningar.xlsx`.
 Full explanation: `docs/ARCHITECTURE.md`. Read it before any non-trivial change.
 
-The app lives in `app/`. Everything else at the root (`verktyg/`, `*.bat`,
-`LÄS MIG.html`, `blanketter/`, `mallar/`, `exempel/`) is the original Python
-prototype, kept for reference. Do not modify it.
+The app lives in `app/`. At the root, `blankettdefinitioner.xlsx`, `blanketter/`,
+`mallar/` and `exempel/` are the nation's form definitions, published forms,
+template archive and samples. Do not modify them by hand.
+
+The app was ported from a Python prototype. The prototype has been removed from
+the tree; it is still in git history (`git show 1ea6255:verktyg/bygg.py`).
 
 ## Commands (run in `app/`)
 
@@ -119,8 +122,10 @@ replaced by rewriting one adapter.
 `app/test/fixtures/`: `blankettdefinitioner.xlsx`, sample applications in
 `exempel/HT26/inkommet/` (signed and flattened, unsigned, missing witness,
 misspelled witness, overflow, invalid personnummer), and the Python reference
-output in `reference/`. Regenerate the references only with the Python prototype
-(`python verktyg/bygg.py`, `python verktyg/importera.py <term>`), never from this app.
+output in `reference/`. The references were made by the Python prototype and are
+frozen; never regenerate them from this app. If they ever must be remade, check out
+the prototype from git history (`git checkout 1ea6255 -- verktyg`) and run
+`python verktyg/bygg.py` / `python verktyg/importera.py <term>`.
 
 ## Before you finish
 

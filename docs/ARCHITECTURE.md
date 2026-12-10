@@ -188,9 +188,8 @@ stipendieverktyg/                   the repository
 │  ├─ resources/                    the starter blankettdefinitioner.xlsx shipped with the app
 │  ├─ scripts/                      command line, UI smoke test, icon and marker-table generators
 │  └─ test/                         unit, contract, parity, architecture and end-to-end tests (+ fixtures)
-├─ verktyg/, *.bat, LÄS MIG.html    the original Python prototype (kept for reference)
 ├─ blankettdefinitioner.xlsx        the nation's form definitions
-├─ blanketter/, mallar/, exempel/   output and samples from the prototype
+├─ blanketter/, mallar/, exempel/   published forms, template archive and samples
 ├─ .github/workflows/               CI (tests on every push) and Release (installers for every OS)
 ├─ docs/ARCHITECTURE.md             this document
 ├─ README.md                        overview and a Swedish quick start for the nation
@@ -398,7 +397,9 @@ other's index. Types: `app/src/kernel/model/template.ts`.
   already be in use. The layout engine is therefore a faithful port, down to
   how reportlab wraps text and how Python formats numbers when making the
   version code (`versionHash.ts`). Parity tests compare both the forms and the
-  import results.
+  import results against frozen reference output from the prototype. The
+  prototype itself was removed from the tree once the app replaced it; it is in
+  git history at commit `1ea6255` (`verktyg/`).
 - **The kernel decides, adapters only report.** For example, the signature
   adapter reports facts (intact? covers the whole file?) and the kernel decides
   what is "OK". A new library therefore cannot silently change the rules.
