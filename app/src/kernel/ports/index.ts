@@ -19,6 +19,7 @@
  *
  * @packageDocumentation
  */
+import type { Catalogs } from "../i18n/messages";
 export type { FileSystem, DirEntry } from "./FileSystem";
 export type { SpreadsheetReader, SheetData } from "./SpreadsheetReader";
 export type { TextMetrics } from "./TextMetrics";
@@ -94,6 +95,11 @@ export interface ImportPorts {
   signatures: SignatureInspector;
   /** Opens and saves the review workbook. */
   workbooks: ReviewWorkbookStore;
+  /**
+   * The translation catalogs, for writing the review workbook in its language.
+   * Not an adapter: plain data that the composition root loads from `src/locales`.
+   */
+  texts: Catalogs;
   /** Paper copies. Optional: without it, scans and photos are only listed for manual review. */
   scans?: ScanPorts;
 }
