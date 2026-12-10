@@ -3,59 +3,51 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Stipendieverktyg</title>
+    <title data-i18n="common-main-heading-appTitle">Stipendieverktyg</title>
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="stylesheet" href="/src/ui/style.css" />
   </head>
   <body>
     <header>
-      <h1>Stipendieverktyg</h1>
-      <p>Ifyllbara blanketter för stipendieansökningar, och inläsning av inkomna ansökningar till Excel.</p>
+      <h1 data-i18n="common-main-heading-appTitle"></h1>
+      <p data-i18n="common-main-text-appIntro"></p>
     </header>
 
     <main>
       <section class="card" id="project-card">
-        <h2><span class="step">1</span> Projektmapp</h2>
-        <p class="help">
-          Mappen där <code>blankettdefinitioner.xlsx</code> finns. Där skapas också mapparna
-          <code>blanketter</code> (PDF:erna att lägga ut) och <code>mallar</code> (behövs vid inläsningen, radera inte).
-        </p>
-        <div class="path" id="project-path">Ingen mapp vald</div>
+        <h2><span class="step">1</span> <span data-i18n="project-main-heading-projectFolder"></span></h2>
+        <p class="help" data-i18n="project-main-text-projectFolderHelp"></p>
+        <div class="path" id="project-path"></div>
         <div class="buttons">
-          <button id="choose-project">Välj mapp…</button>
-          <button id="create-project" class="secondary">Skapa ny projektmapp…</button>
+          <button id="choose-project" data-i18n="project-main-button-chooseFolder"></button>
+          <button id="create-project" class="secondary" data-i18n="project-main-button-createProject"></button>
         </div>
       </section>
 
       <section class="card" id="build-card">
-        <h2><span class="step">2</span> Bygg blanketter</h2>
-        <p class="help">
-          Ändra texterna i <code>blankettdefinitioner.xlsx</code>, spara, och bygg sedan om. Alla blanketter skapas på svenska och engelska.
-        </p>
+        <h2><span class="step">2</span> <span data-i18n="build-main-heading-buildForms"></span></h2>
+        <p class="help" data-i18n="build-main-text-buildHelp"></p>
         <label class="option">
           <input type="checkbox" id="scan-marks" checked />
-          Skriv ut hörnmarkeringar och QR-kod, så att pappersblanketter kan skannas eller fotograferas och läsas in
+          <span data-i18n="build-main-label-scanMarks"></span>
         </label>
         <div class="buttons">
-          <button id="build" disabled>Bygg blanketter</button>
+          <button id="build" disabled data-i18n="build-main-button-buildForms"></button>
         </div>
         <div class="result" id="build-result"></div>
       </section>
 
       <section class="card" id="import-card">
-        <h2><span class="step">3</span> Läs in ansökningar</h2>
-        <p class="help">
-          Välj terminsmappen (t.ex. <code>HT26</code>). Den ska innehålla mappen <code>inkommet</code> med en undermapp per sökande.
-          Resultatet sparas som <code>ansokningar.xlsx</code> i terminsmappen. Det du skrivit i Excel finns kvar när du läser in igen.
-        </p>
+        <h2><span class="step">3</span> <span data-i18n="import-main-heading-importApplications"></span></h2>
+        <p class="help" data-i18n="import-main-text-importHelp"></p>
         <div class="buttons">
-          <button id="import" disabled>Välj terminsmapp och läs in…</button>
+          <button id="import" disabled data-i18n="import-main-button-chooseTermFolder"></button>
         </div>
         <div class="result" id="import-result"></div>
       </section>
 
       <section class="card log-card">
-        <h2>Logg</h2>
+        <h2 data-i18n="common-main-heading-log"></h2>
         <pre id="log" aria-live="polite"></pre>
       </section>
     </main>

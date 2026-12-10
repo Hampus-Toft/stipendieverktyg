@@ -5,6 +5,7 @@
  * through it on real sample data: create a project, build all forms, then
  * import a term that includes a photographed paper form. The Tauri bridge (how
  * the window reaches files) is replaced by a stand-in that uses a temporary folder.
+ * Finally it checks that no untranslated key is shown.
  *
  * **Why it exists:** it is the only test of the app's own wiring
  * (`composition/tauri.ts`): the browser picture decoder, pdf.js with its
@@ -145,6 +146,11 @@ async function main() {
   if (!paper?.includes("ansokan (sv, papper)")) fail(`paper form not recognised in the UI: ${paper}`);
   if (!rows.some((r) => r.startsWith("Berg_Erik") && r.includes("1 av 3 signaturer"))) fail("signature checks missing in the UI");
   if (!existsSync(join(term, "ansokningar.xlsx"))) fail("ansokningar.xlsx was not written");
+
+  // 4. every text is translated
+  const KEY = /\b(?:project|build|import|scan|settings|common)-[a-z]\w*-[a-z]\w*-[a-z]\w*\b/g;
+  const untranslated = (await page.locator("body").innerText()).match(KEY);
+  if (untranslated) fail(`untranslated keys shown: ${untranslated.join(", ")}`);
 
   const relevant = errors;
   if (relevant.length) fail("browser errors:\n" + relevant.join("\n"));
