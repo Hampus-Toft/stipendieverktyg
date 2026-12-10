@@ -1,0 +1,49 @@
+# Checks every dependency against the public lists of known security problems
+# ("advisories"). Runs on every push and pull request, and once a week, because
+# new advisories appear even when our code does not change.
+#
+# If this fails: run the same command locally (see the steps below), then follow
+# docs/explanation/decisions/0005-dependency-security-policy.md to fix it, or to
+# accept it in docs/reference/accepted-advisories.md when the policy allows.
+name: Dependency audit
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "17 6 * * 1" # Mondays 06:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  npm:
+    runs-on: ubuntu-22.04
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      # Reads package-lock.json only; nothing is installed or run.
+      # Fails on any advisory, in app and dev dependencies alike.
+      - run: npm audit --audit-level=low
+
+  cargo:
+    runs-on: ubuntu-22.04
+    defaults:
+      run:
+        working-directory: app/src-tauri
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - run: cargo install cargo-audit --locked
+      # Reads Cargo.lock for every platform. Fails on vulnerabilities;
+      # "unmaintained" notices are printed as warnings only.
+      - run: cargo audit
