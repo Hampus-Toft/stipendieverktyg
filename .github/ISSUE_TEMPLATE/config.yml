@@ -1,0 +1,6 @@
+# The issue chooser: no blank issues, and security problems go to a private report.
+blank_issues_enabled: false
+contact_links:
+  - name: 🔒 Report a security problem
+    url: https://github.com/Hampus-Toft/stipendieverktyg/security/advisories/new
+    about: Opens a private report that only the maintainers can see. Please do not open a public issue for security problems.

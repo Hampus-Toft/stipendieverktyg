@@ -1,0 +1,45 @@
+name: ✨ Feature request
+description: Suggest something new the app should do.
+title: "[Feature]: "
+labels: ["type: feature", "status: needs triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Describe the **problem** first, then your idea for solving it. A clear problem helps us find the simplest solution.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+      description: Who has the problem, and when?
+      placeholder: Some applicants only have Word and send their application as a .docx file. The committee then has to copy the answers into Excel by hand.
+    validations:
+      required: true
+  - type: textarea
+    id: today
+    attributes:
+      label: How is it handled today?
+      description: The workaround people use now, and roughly how much time it costs.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: What should the app do? Mock-ups or sketches are welcome.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+  - type: textarea
+    id: plan
+    attributes:
+      label: PR plan (filled in by the developer)
+      description: |
+        If this needs more than one pull request, list them here. The first PR adds a feature toggle that is off by default.
+        See CONTRIBUTING.md, section "Features that need several PRs".
+      value: |
+        - [ ] PR 1: add `<toggleName>` feature toggle (off)
+        - [ ] PR 2:
+        - [ ] PR n: turn `<toggleName>` on by default
+        - [ ] PR n+1: remove `<toggleName>` toggle
