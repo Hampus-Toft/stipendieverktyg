@@ -10,8 +10,8 @@
  * the result. No business rules live here.
  *
  * **Texts:** the window names every text by its key (`data-i18n` attributes in
- * `index.html`, keys in this file) and shows it in Swedish, the default
- * language. Back-quoted words in a text
+ * `index.html`, keys in this file) and shows it in the chosen language, Swedish
+ * unless the user picks English in the header. Back-quoted words in a text
  * (`` `blanketter` ``) are shown as code.
  *
  * **Error handling:** a `UserError` (something the user can fix) is shown as is;
@@ -28,7 +28,7 @@ import { importTerm, type ImportResult } from "../kernel/import/importTerm";
 import { createProject } from "../kernel/project/createProject";
 import { UserError } from "../kernel/model/errors";
 import type { Reporter } from "../kernel/ports";
-import { DEFAULT_LANGUAGE, msg, translator, type Message } from "../kernel/i18n/messages";
+import { DEFAULT_LANGUAGE, isLanguage, msg, translator, type Message } from "../kernel/i18n/messages";
 import { CATALOGS } from "../locales/catalogs";
 import { loadSetting, saveSetting } from "./settings";
 
@@ -39,9 +39,13 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
 const projectPath = $("project-path");
 const buildButton = $<HTMLButtonElement>("build");
 const importButton = $<HTMLButtonElement>("import");
+const languageSelect = $<HTMLSelectElement>("language");
 const log = $("log");
-/** Translates messages into the default language (Swedish). */
-const t = translator(CATALOGS[DEFAULT_LANGUAGE]);
+/** The chosen language, remembered between runs (Swedish unless changed). */
+const savedLanguage = loadSetting("language");
+const language = isLanguage(savedLanguage) ? savedLanguage : DEFAULT_LANGUAGE;
+/** Translates messages into the chosen language. */
+const t = translator(CATALOGS[language]);
 /** The chosen project folder, remembered between runs. */
 let projectDir: string | null = loadSetting("projectDir");
 
@@ -67,14 +71,15 @@ function html(m: Message | string): string {
   return escapeHtml(t(m)).replace(/`([^`]+)`/g, "<code>$1</code>");
 }
 
-/** Fills every element marked with `data-i18n` with its text. */
+/** Fills every element marked with `data-i18n` with its text in the chosen language. */
 function applyTexts() {
-  document.documentElement.lang = DEFAULT_LANGUAGE;
+  document.documentElement.lang = language;
   for (const el of document.querySelectorAll<HTMLElement>("[data-i18n]")) {
     const key = el.dataset.i18n!;
     if (el.tagName === "TITLE") el.textContent = t(msg(key));
     else el.innerHTML = html(msg(key));
   }
+  languageSelect.value = language;
 }
 
 /** Shows the project folder and enables the buttons that need one. */
@@ -133,6 +138,11 @@ function renderImport(res: ImportResult): string {
     + `<th>${html(msg("import-main-column-warnings"))}</th></tr>${rows}</table>`;
 }
 
+languageSelect.addEventListener("change", () => {
+  saveSetting("language", languageSelect.value);
+  location.reload();
+});
+
 $("choose-project").addEventListener("click", async () => {
   const dir = await chooseFolder(msg("project-dialog-heading-chooseProjectFolder"));
   if (!dir) return;
@@ -166,7 +176,7 @@ importButton.addEventListener("click", () =>
     const termDir = await chooseFolder(msg("import-dialog-heading-chooseTermFolder"));
     if (!termDir) return "";
     appendLog(t(msg("import-log-text-reading", { folder: termDir })));
-    return renderImport(await importTerm(ports, { termDir, projectDir: projectDir!, reporter }));
+    return renderImport(await importTerm(ports, { termDir, projectDir: projectDir!, reporter, language }));
   }),
 );
 
