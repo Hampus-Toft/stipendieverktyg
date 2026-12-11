@@ -1,5 +1,5 @@
 /**
- * # Layout engine — Kernel logic (form building)
+ * # Layout engine - Kernel logic (form building)
  *
  * **What it does:** decides where everything on a form goes: titles, labels,
  * fill-in boxes, tick boxes, tables, the signature box, page breaks, the
@@ -92,7 +92,7 @@ export interface LayoutResult {
   pageCount: number;
   /** Every field in layout order, for the template index and the version code. */
   fields: PlacedField[];
-  /** Radio group → value → Swedish label (shown in the review workbook). */
+  /** Radio group -> value -> Swedish label (shown in the review workbook). */
   radioLabels: Record<string, Record<string, string>>;
   /** Non-fatal notes, e.g. "English text missing, Swedish used". */
   warnings: Message[];
@@ -183,7 +183,7 @@ export class FormLayout {
     return this.shared[key] ?? "";
   }
 
-  /** Row text in the current language (0 = main, 1 = val, 2 = hjälp); falls back to Swedish. */
+  /** Row text in the current language (0 = main, 1 = val, 2 = help text); falls back to Swedish. */
   private txt(r: Row, colKind: 0 | 1 | 2 = 0): string {
     const svCol = LANG_COLS.sv[colKind];
     const enCol = LANG_COLS.en[colKind];
@@ -301,13 +301,13 @@ export class FormLayout {
     this.addField(name, comb ? "comb" : multiline ? "multiline" : "text", [x, pyFloat(y), pyAdd(x, w), pyFloat(y + h)]);
   }
 
-  /** A fillable 11 × 11 pt tick box. */
+  /** A fillable 11 x 11 pt tick box. */
   private checkbox(name: string, x: PyNum, y: number, tip: string) {
     this.items.push({ kind: "checkBox", name, x: x.v, y, size: 11, tooltip: tip || name, style: FIELD_STYLE });
     this.addField(name, "check", [x, pyFloat(y), pyAdd(x, pyInt(11)), pyFloat(y + 11)]);
   }
 
-  /** One 11 × 11 pt button of a choose-one group. */
+  /** One 11 x 11 pt button of a choose-one group. */
   private radio(name: string, value: string, x: PyNum, y: number, tip: string) {
     this.items.push({ kind: "radio", name, value, x: x.v, y, size: 11, tooltip: tip || name, style: FIELD_STYLE });
     this.addField(name, "radio", [x, pyFloat(y), pyAdd(x, pyInt(11)), pyFloat(y + 11)], value);
@@ -352,7 +352,7 @@ export class FormLayout {
 
     const boxY = yTop - BOX_H;
     const boxX = x.v;
-    const tip = hint && lab ? `${lab} – ${hint}` : lab || hint;
+    const tip = hint && lab ? `${lab} \u2013 ${hint}` : lab || hint;
     const avail = right - x.v;
     let endX: number;
     let bottom: number;
@@ -506,7 +506,7 @@ export class FormLayout {
     this.y -= 14;
   }
 
-  /** A table of text boxes: `rader` rows × one column per `delnycklar` entry. */
+  /** A table of text boxes: `rader` rows x one column per `delnycklar` entry. */
   private table(r: Row) {
     this.closeRow();
     const where = rowRef(this.form.id, r._rad);

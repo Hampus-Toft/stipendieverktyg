@@ -514,6 +514,7 @@ every push.
 | change the review workbook's columns or colours | `kernel/import/reviewBook.ts`; colours in the ExcelJS adapter |
 | change the scan marks | `kernel/model/scanMarks.ts`; run `test/kernel/scanMarks.test.ts` and the paper end-to-end test |
 | change the app window | `app/index.html`, `src/ui/main.ts`, `src/ui/style.css` |
+| change or add a text the user sees | `src/locales/en.json` first, then the same key in `sv.json`; use the key in the code (`msg("...")` or `data-i18n` in `index.html`). `test/locales.test.ts` checks both files. |
 
 ### When something goes wrong
 

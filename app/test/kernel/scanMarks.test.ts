@@ -1,5 +1,5 @@
 /**
- * # Scan mark placement — Test
+ * # Scan mark placement - Test
  *
  * **What it checks:** on every page of every real form, in both languages:
  * 1. the marks lie inside the area every common printer can print (at least

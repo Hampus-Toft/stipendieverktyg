@@ -1,5 +1,5 @@
 /**
- * # Import applications — Use case
+ * # Import applications - Use case
  *
  * **What it does:** reads every application of a term into the review workbook.
  * It is what happens when the user presses "Import applications".

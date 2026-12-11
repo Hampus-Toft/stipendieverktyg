@@ -1,5 +1,5 @@
 /**
- * # Port contracts for the current adapters — Test
+ * # Port contracts for the current adapters - Test
  *
  * **What it checks:** every adapter in use passes its port's contract
  * (see `test/contracts/contracts.ts`).

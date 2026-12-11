@@ -1,5 +1,5 @@
 /**
- * # ReadExcelFileSpreadsheetReader — Adapter for the `SpreadsheetReader` port
+ * # ReadExcelFileSpreadsheetReader - Adapter for the `SpreadsheetReader` port
  *
  * **Library:** `read-excel-file` (MIT). A small, maintained `.xlsx` reader that
  * works both in the app and in Node.

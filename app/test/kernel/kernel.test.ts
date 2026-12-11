@@ -1,5 +1,5 @@
 /**
- * # Kernel unit tests — Test
+ * # Kernel unit tests - Test
  *
  * **What it checks:** the kernel's rules one by one: personal numbers, name
  * matching, signature verdicts, file classification, answer reading, the
@@ -95,8 +95,8 @@ describe("reading values", () => {
     const f = { name: "x", kind: "text" as const, page: 0, rect: [100, 100, 200, 116] as [number, number, number, number] };
     const run = (text: string, x: number, width: number) => ({ text, x, y: 104, width, height: 10, endOfLine: false });
     expect(textInRect([run("Hej", 102, 20)], f)).toEqual({ text: "Hej", overflow: false });
-    expect(textInRect([run("Mycket lång text", 102, 150)], f).overflow).toBe(true);
-    expect(textInRect([run("Utanför", 300, 20)], f).text).toBe("");
+    expect(textInRect([run("Mycket l\u00e5ng text", 102, 150)], f).overflow).toBe(true);
+    expect(textInRect([run("Utanf\u00f6r", 300, 20)], f).text).toBe("");
   });
   it("measures ink in the middle of a box", () => {
     const img = { width: 30, height: 30, pixels: new Uint8Array(900).fill(255) };
@@ -108,7 +108,7 @@ describe("reading values", () => {
 
 describe("build helpers", () => {
   it("formats JSON exactly like Python's json.dumps", () => {
-    expect(pyDumps(["ö", 1, [pyInt(50), pyFloat(200), pyFloat(1.5)], null])).toBe('["\\u00f6", 1, [50, 200.0, 1.5], null]');
+    expect(pyDumps(["\u00f6", 1, [pyInt(50), pyFloat(200), pyFloat(1.5)], null])).toBe('["\\u00f6", 1, [50, 200.0, 1.5], null]');
   });
   it("rounds like Python round(x, 2)", () => {
     expect(pyRound2(0.125)).toBe(0.12);
@@ -118,7 +118,7 @@ describe("build helpers", () => {
   it("wraps greedily like reportlab", () => {
     expect(wrapText(fixedWidthMetrics, "aa bb cc", 6, 2, "regular")).toEqual(["aa bb", "cc"]);
     expect(wrapText(fixedWidthMetrics, "", 10, 2, "regular")).toEqual([""]);
-    expect(wrapText(fixedWidthMetrics, "ett\ntvå", 100, 2, "regular")).toEqual(["ett", "två"]);
+    expect(wrapText(fixedWidthMetrics, "ett\ntv\u00e5", 100, 2, "regular")).toEqual(["ett", "tv\u00e5"]);
   });
   it("fills placeholders and rejects unknown ones", () => {
     expect(fillText("{a} och {b}", { a: "{b}!", b: "B" })).toBe("B! och B");

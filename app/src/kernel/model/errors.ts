@@ -1,5 +1,5 @@
 /**
- * # Errors — Model (shared types)
+ * # Errors - Model (shared types)
  *
  * **What it is:** the kinds of errors the program raises on purpose.
  *
@@ -23,16 +23,16 @@ import type { Message, Translate } from "../i18n/messages";
  */
 export class UserError extends Error {
   /** What went wrong and what to do about it, still to be translated. */
-  readonly text: Message | string;
+  readonly text: Message;
   /** Further lines shown under the text, e.g. one per mistake in the definitions. */
-  readonly details: readonly (Message | string)[];
+  readonly details: readonly Message[];
 
   /**
    * @param text - What went wrong and what to do about it.
    * @param details - Further lines, e.g. one per mistake found.
    */
-  constructor(text: Message | string, details: readonly (Message | string)[] = []) {
-    super(typeof text === "string" ? text : `${text.key} ${JSON.stringify(text.params ?? {})}`);
+  constructor(text: Message, details: readonly Message[] = []) {
+    super(`${text.key} ${JSON.stringify(text.params ?? {})}`);
     this.name = "UserError";
     this.text = text;
     this.details = details;
@@ -53,7 +53,7 @@ export class DefinitionError extends UserError {
    * @param text - Which sheet and row is wrong, and why.
    * @param details - One line per mistake, when there are several.
    */
-  constructor(text: Message | string, details: readonly (Message | string)[] = []) {
+  constructor(text: Message, details: readonly Message[] = []) {
     super(text, details);
     this.name = "DefinitionError";
   }

@@ -1,5 +1,5 @@
 /**
- * # Architecture rules — Test
+ * # Architecture rules - Test
  *
  * **What it checks:** the dependency rules that keep libraries replaceable:
  * - the kernel (`src/kernel`) imports nothing outside the kernel: no

@@ -1,5 +1,5 @@
 /**
- * # Signature rules — Kernel logic (importing)
+ * # Signature rules - Kernel logic (importing)
  *
  * **What it does:** decides what the facts about a signature *mean* (OK, invalid,
  * changed after signing) and describes signatures for the review workbook.

@@ -1,5 +1,5 @@
 /**
- * # ReviewWorkbookStore — Port (interface)
+ * # ReviewWorkbookStore - Port (interface)
  *
  * **What it does:** creates, opens and saves the review workbook
  * (`ansokningar.xlsx`). That is the Excel file in which the scholarship
@@ -39,14 +39,14 @@ export interface SheetSetup {
   name: string;
   /** Column headings for row 1. */
   header: string[];
-  /** Column widths: column number (1 = A) → width in Excel's character units. */
+  /** Column widths: column number (1 = A) -> width in Excel's character units. */
   columnWidths?: Record<number, number>;
   /**
    * Keep rows above and columns left of this cell in view while scrolling.
    * `{ row: 2, column: 3 }` is Excel's "freeze panes at C2".
    */
   freezeAt?: { row: number; column: number };
-  /** Drop-down lists: the cells in `column`, rows `fromRow`–`toRow`, offer `values`. */
+  /** Drop-down lists: the cells in `column`, rows `fromRow`-`toRow`, offer `values`. */
   listValidations?: { column: number; fromRow: number; toRow: number; values: string[] }[];
 }
 

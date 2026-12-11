@@ -1,11 +1,11 @@
 /**
- * # ArucoQrMarkerEncoder — Adapter for the `MarkerEncoder` port
+ * # ArucoQrMarkerEncoder - Adapter for the `MarkerEncoder` port
  *
  * **Libraries:** `qrcode-generator` (MIT) for QR codes; a data table generated
  * from OpenCV for the ArUco markers (`aruco4x4_50.ts`).
  *
  * **What it does:** gives the black/white square patterns printed on every page:
- * corner markers from the ArUco "4×4, 50 markers" family, and QR codes.
+ * corner markers from the ArUco "4x4, 50 markers" family, and QR codes.
  *
  * **Why a table instead of OpenCV:** OpenCV is about 10 MB. The build side only
  * needs 50 fixed patterns, so they were exported once from OpenCV
@@ -20,7 +20,7 @@ import qrcode from "qrcode-generator";
 import type { MarkerEncoder } from "../../kernel/ports";
 import { ARUCO_4X4_50 } from "./aruco4x4_50";
 
-/** Makes ArUco 4×4 markers and QR codes. */
+/** Makes ArUco 4x4 markers and QR codes. */
 export class ArucoQrMarkerEncoder implements MarkerEncoder {
   readonly dictionary = "DICT_4X4_50";
   readonly maxId = ARUCO_4X4_50.length - 1;

@@ -1,5 +1,5 @@
 /**
- * # Checks — Kernel logic (importing)
+ * # Checks - Kernel logic (importing)
  *
  * **What it does:** checks the answers of a submitted form: is the Swedish
  * personal identity number valid, and have the applicant and every witness

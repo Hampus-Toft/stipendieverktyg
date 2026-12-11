@@ -1,5 +1,5 @@
 /**
- * # Paper copies, end to end — Test
+ * # Paper copies, end to end - Test
  *
  * **What it checks:** build a form with scan marks, "print" it, tick boxes with a
  * simulated pen, "photograph" it badly (tilted, perspective, noise; also upside
@@ -83,7 +83,7 @@ describe("paper copies (scan marks)", () => {
       expect(r.svensk_medborgare, who).toBe("Ja");
       expect(r.termin, who).toBe("VT");
       expect(r.varningar, who).toContain("sida 2, 3 saknas i skanningen");
-      expect(r.varningar, who).toContain("handskrivna textfält måste läsas av manuellt");
+      expect(r.varningar, who).toContain("handskrivna textf\u00e4lt m\u00e5ste l\u00e4sas av manuellt");
     }
     const summary = res.applicants.find((a) => a.folder === "Papper_UppNer")!;
     expect(summary.forms).toEqual([msg("import-workbook-text-formPaper", { form: "ansokan", lang: "sv" })]);

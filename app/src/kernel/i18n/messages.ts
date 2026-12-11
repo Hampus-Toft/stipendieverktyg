@@ -1,5 +1,5 @@
 /**
- * # Messages and translation — Kernel logic (texts)
+ * # Messages and translation - Kernel logic (texts)
  *
  * **What it does:** lets the program talk about what happened without choosing a
  * language. The kernel returns a {@link Message}: a key such as

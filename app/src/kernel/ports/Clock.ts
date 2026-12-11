@@ -1,5 +1,5 @@
 /**
- * # Clock — Port (interface)
+ * # Clock - Port (interface)
  *
  * **What it does:** tells the current date and time. The builder stores when
  * each form version was built.

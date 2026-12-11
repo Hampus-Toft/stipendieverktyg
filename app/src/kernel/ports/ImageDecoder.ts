@@ -1,5 +1,5 @@
 /**
- * # ImageDecoder — Port (interface)
+ * # ImageDecoder - Port (interface)
  *
  * **What it does:** opens picture files (JPEG, PNG and similar), for example
  * phone photos of paper forms, as greyscale pixels.

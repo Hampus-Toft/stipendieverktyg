@@ -1,5 +1,5 @@
 /**
- * # Validation — Kernel logic (form building)
+ * # Validation - Kernel logic (form building)
  *
  * **What it does:** checks every row of a form's sheet before anything is built,
  * and lists every mistake with its sheet and row number (in Swedish, for the
