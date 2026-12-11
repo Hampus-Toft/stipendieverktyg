@@ -29,7 +29,8 @@ import {
   A4_HEIGHT, A4_WIDTH, markerPlacements, qrPayload, qrPlacement, type MarkerPlacement,
 } from "../model/scanMarks";
 import type { Definitions, FormDef, Row } from "./definitions";
-import { fillText, num, split } from "./texts";
+import { fillText, num, rowRef, split } from "./texts";
+import { msg, type Message, type ParamValue } from "../i18n/messages";
 import { ROW_TYPES } from "./validate";
 import { pyAdd, pyFloat, pyInt, pyMax, pyMin, pyRound2, type PyNum } from "./versionHash";
 import { wrapText } from "./wrap";
@@ -68,8 +69,8 @@ const FIELD_STYLE: FieldStyle = { border: BORDER, background: FIELD_BG, borderWi
 
 /** Workbook columns per language: main text, choices, help text. */
 const LANG_COLS = {
-  sv: ["svenska", "val_svenska", "hjälp_svenska"],
-  en: ["english", "val_english", "hjälp_english"],
+  sv: ["svenska", "val_svenska", "hj\u00e4lp_svenska"],
+  en: ["english", "val_english", "hj\u00e4lp_english"],
 } as const;
 
 /** Form language. */
@@ -94,7 +95,7 @@ export interface LayoutResult {
   /** Radio group → value → Swedish label (shown in the review workbook). */
   radioLabels: Record<string, Record<string, string>>;
   /** Non-fatal notes, e.g. "English text missing, Swedish used". */
-  warnings: string[];
+  warnings: Message[];
   /** Number of witnesses who must sign. */
   nWitness: number;
   /** Number of certifiers who must sign. */
@@ -133,7 +134,7 @@ export class FormLayout {
   private row: { top: number; x: number; bottom: number } | null = null;
   private fields: PlacedField[] = [];
   private radioLabels: Record<string, Record<string, string>> = {};
-  private warnings: string[] = [];
+  private warnings: Message[] = [];
   private markers: MarkerPlacement[] = [];
   private readonly lw: number;
   private readonly lwInt: boolean;
@@ -173,7 +174,7 @@ export class FormLayout {
 
   // ------------------------------------------------------------------ helpers
   /** Fills `{key}` placeholders with shared texts. */
-  private t(text: string, extra?: Record<string, string>, where = ""): string {
+  private t(text: string, extra?: Record<string, string>, where: ParamValue = ""): string {
     return fillText(text, this.shared, extra, where);
   }
 
@@ -189,9 +190,9 @@ export class FormLayout {
     let s = r[this.lang === "en" ? enCol : svCol] ?? "";
     if (!s && this.lang === "en") {
       s = r[svCol] ?? "";
-      if (s && colKind === 0) this.warnings.push(`${this.form.id} rad ${r._rad}: engelsk text saknas, svenska används`);
+      if (s && colKind === 0) this.warnings.push(msg("build-log-warning-englishTextMissing", { where: rowRef(this.form.id, r._rad) }));
     }
-    return this.t(s, undefined, `${this.form.id} rad ${r._rad}`);
+    return this.t(s, undefined, rowRef(this.form.id, r._rad));
   }
 
   /** Text width in points. */
@@ -320,7 +321,7 @@ export class FormLayout {
   private rowElement(r: Row, sameRow: boolean, lastInRow: boolean) {
     const typ = r.typ;
     const key = r.nyckel ?? "";
-    const where = `${this.form.id} rad ${r._rad}`;
+    const where = rowRef(this.form.id, r._rad);
     const lab = this.txt(r);
     let hint = this.txt(r, 2);
     if (typ === "datum" && !hint) hint = this.t(this.g("datumhjalp"));
@@ -445,7 +446,7 @@ export class FormLayout {
     const key = r.nyckel;
     const lab = this.txt(r);
     const hint = this.txt(r, 2);
-    const n = Math.trunc(num(r.rader, 3, `${this.form.id} rad ${r._rad}`));
+    const n = Math.trunc(num(r.rader, 3, rowRef(this.form.id, r._rad)));
     const h = n * 11 + 6;
     const labLines = this.wrap(lab, CW);
     this.ensure(labLines.length * 10.5 + h + 4);
@@ -465,7 +466,7 @@ export class FormLayout {
     this.closeRow();
     const lab = this.txt(r);
     if (lab) this.paragraph(lab);
-    const cols = Math.max(1, Math.trunc(num(r.kolumner, 2, `${this.form.id} rad ${r._rad}`)));
+    const cols = Math.max(1, Math.trunc(num(r.kolumner, 2, rowRef(this.form.id, r._rad))));
     const perCol = Math.ceil(items.length / cols);
     const colW = CW / cols;
     const pitch = 15;
@@ -493,7 +494,7 @@ export class FormLayout {
   private columnHeadings(r: Row) {
     this.closeRow();
     const heads = split(this.txt(r, 1));
-    const widths = split(r.bredd).map((b) => num(b, undefined, `${this.form.id} rad ${r._rad}`));
+    const widths = split(r.bredd).map((b) => num(b, undefined, rowRef(this.form.id, r._rad)));
     this.ensure(40);
     let x = M + this.lw;
     const ws = widths.length ? widths : heads.map(() => 100 / Math.max(heads.length, 1));
@@ -508,7 +509,7 @@ export class FormLayout {
   /** A table of text boxes: `rader` rows × one column per `delnycklar` entry. */
   private table(r: Row) {
     this.closeRow();
-    const where = `${this.form.id} rad ${r._rad}`;
+    const where = rowRef(this.form.id, r._rad);
     const key = r.nyckel;
     const lab = this.txt(r);
     const heads = split(this.txt(r, 1));

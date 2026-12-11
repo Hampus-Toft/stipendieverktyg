@@ -31,6 +31,7 @@ import { DEFINITIONS_FILE, projectPaths, readTemplateIndex, writeTemplateIndex }
 import { parseDefinitions, type Definitions } from "./definitions";
 import { FormLayout, PAGE_H, PAGE_W, type Lang } from "./layoutEngine";
 import { safeFileName, split } from "./texts";
+import { msg, type Message } from "../i18n/messages";
 import { validateForm } from "./validate";
 import { geometryHash } from "./versionHash";
 
@@ -53,7 +54,7 @@ export interface BuildReport {
   /** Every created PDF, in build order. */
   built: BuiltForm[];
   /** Non-fatal notes for the user, e.g. missing English texts. */
-  warnings: string[];
+  warnings: Message[];
 }
 
 /** Build settings. */
@@ -76,12 +77,12 @@ export function formatTimestamp(d: Date): string {
  */
 export async function loadDefinitions(ports: Pick<BuildPorts, "fs" | "spreadsheet">, projectDir: string): Promise<Definitions> {
   const path = projectPaths(projectDir).definitions;
-  if (!(await ports.fs.exists(path))) throw new DefinitionError(`Hittar inte ${DEFINITIONS_FILE} i ${projectDir}`);
+  if (!(await ports.fs.exists(path))) throw new DefinitionError(msg("build-dialog-error-definitionsMissing", { file: DEFINITIONS_FILE, folder: projectDir }));
   let bytes: Uint8Array;
   try {
     bytes = await ports.fs.readFile(path);
   } catch (e) {
-    if (e instanceof FileBusyError) throw new DefinitionError(`${DEFINITIONS_FILE} är låst. Stäng filen i Excel och försök igen.`);
+    if (e instanceof FileBusyError) throw new DefinitionError(msg("build-dialog-error-definitionsLocked", { file: DEFINITIONS_FILE }));
     throw e;
   }
   return parseDefinitions(await ports.spreadsheet.readSheets(bytes));
@@ -99,7 +100,7 @@ export async function loadDefinitions(ports: Pick<BuildPorts, "fs" | "spreadshee
 export async function buildForms(ports: BuildPorts, projectDir: string, opts: BuildOptions = {}): Promise<BuildReport> {
   const defs = await loadDefinitions(ports, projectDir);
   const errs = defs.forms.flatMap((f) => validateForm(f, defs.stip));
-  if (errs.length) throw new DefinitionError(`Fel i ${DEFINITIONS_FILE}:\n  - ` + errs.join("\n  - "));
+  if (errs.length) throw new DefinitionError(msg("build-dialog-error-definitionMistakes", { file: DEFINITIONS_FILE }), errs);
 
   const paths = projectPaths(projectDir);
   const outDir = paths.outputDir;
@@ -108,7 +109,8 @@ export async function buildForms(ports: BuildPorts, projectDir: string, opts: Bu
   await ports.fs.mkdir(tplDir);
   // keep entries of earlier versions: PDFs already handed out must stay readable
   const index = (await readTemplateIndex(ports.fs, projectDir)) ?? {};
-  const warnings: string[] = [];
+  const warnings: Message[] = [];
+  const seen = new Set<string>();
   const built: BuiltForm[] = [];
   const scanMarks = opts.scanMarks ?? true;
   const encoder = scanMarks ? ports.markers : null;
@@ -124,7 +126,11 @@ export async function buildForms(ports: BuildPorts, projectDir: string, opts: Bu
         })),
       );
       const final = new FormLayout(defs, form, lang, ports.metrics, encoder, { totalPages: first.pageCount, formHash: hash }).build();
-      for (const w of final.warnings) if (!warnings.includes(w)) warnings.push(w);
+      for (const w of final.warnings) {
+        const id = JSON.stringify(w);
+        if (!seen.has(id)) warnings.push(w);
+        seen.add(id);
+      }
       const pdf = await ports.renderer.render(final.document);
 
       const name = (lang === "sv" ? form.meta.filnamn_svenska : form.meta.filnamn_english) || `${form.id}_${lang}`;
@@ -132,7 +138,7 @@ export async function buildForms(ports: BuildPorts, projectDir: string, opts: Bu
       try {
         await ports.fs.writeFile(outPath, pdf);
       } catch (e) {
-        if (e instanceof FileBusyError) throw new DefinitionError(`${baseName(outPath)} är öppen i ett annat program. Stäng den och försök igen.`);
+        if (e instanceof FileBusyError) throw new DefinitionError(msg("build-dialog-error-pdfBusy", { file: baseName(outPath) }));
         throw e;
       }
       const tid = templateId(form.id, lang, hash);
@@ -144,7 +150,7 @@ export async function buildForms(ports: BuildPorts, projectDir: string, opts: Bu
         titel: form.meta.titel_svenska,
         vittnen: final.nWitness,
         intygare: final.nCert,
-        kraver: split(form.meta["kräver"]),
+        kraver: split(form.meta["kr\u00e4ver"]),
         byggd: formatTimestamp(ports.clock.now()),
         fields: final.fields.map((f) => f.placement),
         radio_labels: final.radioLabels,
@@ -160,7 +166,7 @@ export async function buildForms(ports: BuildPorts, projectDir: string, opts: Bu
       }
       index[tid] = entry;
       built.push({ file: baseName(outPath), formId: form.id, lang, pages: final.pageCount, hash });
-      opts.reporter?.info(`${baseName(outPath).padEnd(58)} ${final.pageCount} sid  version ${hash}`);
+      opts.reporter?.info(msg("build-log-text-formBuilt", { file: baseName(outPath).padEnd(58), pages: final.pageCount, hash }));
     }
   }
   await writeTemplateIndex(ports.fs, projectDir, index);

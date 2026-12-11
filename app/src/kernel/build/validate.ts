@@ -6,7 +6,7 @@
  * person editing the workbook).
  *
  * **Why it exists:** the workbook is edited by hand. A typo should give a clear
- * message such as "ansokan rad 14: okänd typ 'fätl'", not a broken PDF or a
+ * message such as "ansokan row 14: unknown type 'feild'", not a broken PDF or a
  * crash. It also guarantees that every field name is unique and usable as a
  * column name in Excel.
  *
@@ -14,7 +14,7 @@
  * {@link ROW_TYPES}, {@link TYPES}) and {@link validateForm}.
  *
  * **Row types** (column `typ`):
- * - fields on one row: `fält` (text), `siffror` (one digit per box), `datum`,
+ * - fields on one row: `f\u00e4lt` (text), `siffror` (one digit per box), `datum`,
  *   `belopp` (amount in kr), `kryss` (tick box), `val` (choose one)
  * - blocks: `flerrad` (multi-line text), `krysslista` (list of tick boxes),
  *   `stipendielista` (tick box per scholarship), `tabell`, `kolumnrubriker`
@@ -25,10 +25,11 @@
  * @packageDocumentation
  */
 import type { FormDef, Row } from "./definitions";
-import { isNumberText, num, split } from "./texts";
+import { msg, type Message } from "../i18n/messages";
+import { isNumberText, num, rowRef, split } from "./texts";
 
-/** Row types that create a text box. */
-export const FIELD_TYPES = new Set(["fält", "siffror", "datum", "belopp"]);
+/** Row types that create a text box. (The type names are the workbook's own words; `\u00e4` is a-umlaut.) */
+export const FIELD_TYPES = new Set(["f\u00e4lt", "siffror", "datum", "belopp"]);
 /** Row types that create a field and can share a line with others (column `samma_rad`). */
 export const ROW_TYPES = new Set([...FIELD_TYPES, "kryss", "val"]);
 /** Every known row type. */
@@ -36,7 +37,7 @@ export const TYPES = new Set([
   ...ROW_TYPES, "rubrik", "text", "liten text", "fet text", "flerrad", "krysslista", "stipendielista",
   "kolumnrubriker", "tabell", "signatur", "vittnen", "mellanrum", "sidbrytning",
 ]);
-/** Field names: lower-case a–z, digits and underscore only (they become Excel column names). */
+/** Field names: lower-case a-z, digits and underscore only (they become Excel column names). */
 const KEY_RE = /^[a-z0-9_]+$/;
 
 /**
@@ -48,54 +49,54 @@ const KEY_RE = /^[a-z0-9_]+$/;
  * @param stip - The scholarships (their field names must be unique too).
  * @returns Every problem found, as messages for the user; an empty list means all is well.
  */
-export function validateForm(form: FormDef, stip: Row[]): string[] {
-  const errs: string[] = [];
+export function validateForm(form: FormDef, stip: Row[]): Message[] {
+  const errs: Message[] = [];
   const keys = new Set<string>();
   const fid = form.id;
   let hasWitnessRow = false;
 
   const add = (name: string, r: Row) => {
-    if (keys.has(name)) errs.push(`${fid} rad ${r._rad}: nyckeln '${name}' används redan på blanketten`);
+    if (keys.has(name)) errs.push(msg("build-dialog-error-keyUsedTwice", { where: rowRef(fid, r._rad), key: name }));
     keys.add(name);
   };
 
   for (const r of form.rows) {
     const typ = (r.typ ?? "").toLowerCase();
     r.typ = typ;
-    const where = `${fid} rad ${r._rad}`;
+    const where = rowRef(fid, r._rad);
     if (!typ || typ.startsWith("#")) continue;
     if (!TYPES.has(typ)) {
-      errs.push(`${where}: okänd typ '${typ}'`);
+      errs.push(msg("build-dialog-error-unknownType", { where, type: typ }));
       continue;
     }
     const key = r.nyckel ?? "";
     const needsKey = ROW_TYPES.has(typ) || ["flerrad", "krysslista", "tabell"].includes(typ);
     if (needsKey && !key) {
-      errs.push(`${where}: typen '${typ}' behöver en nyckel`);
+      errs.push(msg("build-dialog-error-typeNeedsKey", { where, type: typ }));
       continue;
     }
-    if (key && !KEY_RE.test(key)) errs.push(`${where}: nyckeln '${key}' får bara innehålla a–z, 0–9 och _`);
+    if (key && !KEY_RE.test(key)) errs.push(msg("build-dialog-error-invalidKey", { where, key }));
     const subs = split(r.delnycklar);
     for (const s of subs) {
-      if (!KEY_RE.test(s)) errs.push(`${where}: delnyckeln '${s}' får bara innehålla a–z, 0–9 och _`);
+      if (!KEY_RE.test(s)) errs.push(msg("build-dialog-error-invalidSubKey", { where, key: s }));
     }
     if (["val", "krysslista", "tabell"].includes(typ)) {
       const sv = split(r.val_svenska);
       const en = split(r.val_english);
-      if (!sv.length) errs.push(`${where}: val_svenska saknas`);
-      if (sv.length !== subs.length) errs.push(`${where}: ${sv.length} alternativ i val_svenska men ${subs.length} delnycklar`);
+      if (!sv.length) errs.push(msg("build-dialog-error-choicesMissing", { where }));
+      if (sv.length !== subs.length) errs.push(msg("build-dialog-error-choicesSubKeysMismatch", { where, choices: sv.length, subKeys: subs.length }));
       if (en.length && en.length !== sv.length) {
-        errs.push(`${where}: olika antal alternativ på svenska (${sv.length}) och engelska (${en.length})`);
+        errs.push(msg("build-dialog-error-choicesLanguageMismatch", { where, sv: sv.length, en: en.length }));
       }
     }
-    if (typ === "siffror" && !r.max_tecken) errs.push(`${where}: siffror behöver max_tecken (antal rutor)`);
+    if (typ === "siffror" && !r.max_tecken) errs.push(msg("build-dialog-error-digitsNeedMaxChars", { where }));
     if (typ === "tabell") {
       const b = split(r.bredd);
-      if (b.length && b.length !== subs.length) errs.push(`${where}: ${b.length} bredder men ${subs.length} kolumner`);
+      if (b.length && b.length !== subs.length) errs.push(msg("build-dialog-error-widthsColumnsMismatch", { where, widths: b.length, columns: subs.length }));
     }
     for (const col of ["bredd", "rader", "kolumner", "max_tecken"]) {
       for (const part of split(r[col])) {
-        if (!isNumberText(part)) errs.push(`${where}: kolumnen ${col} ska vara ett tal, inte '${part}'`);
+        if (!isNumberText(part)) errs.push(msg("build-dialog-error-columnNotANumber", { where, column: col, value: part }));
       }
     }
     // field names this row will create
@@ -108,10 +109,10 @@ export function validateForm(form: FormDef, stip: Row[]): string[] {
     } else if (typ === "vittnen") hasWitnessRow = true;
   }
   const nW = safeInt(form.meta.vittnen, 0);
-  if (nW && !hasWitnessRow) errs.push(`${fid}: Blanketter anger ${nW} vittnen men fliken har ingen rad med typen vittnen`);
-  if (hasWitnessRow && !nW) errs.push(`${fid}: fliken har en vittnen-rad men Blanketter anger 0 vittnen`);
+  if (nW && !hasWitnessRow) errs.push(msg("build-dialog-error-witnessRowMissing", { form: fid, count: nW }));
+  if (hasWitnessRow && !nW) errs.push(msg("build-dialog-error-witnessCountZero", { form: fid }));
   for (const s of stip) {
-    if (!KEY_RE.test(s.nyckel)) errs.push(`Stipendier rad ${s._rad}: nyckeln '${s.nyckel}' får bara innehålla a–z, 0–9 och _`);
+    if (!KEY_RE.test(s.nyckel)) errs.push(msg("build-dialog-error-invalidKey", { where: rowRef("Stipendier", s._rad), key: s.nyckel }));
   }
   return errs;
 }

@@ -15,6 +15,7 @@
  */
 import type { FileSystem } from "../ports";
 import { UserError } from "../model/errors";
+import { msg } from "../i18n/messages";
 import { DEFINITIONS_FILE, projectPaths } from "./projectFiles";
 
 /**
@@ -27,7 +28,7 @@ import { DEFINITIONS_FILE, projectPaths } from "./projectFiles";
  */
 export async function createProject(fs: FileSystem, dir: string, templateBytes: Uint8Array): Promise<string> {
   const target = projectPaths(dir).definitions;
-  if (await fs.exists(target)) throw new UserError(`Det finns redan en ${DEFINITIONS_FILE} i ${dir}. Välj den som projektmapp i stället.`);
+  if (await fs.exists(target)) throw new UserError(msg("project-dialog-error-definitionsExist", { file: DEFINITIONS_FILE, folder: dir }));
   await fs.mkdir(dir);
   await fs.writeFile(target, templateBytes);
   return target;
