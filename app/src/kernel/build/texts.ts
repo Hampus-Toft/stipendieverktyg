@@ -1,5 +1,5 @@
 /**
- * # Text helpers — Kernel logic (form building)
+ * # Text helpers - Kernel logic (form building)
  *
  * **What it does:** small rules for reading cells of the definitions workbook:
  * lists separated by `;`, numbers written with a comma or a point, `{key}`

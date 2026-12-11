@@ -1,5 +1,5 @@
 /**
- * # Reading answers — Kernel logic (importing)
+ * # Reading answers - Kernel logic (importing)
  *
  * **What it does:** gets the answers out of a submitted form. A form can arrive
  * in three states, and each needs a different method:
@@ -34,7 +34,7 @@ const EDGE = 0.8;
 /** Text starting up to 2 pt outside a box still belongs to it. */
 const TOL = 2;
 
-/** A form's answers: field name → answer text (`"X"` for a ticked box, `""` for empty). */
+/** A form's answers: field name -> answer text (`"X"` for a ticked box, `""` for empty). */
 export type Values = Record<string, string>;
 
 /** `true` if at least one field still holds an answer, i.e. the form was not flattened. */

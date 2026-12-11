@@ -1,5 +1,5 @@
 /**
- * # Classify files — Kernel logic (importing)
+ * # Classify files - Kernel logic (importing)
  *
  * **What it does:** decides what each submitted file is: one of our forms
  * (recognised by the code in its footer), a known kind of attachment (e.g. a
@@ -19,7 +19,7 @@ import { msg, type Message } from "../i18n/messages";
 import { FOOTER_RE, templateId, type TemplateEntry, type TemplateIndex } from "../model/template";
 
 /**
- * Attachments recognised by words in their text: kind → words, any of which
+ * Attachments recognised by words in their text: kind -> words, any of which
  * identifies it. The first match wins, so order matters. To recognise a new kind
  * of attachment, add a line here (and, if forms should require it, use the
  * kind's name in the `kr\u00e4ver` column of the definitions).

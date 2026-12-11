@@ -1,5 +1,5 @@
 /**
- * # Build forms — Use case
+ * # Build forms - Use case
  *
  * **What it does:** creates every form in both Swedish and English from
  * `blankettdefinitioner.xlsx`. It is what happens when the user presses

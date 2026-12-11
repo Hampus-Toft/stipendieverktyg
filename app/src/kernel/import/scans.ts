@@ -1,5 +1,5 @@
 /**
- * # Paper copies — Kernel logic (importing)
+ * # Paper copies - Kernel logic (importing)
  *
  * **What it does:** reads a scanned or photographed paper form. It works out
  * which form and page the picture shows, straightens it, reads the ticks, and
@@ -47,7 +47,7 @@ export interface ScanPageResult {
   values: Values;
   /** Text fields on this page that a person must read. */
   manual: string[];
-  /** How many corner markers were found (0–4). */
+  /** How many corner markers were found (0-4). */
   markersFound: number;
   /** Why the page could not be read, or `null` on success. */
   note: Message | null;
@@ -108,7 +108,7 @@ export async function readScannedPage(scans: ScanPorts, img: GrayImage, index: T
   const result = (note: Message, extra: Partial<ScanPageResult> = {}): ScanPageResult =>
     ({ entry: null, page: null, values: {}, manual: [], markersFound: 0, note, ...extra });
 
-  // 1. markers → page
+  // 1. markers -> page
   const detected = await scans.rectifier.detectMarkers(img, MARKER_DICTIONARY);
   const byPage = new Map<number, Map<number, [number, number][]>>();
   for (const d of detected) {
@@ -132,7 +132,7 @@ export async function readScannedPage(scans: ScanPorts, img: GrayImage, index: T
   const warped = await scans.rectifier.warp(img, pairs, Math.round(A4_WIDTH * S), Math.round(A4_HEIGHT * S));
   if (!warped) return result(msg("import-log-warning-cannotStraighten"), { page, markersFound: found.size });
 
-  // 3. QR → template
+  // 3. QR -> template
   const qr = await readQr(scans, img, pairs, warped, A4_HEIGHT);
   if (!qr) return result(msg("import-log-warning-qrUnreadable"), { page, markersFound: found.size });
   const entry = Object.values(index).find((e) => e.hash === qr.hash && e.scan) ?? null;

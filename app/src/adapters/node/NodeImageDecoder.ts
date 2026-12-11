@@ -1,5 +1,5 @@
 /**
- * # NodeImageDecoder — Adapter for the `ImageDecoder` port
+ * # NodeImageDecoder - Adapter for the `ImageDecoder` port
  *
  * **Library:** `@napi-rs/canvas` (MIT). A fast canvas for Node with built-in
  * picture decoding. Only used by the command line and tests; it is a development

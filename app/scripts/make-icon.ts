@@ -1,7 +1,7 @@
 /**
- * # App icon — Development script
+ * # App icon - Development script
  *
- * **What it does:** draws `app-icon.png` (1024 × 1024): a white sheet with form
+ * **What it does:** draws `app-icon.png` (1024 x 1024): a white sheet with form
  * lines and a green tick on dark blue. `npm run icons` then makes every
  * size each operating system needs, into `src-tauri/icons/`.
  *

@@ -1,5 +1,5 @@
 /**
- * # Remembered settings — User interface helper
+ * # Remembered settings - User interface helper
  *
  * **What it does:** remembers small choices between runs (currently: the project
  * folder), using the web view's local storage.

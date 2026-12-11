@@ -1,5 +1,5 @@
 /**
- * # In-memory ports — Test helpers
+ * # In-memory ports - Test helpers
  *
  * **What it is:** simple stand-ins for ports, used by the kernel unit tests: a
  * file system in memory, a text measurer where every character is equally

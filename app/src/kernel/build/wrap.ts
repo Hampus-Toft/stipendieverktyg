@@ -1,5 +1,5 @@
 /**
- * # Word wrap — Kernel logic (form building)
+ * # Word wrap - Kernel logic (form building)
  *
  * **What it does:** splits text into lines that fit a given width.
  *

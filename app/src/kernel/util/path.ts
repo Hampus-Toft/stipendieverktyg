@@ -1,10 +1,10 @@
 /**
- * # Path helpers — Utility
+ * # Path helpers - Utility
  *
  * **What it is:** small functions for building and splitting file paths.
  *
  * **Why it exists:** the core of the program must work with Windows paths
- * (`C:\Users\…`) and Mac/Linux paths (`/Users/…`) without calling any
+ * (`C:\Users\...`) and Mac/Linux paths (`/Users/...`) without calling any
  * platform API. These helpers only look at the text of the path and keep
  * whatever style they were given.
  *

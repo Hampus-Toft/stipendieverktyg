@@ -1,5 +1,5 @@
 /**
- * # Greyscale conversion — Adapter helper (shared)
+ * # Greyscale conversion - Adapter helper (shared)
  *
  * **What it is:** turns colour pixels into the `GrayImage` format the ports use.
  *

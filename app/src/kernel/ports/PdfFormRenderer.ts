@@ -1,5 +1,5 @@
 /**
- * # PdfFormRenderer — Port (interface)
+ * # PdfFormRenderer - Port (interface)
  *
  * **What it does:** turns a finished page layout (texts, lines, fill-in boxes,
  * tick boxes) into a PDF file that people can fill in on their computer.

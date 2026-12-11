@@ -1,5 +1,5 @@
 /**
- * # QrCodeReader — Port (interface)
+ * # QrCodeReader - Port (interface)
  *
  * **What it does:** reads QR codes in a picture. Each printed page carries a
  * small QR code that says which form and version it is.

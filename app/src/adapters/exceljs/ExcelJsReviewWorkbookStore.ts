@@ -1,5 +1,5 @@
 /**
- * # ExcelJsReviewWorkbookStore — Adapter for the `ReviewWorkbookStore` port
+ * # ExcelJsReviewWorkbookStore - Adapter for the `ReviewWorkbookStore` port
  *
  * **Library:** `exceljs` (MIT). It reads and writes `.xlsx` files, including
  * colours, frozen headings and drop-down lists.
@@ -46,7 +46,7 @@ function styleHeader(cell: ExcelJS.Cell) {
   cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: FILLS.header } };
 }
 
-/** Column number to letters: 1 → A, 27 → AA. */
+/** Column number to letters: 1 -> A, 27 -> AA. */
 function colLetter(n: number): string {
   let s = "";
   for (let x = n; x > 0; x = Math.floor((x - 1) / 26)) s = String.fromCharCode(65 + ((x - 1) % 26)) + s;
