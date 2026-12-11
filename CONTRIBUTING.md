@@ -72,7 +72,15 @@ first in English in `app/src/locales/en.json` and translated in
 `app/src/locales/sv.json` in the same PR. Å, ä and ö appear only in `sv.json`. See
 [ADR 0004](docs/explanation/decisions/0004-english-source-language.md).
 
-## 6. Review
+## 6. Recurring tasks with Claude Code
+
+If you use [Claude Code](https://docs.claude.com/en/docs/claude-code/overview), the
+project skills in `.claude/skills/` follow these steps for you: `open-pull-request`,
+`write-adr`, `write-proposal-report` and `plan-adr-rollout`. They point to this file
+and the ADRs instead of copying them, so when a rule changes, change it here and
+check the skill that uses it in the same PR.
+
+## 7. Review
 
 Reviewers check: one topic, tests, architecture rules, unfinished work behind a
 toggle, readable for a first-year student, user-facing texts as translation keys, no personal
