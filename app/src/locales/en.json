@@ -134,5 +134,8 @@
   "project-main-heading-projectFolder": "Project folder",
   "project-main-text-noFolderChosen": "No folder chosen",
   "project-main-text-projectCreated": "Created `{file}`. Open it in Excel, adapt the texts, save, and then press “{button}”.",
-  "project-main-text-projectFolderHelp": "The folder that contains `blankettdefinitioner.xlsx`. The folders `blanketter` (the PDFs to publish) and `mallar` (needed when importing, do not delete) are also created there."
+  "project-main-text-projectFolderHelp": "The folder that contains `blankettdefinitioner.xlsx`. The folders `blanketter` (the PDFs to publish) and `mallar` (needed when importing, do not delete) are also created there.",
+  "settings-main-label-language": "Language",
+  "settings-main-option-english": "English",
+  "settings-main-option-swedish": "Svenska"
 }

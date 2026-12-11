@@ -12,6 +12,7 @@
  * npm run cli -- build  <project-folder> [--no-scan-marks]
  * npm run cli -- import <term-folder> --templates <project-folder>
  * ```
+ * Add `--lang en` at the end for English output (Swedish is the default).
  *
  * @packageDocumentation
  */
@@ -20,13 +21,16 @@ import { UserError } from "../src/kernel/model/errors";
 import type { Reporter } from "../src/kernel/ports";
 import { createNodeBuildPorts, createNodePorts } from "../src/composition/node";
 import { createProject } from "../src/kernel/project/createProject";
-import { DEFAULT_LANGUAGE, msg, translator } from "../src/kernel/i18n/messages";
+import { DEFAULT_LANGUAGE, isLanguage, msg, translator } from "../src/kernel/i18n/messages";
 import { CATALOGS } from "../src/locales/catalogs";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
-/** Translates messages into the default language (Swedish). */
-const t = translator(CATALOGS[DEFAULT_LANGUAGE]);
+/** The language of the output: `--lang en` or `--lang sv` (default Swedish). */
+const langArg = process.argv[process.argv.indexOf("--lang") + 1];
+const language = process.argv.includes("--lang") && isLanguage(langArg) ? langArg : DEFAULT_LANGUAGE;
+/** Translates messages into that language. */
+const t = translator(CATALOGS[language]);
 
 /** Prints progress to the terminal. */
 const reporter: Reporter = {
@@ -47,10 +51,11 @@ async function main() {
     const { importTerm } = await import("../src/kernel/import/importTerm");
     const i = rest.indexOf("--templates");
     const projectDir = i >= 0 ? rest[i + 1] : process.cwd();
-    const res = await importTerm(await createNodePorts(), { termDir: target, projectDir, reporter });
+    const res = await importTerm(await createNodePorts(), { termDir: target, projectDir, reporter, language });
     console.log("\n" + t(msg("import-cli-text-done", { path: res.workbookPath })));
   } else {
-    console.log("Usage: cli create <folder> | cli build <project-folder> [--no-scan-marks] | cli import <term-folder> --templates <project-folder>");
+    console.log("Usage: cli create <folder> | cli build <project-folder> [--no-scan-marks] | cli import <term-folder> --templates <project-folder>"
+      + "  (add --lang en for English)");
     process.exit(2);
   }
 }
