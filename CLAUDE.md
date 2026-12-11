@@ -60,14 +60,27 @@ replaced by rewriting one adapter.
 - **Works offline.** Never load anything from the network at run time. Bundle
   assets with Vite `?url` imports (pdf.js worker, zxing `.wasm`).
 - **The review workbook is edited in place.** Never overwrite the committee's
-  columns (`granskning`, `granskad_av`, `kommentar`) or duplicate rows on re-import.
+  columns (review status, reviewer, comment) or duplicate rows on re-import.
+  Columns are found by their header text, so a workbook keeps the language it was
+  created in (`workbookLanguage()` in `kernel/import/reviewBook.ts`).
 
 ## Conventions
 
-- **Language:** code, comments and docs in English. **All user-facing text in
-  Swedish** (UI, warnings, `UserError` messages, Excel column names), plain and
-  friendly, saying what to do.
-- **Errors:** `UserError` for anything the user can fix (shown verbatim);
+- **Language:** code, comments, identifiers, keys and developer docs in English,
+  **ASCII only** (no a-ring, a-umlaut or o-umlaut: they cause encoding errors).
+  English is the source language. **Every user-facing text** (window, log,
+  warnings, `UserError` messages, review workbook sheets and columns) lives in
+  `app/src/locales/en.json` (write it first) and `sv.json` (translate it in the
+  same change), plain and friendly, saying what to do. The code names a text only
+  by its key, `<procedure>-<window>-<element>-<name>`, e.g.
+  `build-main-button-buildForms`; the kernel returns `msg(key, params)` and the
+  edges translate. Never build a sentence from pieces; use one key with
+  `{placeholders}`. Swedish is the default language. Data from the user's files
+  (the definitions workbook's own words, document keywords, test fixtures) may
+  contain other letters: write them as `\u00e4`-style escapes in code.
+  `test/locales.test.ts` enforces all of this. Why: ADR 0004
+  (`docs/explanation/decisions/0004-english-source-language.md`).
+- **Errors:** `UserError(msg(...))` for anything the user can fix (translated and shown verbatim);
   adapters throw `FileBusyError` when Excel holds a file.
 - **Documentation is mandatory** (enforced by `test/documentation.test.ts`):
   - every `src/` file starts with a banner, exactly in this shape:
