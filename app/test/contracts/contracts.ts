@@ -1,12 +1,12 @@
 /**
- * # Port contracts — Test definitions
+ * # Port contracts - Test definitions
  *
  * **What it is:** for every port, a set of checks that *any* adapter must pass to
  * be a drop-in replacement. The checks use real sample files.
  *
  * **How to use it:** to try a new library, write an adapter for the port and add
  * one line to `test/adapters/contracts.test.ts` calling the matching
- * `…Contract` function with it. When the contract passes, the rest of the
+ * `...Contract` function with it. When the contract passes, the rest of the
  * program will work with the new library.
  */
 import { readFile } from "node:fs/promises";
@@ -58,7 +58,7 @@ export function spreadsheetReaderContract(name: string, make: () => SpreadsheetR
 
 // ---------------------------------------------------------------- PdfFormRenderer (+ readers, round trip)
 export const tinyLayout: LayoutDocument = {
-  title: "Kontrakt – test",
+  title: "Kontrakt - test",
   width: 595.28,
   height: 841.89,
   pages: [

@@ -1,5 +1,5 @@
 /**
- * # TauriFileSystem — Adapter for the `FileSystem` port
+ * # TauriFileSystem - Adapter for the `FileSystem` port
  *
  * **Library:** `@tauri-apps/plugin-fs` (MIT/Apache-2.0). Tauri's official file plugin.
  *

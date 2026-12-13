@@ -1,5 +1,5 @@
 /**
- * # Classify files — Kernel logic (importing)
+ * # Classify files - Kernel logic (importing)
  *
  * **What it does:** decides what each submitted file is: one of our forms
  * (recognised by the code in its footer), a known kind of attachment (e.g. a
@@ -19,21 +19,21 @@ import { msg, type Message } from "../i18n/messages";
 import { FOOTER_RE, templateId, type TemplateEntry, type TemplateIndex } from "../model/template";
 
 /**
- * Attachments recognised by words in their text: kind → words, any of which
+ * Attachments recognised by words in their text: kind -> words, any of which
  * identifies it. The first match wins, so order matters. To recognise a new kind
  * of attachment, add a line here (and, if forms should require it, use the
- * kind's name in the `kr\u00e4ver` column of the definitions).
+ * kind's name in the `kräver` column of the definitions).
  *
  * The words are matched against the documents' own text, so they are data, not
- * user-interface text: letters outside ASCII are written as `\u` escapes.
+ * user-interface text, and they stay in the code.
  */
 export const DOC_TYPES: [string, string[]][] = [
   ["ladok_intyg", ["Ladok", "ladok", "Resultatintyg", "Registreringsintyg", "Studieintyg", "Transcript of Records"]],
   ["personbevis", ["Personbevis", "personbevis", "Skatteverket"]],
-  ["gymnasiebetyg", ["Slutbetyg", "Gymnasieexamen", "Examensbevis fr\u00e5n gymnasie"]],
+  ["gymnasiebetyg", ["Slutbetyg", "Gymnasieexamen", "Examensbevis från gymnasie"]],
   // old paper forms (scanned with text, or filled in by hand)
-  ["sjalvdeklaration", ["SJ\u00c4LVDEKLARATION", "FINACIAL DECLARATION", "FINANCIAL DECLARATION"]],
-  ["ansokan", ["Ans\u00f6kan nationsstipendium", "Scholarship Application"]],
+  ["sjalvdeklaration", ["SJÄLVDEKLARATION", "FINACIAL DECLARATION", "FINANCIAL DECLARATION"]],
+  ["ansokan", ["Ansökan nationsstipendium", "Scholarship Application"]],
   ["bevakning", ["BEVAKNINGSBLANKETT", "MONITORING FORM"]],
 ];
 /** Kinds that are old (pre-digital) versions of our forms: flagged for manual review. */

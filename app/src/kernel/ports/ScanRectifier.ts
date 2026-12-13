@@ -1,5 +1,5 @@
 /**
- * # ScanRectifier — Port (interface)
+ * # ScanRectifier - Port (interface)
  *
  * **What it does:** finds the corner markers in a scan or phone photo of a paper
  * form, and straightens the picture so that it lines up exactly with the

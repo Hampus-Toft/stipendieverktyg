@@ -1,5 +1,5 @@
 /**
- * # PdfTextInspector — Port (interface)
+ * # PdfTextInspector - Port (interface)
  *
  * **What it does:** finds every piece of text in a PDF and where on the page it
  * is.

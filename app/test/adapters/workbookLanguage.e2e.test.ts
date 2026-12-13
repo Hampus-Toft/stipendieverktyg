@@ -1,5 +1,5 @@
 /**
- * # Review workbook language — Test
+ * # Review workbook language - Test
  *
  * **What it checks:** importing the sample term in English writes an English
  * workbook (sheets, columns, warnings), and a later import with the app set to

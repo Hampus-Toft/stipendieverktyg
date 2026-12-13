@@ -1,5 +1,5 @@
 /**
- * # Translations — Test
+ * # Translations - Test
  *
  * **What it checks:** the translation catalogs (`src/locales/en.json`, the source
  * language, and `sv.json`):
@@ -8,6 +8,8 @@
  * - `sv.json` has exactly the same keys as `en.json`, no empty texts, and each
  *   translation uses the same `{placeholders}`
  * - every key named in the code exists, and no key in the catalogs is unused
+ *
+ * How the files are saved (UTF-8) is checked in `encoding.test.ts`.
  *
  * Keys are found in the code as quoted strings ("..." or '...', outside
  * comments), so always write a key in full; never build one from pieces.

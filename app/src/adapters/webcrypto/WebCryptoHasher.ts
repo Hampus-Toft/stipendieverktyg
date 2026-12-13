@@ -1,5 +1,5 @@
 /**
- * # WebCryptoHasher — Adapter for the `Hasher` port
+ * # WebCryptoHasher - Adapter for the `Hasher` port
  *
  * **Library:** none. Uses the Web Crypto API, a standard built into browsers,
  * the app's web view and Node.

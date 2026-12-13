@@ -1,5 +1,5 @@
 /**
- * # Layout — Model (shared types)
+ * # Layout - Model (shared types)
  *
  * **What it is:** a library-independent description of a finished form: what to
  * draw on each page (texts, lines, boxes) and where to put each fillable field.
@@ -24,11 +24,11 @@ export type FontStyle = "regular" | "bold" | "italic";
 
 /** A colour as red, green and blue, each from 0 to 1. */
 export interface Rgb {
-  /** Red, 0–1. */
+  /** Red, 0-1. */
   r: number;
-  /** Green, 0–1. */
+  /** Green, 0-1. */
   g: number;
-  /** Blue, 0–1. */
+  /** Blue, 0-1. */
   b: number;
 }
 

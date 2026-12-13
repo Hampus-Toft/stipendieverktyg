@@ -1,5 +1,5 @@
 /**
- * # TextMetrics — Port (interface)
+ * # TextMetrics - Port (interface)
  *
  * **What it does:** tells how wide a piece of text will be when printed in a
  * given font and size.

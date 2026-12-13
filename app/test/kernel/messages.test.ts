@@ -1,5 +1,5 @@
 /**
- * # Messages and translation — Test
+ * # Messages and translation - Test
  *
  * **What it checks:** `translate()` fills placeholders, translates nested
  * messages, and shows the key when a text is missing.

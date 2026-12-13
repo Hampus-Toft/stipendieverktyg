@@ -1,5 +1,5 @@
 /**
- * # Text helpers — Kernel logic (form building)
+ * # Text helpers - Kernel logic (form building)
  *
  * **What it does:** small rules for reading cells of the definitions workbook:
  * lists separated by `;`, numbers written with a comma or a point, `{key}`
@@ -97,17 +97,17 @@ export function fillText(text: string, shared: Record<string, string>, extra: Re
 }
 
 /**
- * Makes a file name that works on every computer and website: Swedish a-ring,
- * a-umlaut and o-umlaut become a, a and o, and other unusual characters are removed.
+ * Makes a file name that works on every computer and website: Swedish å, ä
+ * and ö become a, a and o, and other unusual characters are removed.
  * @returns The safe name, or `"blankett"` if nothing is left.
  * @example
  * ```ts
- * safeFileName("GH-Ans\u00f6kan G\u00f6ransson"); // "GH-Ansokan Goransson"
+ * safeFileName("GH-Ansökan Göransson"); // "GH-Ansokan Goransson"
  * ```
  */
 export function safeFileName(name: string): string {
   const mapped = name
-    .replace(/[\u00e5\u00e4]/g, "a").replace(/\u00f6/g, "o")
-    .replace(/[\u00c5\u00c4]/g, "A").replace(/\u00d6/g, "O");
+    .replace(/[åä]/g, "a").replace(/ö/g, "o")
+    .replace(/[ÅÄ]/g, "A").replace(/Ö/g, "O");
   return mapped.replace(/[^A-Za-z0-9 ._-]/g, "").trim() || "blankett";
 }

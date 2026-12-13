@@ -1,5 +1,5 @@
 /**
- * # App window — User interface
+ * # App window - User interface
  *
  * **What it is:** the code behind the desktop app's single window
  * (`index.html`): choosing or creating the project folder, building the forms,

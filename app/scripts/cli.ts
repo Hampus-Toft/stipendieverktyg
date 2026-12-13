@@ -1,5 +1,5 @@
 /**
- * # Command line — Entry point
+ * # Command line - Entry point
  *
  * **What it is:** the same program as the desktop app, run from a terminal. It
  * uses the same kernel and use cases, wired with Node adapters. Handy for

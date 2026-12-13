@@ -1,5 +1,5 @@
 /**
- * # ArUco table generator — Development script
+ * # ArUco table generator - Development script
  *
  * **What it does:** asks OpenCV for the 50 patterns of the `DICT_4X4_50` marker
  * family and writes them to `src/adapters/aruco-qrcode/aruco4x4_50.ts`, so the

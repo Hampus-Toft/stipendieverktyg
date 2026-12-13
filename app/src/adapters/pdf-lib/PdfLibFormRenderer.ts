@@ -1,5 +1,5 @@
 /**
- * # PdfLibFormRenderer — Adapter for the `PdfFormRenderer` port
+ * # PdfLibFormRenderer - Adapter for the `PdfFormRenderer` port
  *
  * **Library:** `pdf-lib` (MIT). A pure-JavaScript library for creating PDFs,
  * including fillable form fields ("AcroForms").

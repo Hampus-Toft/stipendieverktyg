@@ -1,5 +1,5 @@
 /**
- * # Scan marks — Model (shared rules)
+ * # Scan marks - Model (shared rules)
  *
  * **What it is:** where the alignment marks for paper copies are printed on every
  * page. There are four corner markers and one QR code.
@@ -19,7 +19,7 @@
  * **Placement rules** (checked by `test/kernel/scanMarks.test.ts` on every page
  * of every real form):
  * 1. Everything sits 8 mm in from the paper edge. Printers cannot print the
- *    outermost 3–6.35 mm of a sheet, so the marks are never cut off or moved.
+ *    outermost 3-6.35 mm of a sheet, so the marks are never cut off or moved.
  * 2. Each mark, including a white margin around it that the detectors need,
  *    stays outside the form's content and footer, so it never covers anything
  *    the applicant has to read or fill in.
@@ -45,7 +45,7 @@ export const MARKER_SIZE = 8 * MM;
 export const QR_SIZE = 8 * MM;
 /** Marker family. Must match the MarkerEncoder and ScanRectifier adapters. */
 export const MARKER_DICTIONARY = "DICT_4X4_50";
-/** A marker is 6 × 6 squares: 4 × 4 data squares plus a black border. */
+/** A marker is 6 x 6 squares: 4 x 4 data squares plus a black border. */
 export const MARKER_MODULES = 6;
 
 /** The four corners: top-left, top-right, bottom-right, bottom-left. */
@@ -81,11 +81,11 @@ export function markerPageCorner(id: number): { page: number; corner: Corner } {
 }
 
 /**
- * The marker number for a page and corner: `4 × page + corner`
+ * The marker number for a page and corner: `4 x page + corner`
  * (top-left 0, top-right 1, bottom-right 2, bottom-left 3).
  *
  * @remarks
- * The 4×4 family has 50 numbers, enough for 12 pages; after that the numbers
+ * The 4x4 family has 50 numbers, enough for 12 pages; after that the numbers
  * repeat (the QR code still identifies the page).
  * @param page - Page, 0 for the first.
  * @param corner - Which corner.
@@ -146,7 +146,7 @@ export function qrPlacement(width: number, height: number): { x: number; y: numb
  * The text stored in a page's QR code. Kept short and in capitals so it fits
  * the smallest QR code size (the most robust one to scan).
  * @param hash - Form version code.
- * @param page - Page, 0 for the first (written as 1, 2, … in the code).
+ * @param page - Page, 0 for the first (written as 1, 2, ... in the code).
  * @example
  * ```ts
  * qrPayload("848631", 0); // "GH:848631:1"

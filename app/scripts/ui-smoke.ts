@@ -1,5 +1,5 @@
 /**
- * # UI smoke test — Test script
+ * # UI smoke test - Test script
  *
  * **What it does:** runs the *built* app window (`dist/`) in Chrome and clicks
  * through it on real sample data: create a project, build all forms, then
@@ -42,7 +42,7 @@ function fail(msg: string): never {
 
 /** Runs the whole scenario. */
 async function main() {
-  if (!existsSync(join(DIST, "index.html"))) fail("dist/ is missing – run `npm run build` first");
+  if (!existsSync(join(DIST, "index.html"))) fail("dist/ is missing - run `npm run build` first");
 
   // ---- a static server for dist/
   const server = createServer(async (req, res) => {

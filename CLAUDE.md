@@ -73,7 +73,7 @@ replaced by rewriting one adapter.
   - every `src/` file starts with a banner, exactly in this shape:
     ```ts
     /**
-     * # Name — Kind (Port | Adapter for the `X` port | Kernel logic (…) | Use case | Model | Composition root | User interface | Utility | …)
+     * # Name - Kind (Port | Adapter for the `X` port | Kernel logic (...) | Use case | Model | Composition root | User interface | Utility | ...)
      *
      * **What it does:** … (plain language a non-programmer understands)
      * **Why it is a port / exists / this library:** …

@@ -1,12 +1,12 @@
 /**
- * # ArUco 4×4 marker table — Adapter data
+ * # ArUco 4x4 marker table - Adapter data
  *
  * **What it is:** the 50 patterns of OpenCV's `DICT_4X4_50` marker family. Each
- * pattern is 6 × 6 squares (4 × 4 data squares inside a black border), written
+ * pattern is 6 x 6 squares (4 x 4 data squares inside a black border), written
  * row by row from the top; `1` = black.
  *
  * **Where it comes from:** generated with OpenCV's own
- * `generateImageMarker(DICT_4X4_50, id, 6, …)`. Do not edit by hand; run
+ * `generateImageMarker(DICT_4X4_50, id, 6, ...)`. Do not edit by hand; run
  * `node scripts/gen-aruco-table.cjs` to regenerate.
  *
  * @packageDocumentation

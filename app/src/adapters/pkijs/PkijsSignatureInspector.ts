@@ -1,5 +1,5 @@
 /**
- * # PkijsSignatureInspector — Adapter for the `SignatureInspector` port
+ * # PkijsSignatureInspector - Adapter for the `SignatureInspector` port
  *
  * **Libraries:** `pkijs` and `asn1js` (BSD-3-Clause), on top of the Web Crypto
  * API built into the app and Node.

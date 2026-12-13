@@ -1,5 +1,5 @@
 /**
- * # Validation — Kernel logic (form building)
+ * # Validation - Kernel logic (form building)
  *
  * **What it does:** checks every row of a form's sheet before anything is built,
  * and lists every mistake with its sheet and row number (in Swedish, for the
@@ -14,7 +14,7 @@
  * {@link ROW_TYPES}, {@link TYPES}) and {@link validateForm}.
  *
  * **Row types** (column `typ`):
- * - fields on one row: `f\u00e4lt` (text), `siffror` (one digit per box), `datum`,
+ * - fields on one row: `fält` (text), `siffror` (one digit per box), `datum`,
  *   `belopp` (amount in kr), `kryss` (tick box), `val` (choose one)
  * - blocks: `flerrad` (multi-line text), `krysslista` (list of tick boxes),
  *   `stipendielista` (tick box per scholarship), `tabell`, `kolumnrubriker`
@@ -28,8 +28,8 @@ import type { FormDef, Row } from "./definitions";
 import { msg, type Message } from "../i18n/messages";
 import { isNumberText, num, rowRef, split } from "./texts";
 
-/** Row types that create a text box. (The type names are the workbook's own words; `\u00e4` is a-umlaut.) */
-export const FIELD_TYPES = new Set(["f\u00e4lt", "siffror", "datum", "belopp"]);
+/** Row types that create a text box. (The type names are the workbook's own words.) */
+export const FIELD_TYPES = new Set(["fält", "siffror", "datum", "belopp"]);
 /** Row types that create a field and can share a line with others (column `samma_rad`). */
 export const ROW_TYPES = new Set([...FIELD_TYPES, "kryss", "val"]);
 /** Every known row type. */

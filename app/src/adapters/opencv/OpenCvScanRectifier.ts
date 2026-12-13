@@ -1,5 +1,5 @@
 /**
- * # OpenCvScanRectifier — Adapter for the `ScanRectifier` port
+ * # OpenCvScanRectifier - Adapter for the `ScanRectifier` port
  *
  * **Library:** `@techstark/opencv-js` (Apache-2.0). This is OpenCV, the standard
  * computer-vision library, compiled to WebAssembly so it runs in the app and in Node.

@@ -65,11 +65,15 @@ remove the toggle. Plan the PRs in the feature's issue.
 
 ## 5. Language and text
 
-Code, comments, identifiers and translation keys are English and use only ASCII
-characters. Every text a user can see is a key such as
+Code, comments, identifiers and translation keys are English. Identifiers, file
+names and translation keys use only ASCII letters and digits. Every text file is
+saved as UTF-8 with LF line endings (`.editorconfig`, `.gitattributes`), so å, ä
+and ö may be written as themselves where they are data, such as a word matched in
+the user's documents; `app/test/encoding.test.ts` checks it
+([ADR 0007](docs/explanation/decisions/0007-utf8-source-files.md)). Every text a user can see is a key such as
 `build-main-button-buildForms` (`<procedure>-<window>-<element>-<name>`), written
 first in English in `app/src/locales/en.json` and translated in
-`app/src/locales/sv.json` in the same PR. Å, ä and ö appear only in `sv.json`. See
+`app/src/locales/sv.json` in the same PR. Swedish text the user sees appears only in `sv.json`. See
 [ADR 0004](docs/explanation/decisions/0004-english-source-language.md).
 
 ## 6. Review
