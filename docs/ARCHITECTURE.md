@@ -403,9 +403,9 @@ corners. Types: `app/src/kernel/model/template.ts`.
   from it, but nothing has to match its output any more, and the parity tests
   were removed. The version code no longer copies Python's number formatting
   (#64), so every form got a new code once; forms built before that still import
-  through their entries in `mallar/index.json`. The layout engine still follows
-  the port's names and order (#69), and some comments still cite the prototype
-  (#70); the rollout is tracked in #68.
+  through their entries in `mallar/index.json`. The layout engine uses its own
+  whole-word names (#69). Some comments still cite the prototype (#70); the
+  rollout is tracked in #68.
 - **UTF-8 text files with LF line endings** (ADR 0007). Å, ä and ö may be written
   as themselves; `.editorconfig` and `.gitattributes` set the encoding and line
   endings, and `test/encoding.test.ts` fails on a file saved in another encoding.
