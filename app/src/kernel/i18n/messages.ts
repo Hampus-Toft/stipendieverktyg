@@ -1,5 +1,5 @@
 /**
- * # Messages and translation — Kernel logic (texts)
+ * # Messages and translation - Kernel logic (texts)
  *
  * **What it does:** lets the program talk about what happened without choosing a
  * language. The kernel returns a {@link Message}: a key such as
@@ -9,9 +9,9 @@
  * language (`src/locales/en.json` or `sv.json`).
  *
  * **Why it exists:** English is the source language and every text the user sees
- * lives in the translation files, never in the code. Characters such as a-ring,
- * a-umlaut and o-umlaut appear only in `sv.json`, which removes a classic source
- * of encoding errors. It also lets tests check keys instead of wordings.
+ * lives in the translation files, never in the code, so Swedish text appears only
+ * in `sv.json` and an English version is possible. It also lets tests check keys
+ * instead of wordings.
  * Decided in `docs/explanation/decisions/0004-english-source-language.md`.
  *
  * **Key format:** `<procedure>-<window>-<element>-<name>`, four parts, each ASCII

@@ -1,5 +1,5 @@
 /**
- * # Translation catalogs — Translations
+ * # Translation catalogs - Translations
  *
  * **What it is:** every text the user can see, in English (`en.json`, the source
  * language) and Swedish (`sv.json`). The code names a text only by its key; see

@@ -1,5 +1,5 @@
 /**
- * # Kernel unit tests — Test
+ * # Kernel unit tests - Test
  *
  * **What it checks:** the kernel's rules one by one: personal numbers, name
  * matching, signature verdicts, file classification, answer reading, the
@@ -124,7 +124,7 @@ describe("build helpers", () => {
     expect(fillText("{a} och {b}", { a: "{b}!", b: "B" })).toBe("B! och B");
     expect(() => fillText("{unknown}", {}, {}, "row 3")).toThrow(/build-dialog-error-unknownPlaceholder/);
     expect(split(" a; b ;c ")).toEqual(["a", "b", "c"]);
-    expect(safeFileName("Ans\u00f6kan G\u00f6ransson/2026?")).toBe("Ansokan Goransson2026");
+    expect(safeFileName("Ansökan Göransson/2026?")).toBe("Ansokan Goransson2026");
   });
   it("round-trips the QR payload", () => {
     expect(parseQrPayload(qrPayload("a1b2c3", 1))).toEqual({ hash: "a1b2c3", page: 1 });
@@ -146,7 +146,7 @@ describe("definitions", () => {
     { name: "test", rows: [["typ", "nyckel", "svenska", "english", "val_svenska", "delnycklar"], ...formRows] },
   ];
   it("reports every problem with sheet and row", () => {
-    const defs = parseDefinitions(sheets([["f\u00e4lt", "Namn", "Namn", ""], ["val", "v", "Val", "", "A;B", "a"], ["unknown", "", "", ""]]));
+    const defs = parseDefinitions(sheets([["fält", "Namn", "Namn", ""], ["val", "v", "Val", "", "A;B", "a"], ["unknown", "", "", ""]]));
     const errs = validateForm(defs.forms[0], defs.stip);
     expect(errs.map((e) => e.key)).toEqual([
       "build-dialog-error-invalidKey",
@@ -154,7 +154,7 @@ describe("definitions", () => {
       "build-dialog-error-unknownType",
     ]);
     expect(errs.map(translator(CATALOGS.en))).toEqual([
-      "test row 2: the key 'Namn' may only contain a\u2013z, 0\u20139 and _",
+      "test row 2: the key 'Namn' may only contain a–z, 0–9 and _",
       "test row 3: 2 choices in val_svenska but 1 sub-keys (delnycklar)",
       "test row 4: unknown type 'unknown'",
     ]);
@@ -165,7 +165,7 @@ describe("definitions", () => {
     const renderer = new RecordingRenderer();
     const report = await buildForms({
       fs,
-      spreadsheet: { readSheets: async () => sheets([["f\u00e4lt", "namn", "Namn", "Name"], ["kryss", "ok", "OK", ""]]) },
+      spreadsheet: { readSheets: async () => sheets([["fält", "namn", "Namn", "Name"], ["kryss", "ok", "OK", ""]]) },
       metrics: fixedWidthMetrics,
       renderer,
       hasher: new WebCryptoHasher(),

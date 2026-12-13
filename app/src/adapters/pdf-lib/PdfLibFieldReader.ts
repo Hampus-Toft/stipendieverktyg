@@ -1,5 +1,5 @@
 /**
- * # PdfLibFieldReader — Adapter for the `PdfFormFieldReader` port
+ * # PdfLibFieldReader - Adapter for the `PdfFormFieldReader` port
  *
  * **Library:** `pdf-lib` (MIT).
  *

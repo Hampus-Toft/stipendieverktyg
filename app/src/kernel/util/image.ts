@@ -1,5 +1,5 @@
 /**
- * # Image helpers — Utility
+ * # Image helpers - Utility
  *
  * **What it is:** two small picture operations: cut out a rectangle, and enlarge.
  *

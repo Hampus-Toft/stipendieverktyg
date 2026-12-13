@@ -1,5 +1,5 @@
 /**
- * # Definitions — Kernel logic (form building)
+ * # Definitions - Kernel logic (form building)
  *
  * **What it does:** turns the sheets of `blankettdefinitioner.xlsx` into
  * structured form definitions.
@@ -7,7 +7,7 @@
  * **Why it exists:** the nation describes its forms in Excel, row by row, so
  * that non-programmers can change texts and add questions. This module is the
  * only place that knows how that workbook is organised:
- * - sheet **Blanketter**: one row per form (id, titles, file names, number of witnesses, …)
+ * - sheet **Blanketter**: one row per form (id, titles, file names, number of witnesses, ...)
  * - sheet **Gemensamt**: shared texts, usable anywhere as `{key}`
  * - sheet **Stipendier**: the scholarships applicants can tick
  * - one sheet **per form**, named by the form's id: one row per line on the form
@@ -24,7 +24,7 @@ import { msg } from "../i18n/messages";
 import { rowRef } from "./texts";
 
 /**
- * One spreadsheet row: column heading (in lower case) → cell text.
+ * One spreadsheet row: column heading (in lower case) -> cell text.
  * The special key `_rad` holds the Excel row number, for error messages.
  */
 export type Row = Record<string, string>;

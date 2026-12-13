@@ -1,8 +1,8 @@
 /**
- * # Documentation rules — Test
+ * # Documentation rules - Test
  *
  * **What it checks:** that the documentation cannot quietly rot:
- * 1. every source file in `src/` starts with a banner (`# Name — Kind`) and is
+ * 1. every source file in `src/` starts with a banner (`# Name - Kind`) and is
  *    marked `@packageDocumentation`
  * 2. every exported function, class, interface, type and constant, every public
  *    method, and every interface member has a documentation comment, i.e. the
@@ -36,7 +36,7 @@ describe("documentation", () => {
   it("every source file has a banner", () => {
     const missing = files.filter((f) => {
       const src = readFileSync(f, "utf8");
-      return !/^\/\*\*\n \* # .+ — .+/.test(src) || !src.includes("@packageDocumentation");
+      return !/^\/\*\*\n \* # .+ - .+/.test(src) || !src.includes("@packageDocumentation");
     });
     expect(missing.map((f) => relative(ROOT, f))).toEqual([]);
   });

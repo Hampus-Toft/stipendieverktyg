@@ -1,5 +1,5 @@
 /**
- * # Project files — Kernel (shared rules)
+ * # Project files - Kernel (shared rules)
  *
  * **What it is:** the names of the files and folders the program works with, and
  * reading/writing the template index.
@@ -14,7 +14,7 @@
  * <project>/
  *   blankettdefinitioner.xlsx   the nation's description of every form
  *   blanketter/                 finished PDFs to publish on the website
- *   mallar/                     archive the importer needs – do not delete
+ *   mallar/                     archive the importer needs - do not delete
  *     index.json                where every field of every version sits
  *     ansokan-sv-848631.pdf     a copy of each version ever built
  * ```

@@ -1,11 +1,11 @@
 /**
- * # Desktop app wiring — Composition root
+ * # Desktop app wiring - Composition root
  *
  * **What it is:** the one place that decides which adapter fills which port
  * inside the desktop app.
  *
  * **Why it exists:** the core of the program only knows ports (interfaces). Some
- * place must still say "for PDFs, use pdf-lib; for signatures, use PKI.js; …".
+ * place must still say "for PDFs, use pdf-lib; for signatures, use PKI.js; ...".
  * Keeping that in one file means **replacing a library is a one-line change
  * here**, plus the new adapter. Nothing else imports adapters (the architecture
  * test enforces this).

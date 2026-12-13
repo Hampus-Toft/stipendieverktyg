@@ -1,5 +1,5 @@
 /**
- * # Inspect one file — Kernel logic (importing)
+ * # Inspect one file - Kernel logic (importing)
  *
  * **What it does:** everything the importer learns about one submitted file: what
  * kind of file it is, its signatures, and, for our own forms, the answers and

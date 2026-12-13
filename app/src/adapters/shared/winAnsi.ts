@@ -1,8 +1,8 @@
 /**
- * # WinAnsi character rules — Adapter helper (shared)
+ * # WinAnsi character rules - Adapter helper (shared)
  *
  * **What it is:** which characters the built-in PDF fonts can draw. That is the
- * "WinAnsi" character set: Western European letters, including å, ä, ö and é.
+ * "WinAnsi" character set: Western European letters, including the Swedish å, ä and ö, and é.
  *
  * **Why it is shared:** the text measurer (`standard-fonts`) and the PDF drawer
  * (`pdf-lib`) must replace unsupported characters the same way, or measured and
@@ -23,7 +23,7 @@ export function canDrawWithStandardFonts(ch: string): boolean {
  * Replaces every character the built-in fonts cannot draw with `?`.
  * @example
  * ```ts
- * toWinAnsi("Göran ≥ 3"); // "Göran ? 3"
+ * toWinAnsi("Göran ≥ 3"); // "Göran ? 3": ö is kept, ≥ is not
  * ```
  */
 export function toWinAnsi(text: string): string {

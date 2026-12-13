@@ -1,5 +1,5 @@
 /**
- * # Node wiring — Composition root
+ * # Node wiring - Composition root
  *
  * **What it is:** decides which adapter fills which port when the program runs in
  * Node: the command line (`scripts/cli.ts`) and the tests.

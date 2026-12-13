@@ -1,5 +1,5 @@
 /**
- * # ZxingQrReader — Adapter for the `QrCodeReader` port
+ * # ZxingQrReader - Adapter for the `QrCodeReader` port
  *
  * **Library:** `zxing-wasm` (MIT). This is ZXing, the most widely used barcode
  * reader (zxing-cpp), compiled to WebAssembly.

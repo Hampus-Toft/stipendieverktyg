@@ -1,5 +1,5 @@
 /**
- * # FileSystem — Port (interface)
+ * # FileSystem - Port (interface)
  *
  * **What it does:** reads and writes files and folders on the user's computer.
  *
@@ -31,8 +31,8 @@ export interface DirEntry {
  * Access to files and folders.
  *
  * @remarks
- * Paths are plain strings in the computer's own format (`C:\Users\…` on
- * Windows, `/Users/…` on Mac). The program never builds paths by hand; it uses
+ * Paths are plain strings in the computer's own format (`C:\Users\...` on
+ * Windows, `/Users/...` on Mac). The program never builds paths by hand; it uses
  * `joinPath` from `kernel/util/path.ts`, which keeps the style of the path it
  * was given.
  *

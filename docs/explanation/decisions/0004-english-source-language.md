@@ -1,6 +1,6 @@
 # ADR 0004: English as the source language, with translation files
 
-- **Status:** Accepted
+- **Status:** Accepted; "ASCII-only" in point 1 superseded by [ADR 0007](0007-utf8-source-files.md)
 - **Date:** 2026-12-10
 - **Decided by:** Hampus Toft
 - **Difficulty:** ●●○○○ 2/5

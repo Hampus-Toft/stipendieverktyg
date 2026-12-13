@@ -1,5 +1,5 @@
 /**
- * # Paper copies, end to end — Test
+ * # Paper copies, end to end - Test
  *
  * **What it checks:** build a form with scan marks, "print" it, tick boxes with a
  * simulated pen, "photograph" it badly (tilted, perspective, noise; also upside

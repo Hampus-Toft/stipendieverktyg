@@ -1,5 +1,5 @@
 /**
- * # Review workbook — Kernel logic (importing)
+ * # Review workbook - Kernel logic (importing)
  *
  * **What it does:** writes the import results into `ansokningar.xlsx`, the Excel
  * file the scholarship committee works in:

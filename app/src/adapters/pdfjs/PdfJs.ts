@@ -1,5 +1,5 @@
 /**
- * # PdfJsTextInspector, PdfJsRasterizer — Adapters for the `PdfTextInspector` and `PdfPageRasterizer` ports
+ * # PdfJsTextInspector, PdfJsRasterizer - Adapters for the `PdfTextInspector` and `PdfPageRasterizer` ports
  *
  * **Library:** `pdfjs-dist` (Apache-2.0). This is pdf.js, Mozilla's PDF engine,
  * the one inside Firefox. It is the most widely used PDF reader in JavaScript.

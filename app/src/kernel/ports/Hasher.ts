@@ -1,5 +1,5 @@
 /**
- * # Hasher — Port (interface)
+ * # Hasher - Port (interface)
  *
  * **What it does:** calculates a SHA-1 fingerprint of a text. The program uses
  * the first six characters of it as the *version code* of a form (for example

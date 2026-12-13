@@ -1,5 +1,5 @@
 /**
- * # SignatureInspector — Port (interface)
+ * # SignatureInspector - Port (interface)
  *
  * **What it does:** looks at the digital signatures inside a PDF (applicants and
  * witnesses sign the forms with eduSign) and reports who signed, when, and

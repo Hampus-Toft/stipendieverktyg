@@ -1,5 +1,5 @@
 /**
- * # Summarise an applicant — Kernel logic (importing)
+ * # Summarise an applicant - Kernel logic (importing)
  *
  * **What it does:** combines the reports of all files in one applicant's folder
  * into one summary: which forms were found, which required attachments are

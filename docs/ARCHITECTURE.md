@@ -403,6 +403,9 @@ corners. Types: `app/src/kernel/model/template.ts`.
   were removed. Some code still carries the port's habits (Python number
   formatting in `versionHash.ts`, reportlab-style wrapping in `layoutEngine.ts`);
   simplifying it is follow-up work.
+- **UTF-8 text files with LF line endings** (ADR 0007). Å, ä and ö may be written
+  as themselves; `.editorconfig` and `.gitattributes` set the encoding and line
+  endings, and `test/encoding.test.ts` fails on a file saved in another encoding.
 - **The kernel decides, adapters only report.** For example, the signature
   adapter reports facts (intact? covers the whole file?) and the kernel decides
   what is "OK". A new library therefore cannot silently change the rules.
@@ -514,6 +517,7 @@ every push.
 | change the review workbook's columns or colours | `kernel/import/reviewBook.ts`; colours in the ExcelJS adapter |
 | change the scan marks | `kernel/model/scanMarks.ts`; run `test/kernel/scanMarks.test.ts` and the paper end-to-end test |
 | change the app window | `app/index.html`, `src/ui/main.ts`, `src/ui/style.css` |
+| change or add a text the user sees | `src/locales/en.json` first, then the same key in `sv.json`; use the key in the code (`msg("...")` or `data-i18n` in `index.html`). `test/locales.test.ts` checks both files. |
 
 ### When something goes wrong
 

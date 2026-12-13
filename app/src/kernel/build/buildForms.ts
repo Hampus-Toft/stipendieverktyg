@@ -1,5 +1,5 @@
 /**
- * # Build forms — Use case
+ * # Build forms - Use case
  *
  * **What it does:** creates every form in both Swedish and English from
  * `blankettdefinitioner.xlsx`. It is what happens when the user presses
@@ -150,7 +150,7 @@ export async function buildForms(ports: BuildPorts, projectDir: string, opts: Bu
         titel: form.meta.titel_svenska,
         vittnen: final.nWitness,
         intygare: final.nCert,
-        kraver: split(form.meta["kr\u00e4ver"]),
+        kraver: split(form.meta["kräver"]),
         byggd: formatTimestamp(ports.clock.now()),
         fields: final.fields.map((f) => f.placement),
         radio_labels: final.radioLabels,

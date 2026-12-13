@@ -1,0 +1,24 @@
+# Line endings and binary files (ADR 0007).
+#
+# Every text file is stored with LF line endings and checked out with LF on
+# every computer, Windows included, so a file never shows as changed only
+# because of its line endings. Git does not change a file's character encoding:
+# text files must be saved as UTF-8 (see .editorconfig), and
+# app/test/encoding.test.ts fails on any file that is not.
+
+* text=auto eol=lf
+
+# Windows-only scripts keep CRLF, which cmd.exe needs.
+*.bat  text eol=crlf
+*.cmd  text eol=crlf
+
+# Binary files: never convert or diff as text.
+*.pdf  binary
+*.xlsx binary
+*.docx binary
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.ico  binary
+*.icns binary
+*.wasm binary
