@@ -11,8 +11,7 @@ name: CI
 
 on:
   push:
-    # tauri-app is the default branch until #67 renames it to main
-    branches: [tauri-app, main]
+    branches: [main]
     paths-ignore:
       - "docs/**"
       - "proposals/**"
