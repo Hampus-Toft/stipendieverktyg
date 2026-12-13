@@ -12,8 +12,20 @@
  * @packageDocumentation
  */
 import {
-  PDFArray, PDFButton, PDFCheckBox, PDFDocument, PDFDropdown, PDFHexString, PDFName, PDFOptionList,
-  PDFRadioGroup, PDFSignature, PDFString, PDFTextField, type PDFField, type PDFObject,
+  PDFArray,
+  PDFButton,
+  PDFCheckBox,
+  PDFDocument,
+  PDFDropdown,
+  PDFHexString,
+  PDFName,
+  PDFOptionList,
+  PDFRadioGroup,
+  PDFSignature,
+  PDFString,
+  PDFTextField,
+  type PDFField,
+  type PDFObject,
 } from "pdf-lib";
 import type { LiveFieldType, LiveFieldValue, PdfFormFieldReader } from "../../kernel/ports";
 

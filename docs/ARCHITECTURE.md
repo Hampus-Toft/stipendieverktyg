@@ -384,7 +384,7 @@ corners. Types: `app/src/kernel/model/template.ts`.
 | Package | Purpose |
 |---|---|
 | `typescript` | Type checking (the code is TypeScript; version 7) |
-| `typescript5` (alias of `typescript@5`) | Only for `test/documentation.test.ts`: TypeScript 7 has no programming interface yet |
+| `typescript5` (alias of `typescript@5`) | Only for `test/documentation.test.ts` and `test/listLayout.test.ts`: TypeScript 7 has no programming interface yet |
 | `vite` | Bundles the app's web page; copies pdf.js's worker and zxing's WebAssembly into the app so it works offline |
 | `vitest` | Runs the tests |
 | `tsx` | Runs TypeScript scripts (command line, UI smoke test) |
@@ -453,6 +453,7 @@ Run from `app/`:
 | `test/adapters/scan.e2e.test.ts` | Print → tick with a pen → photograph badly (tilted, upside down, thumb over a corner) → import |
 | `test/architecture.test.ts` | The dependency rules of [section 5](#5-how-the-code-is-organised) |
 | `test/documentation.test.ts` | Every source file has a banner; every export has hover documentation |
+| `test/listLayout.test.ts` | Every list written over several lines ends with a comma, and data lists with more than three items have one item per line, so adding an item changes one line ([ADR 0009](explanation/decisions/0009-list-layout.md)); Rust is checked by `cargo fmt --check` in CI |
 | `scripts/ui-smoke.ts` | The real app window: create project, build, import samples plus a photographed paper form |
 
 The sample applications in `test/fixtures/exempel` cover: signed and flattened
@@ -517,7 +518,7 @@ every push.
 | change the review workbook's columns or colours | `kernel/import/reviewBook.ts`; colours in the ExcelJS adapter |
 | change the scan marks | `kernel/model/scanMarks.ts`; run `test/kernel/scanMarks.test.ts` and the paper end-to-end test |
 | change the app window | `app/index.html`, `src/ui/main.ts`, `src/ui/style.css` |
-| change or add a text the user sees | `src/locales/en.json` first, then the same key in `sv.json`; use the key in the code (`msg("...")` or `data-i18n` in `index.html`). `test/locales.test.ts` checks both files. |
+| change or add a text the user sees | `src/locales/en.json` first, then the same key in `sv.json`; use the key in the code (`msg("...")` or `data-i18n` in `index.html`). Keep the keys in sorted order. `test/locales.test.ts` checks both files. |
 
 ### When something goes wrong
 

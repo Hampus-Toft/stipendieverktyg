@@ -12,7 +12,13 @@
  * where it should not be. Move the code behind a port instead.
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
-import { join, relative, resolve, dirname, sep } from "node:path";
+import {
+  join,
+  relative,
+  resolve,
+  dirname,
+  sep,
+} from "node:path";
 import { describe, expect, it } from "vitest";
 
 const SRC = resolve(__dirname, "..", "src");

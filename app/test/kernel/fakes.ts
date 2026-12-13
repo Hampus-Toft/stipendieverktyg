@@ -5,7 +5,12 @@
  * file system in memory, a text measurer where every character is equally
  * wide, and a "renderer" that records layouts instead of drawing PDFs.
  */
-import type { DirEntry, FileSystem, PdfFormRenderer, TextMetrics } from "../../src/kernel/ports";
+import type {
+  DirEntry,
+  FileSystem,
+  PdfFormRenderer,
+  TextMetrics,
+} from "../../src/kernel/ports";
 import type { LayoutDocument } from "../../src/kernel/model/layout";
 
 export class MemoryFileSystem implements FileSystem {

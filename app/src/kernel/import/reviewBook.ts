@@ -28,7 +28,14 @@
  */
 import type { ReviewSheet, ReviewWorkbook, ReviewWorkbookStore } from "../ports";
 import type { TemplateEntry } from "../model/template";
-import { LANGUAGES, msg, type Catalogs, type Language, type Message, type Translate } from "../i18n/messages";
+import {
+  LANGUAGES,
+  msg,
+  type Catalogs,
+  type Language,
+  type Message,
+  type Translate,
+} from "../i18n/messages";
 import type { ApplicantReport } from "./applicant";
 import { kindText } from "./classify";
 import { NOTE_PAPER_FORM, type FileReport } from "./inspectFile";
@@ -64,13 +71,37 @@ const COL = {
   version: msg("import-workbook-column-version"),
 };
 /** Overview columns: folder, status, reviewer, comment, then three computed columns. */
-export const OVERVIEW_COLS: readonly Message[] = [COL.folder, COL.reviewStatus, COL.reviewedBy, COL.comment, COL.warnings, COL.forms, COL.attachments];
+export const OVERVIEW_COLS: readonly Message[] = [
+  COL.folder,
+  COL.reviewStatus,
+  COL.reviewedBy,
+  COL.comment,
+  COL.warnings,
+  COL.forms,
+  COL.attachments,
+];
 /** File sheet columns. */
 export const FILE_COLS: readonly Message[] = [
-  COL.folder, COL.file, COL.kind, COL.signatures, COL.signedBy, COL.note, COL.reviewStatus, COL.reviewedBy, COL.comment,
+  COL.folder,
+  COL.file,
+  COL.kind,
+  COL.signatures,
+  COL.signedBy,
+  COL.note,
+  COL.reviewStatus,
+  COL.reviewedBy,
+  COL.comment,
 ];
 /** First columns of every form sheet; one column per field follows. */
-export const FORM_META: readonly Message[] = [COL.folder, COL.file, COL.language, COL.version, COL.signatures, COL.signedBy, COL.warnings];
+export const FORM_META: readonly Message[] = [
+  COL.folder,
+  COL.file,
+  COL.language,
+  COL.version,
+  COL.signatures,
+  COL.signedBy,
+  COL.warnings,
+];
 const FREEZE = { row: 2, column: 3 };
 /** Excel's limit for sheet names. */
 const MAX_SHEET_NAME = 31;
@@ -99,15 +130,47 @@ export function newReviewWorkbook(store: ReviewWorkbookStore, t: Translate): Rev
     name: t(OVERVIEW),
     header: OVERVIEW_COLS.map(t),
     freezeAt: FREEZE,
-    columnWidths: { 1: 24, 2: 14, 3: 14, 4: 30, 5: 60, 6: 30, 7: 40 },
-    listValidations: [{ column: 2, fromRow: 2, toRow: 5000, values: choices }],
+    columnWidths: {
+      1: 24,
+      2: 14,
+      3: 14,
+      4: 30,
+      5: 60,
+      6: 30,
+      7: 40,
+    },
+    listValidations: [
+      {
+        column: 2,
+        fromRow: 2,
+        toRow: 5000,
+        values: choices,
+      },
+    ],
   });
   wb.addSheet({
     name: t(FILES),
     header: FILE_COLS.map(t),
     freezeAt: FREEZE,
-    columnWidths: { 1: 24, 2: 40, 3: 18, 4: 22, 5: 40, 6: 30, 7: 14, 8: 14, 9: 30 },
-    listValidations: [{ column: 7, fromRow: 2, toRow: 5000, values: choices }],
+    columnWidths: {
+      1: 24,
+      2: 40,
+      3: 18,
+      4: 22,
+      5: 40,
+      6: 30,
+      7: 14,
+      8: 14,
+      9: 30,
+    },
+    listValidations: [
+      {
+        column: 7,
+        fromRow: 2,
+        toRow: 5000,
+        values: choices,
+      },
+    ],
   });
   return wb;
 }
@@ -176,7 +239,12 @@ export class ReviewBook {
     const name = entry.id.slice(0, MAX_SHEET_NAME);
     const sheet = this.wb.sheetNames().includes(name)
       ? this.wb.sheet(name)
-      : this.wb.addSheet({ name, header: [...FORM_META.map(this.t), ...fieldNames], freezeAt: FREEZE, columnWidths: { 7: 50 } });
+      : this.wb.addSheet({
+        name,
+        header: [...FORM_META.map(this.t), ...fieldNames],
+        freezeAt: FREEZE,
+        columnWidths: { 7: 50 },
+      });
     const header = sheet.headers();
     for (const n of fieldNames) {
       if (!header.includes(n)) {
@@ -194,8 +262,14 @@ export class ReviewBook {
     if (keysOf(sheet).has(rowKey(folder, file))) return;
     const warningsColumn = t(COL.warnings);
     const row: Record<string, string> = {
-      [t(COL.folder)]: folder, [t(COL.file)]: file, [t(COL.language)]: entry.lang, [t(COL.version)]: entry.hash,
-      [t(COL.signatures)]: sigText, [t(COL.signedBy)]: signers, [warningsColumn]: warnings.map(t).join("\n"), ...values,
+      [t(COL.folder)]: folder,
+      [t(COL.file)]: file,
+      [t(COL.language)]: entry.lang,
+      [t(COL.version)]: entry.hash,
+      [t(COL.signatures)]: sigText,
+      [t(COL.signedBy)]: signers,
+      [warningsColumn]: warnings.map(t).join("\n"),
+      ...values,
     };
     const r = sheet.appendRow(header.map((h) => row[h] ?? ""));
     sheet.setCell(r, header.indexOf(warningsColumn) + 1, undefined, { fill: warnings.length ? "warning" : "ok", wrap: true });
@@ -207,7 +281,15 @@ export class ReviewBook {
     const key = rowKey(folder, f.name);
     if (this.filesDone.has(key)) return;
     const note = f.notes.map(t).join("; ");
-    const r = this.files.appendRow([folder, f.name, t(kindText(f.kind)), t(signatureCountText(f.signatures)), signerListText(f.signatures), note, this.notReviewed]);
+    const r = this.files.appendRow([
+      folder,
+      f.name,
+      t(kindText(f.kind)),
+      t(signatureCountText(f.signatures)),
+      signerListText(f.signatures),
+      note,
+      this.notReviewed,
+    ]);
     this.files.setCell(r, 5, undefined, { wrap: true });
     const noteIsProblem = f.notes.some((n) => n.key !== NOTE_PAPER_FORM.key);
     if (f.signatures.some((s) => s.status !== "ok") || noteIsProblem) this.files.setCell(r, 4, undefined, { fill: "warning" });

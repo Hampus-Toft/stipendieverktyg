@@ -28,7 +28,14 @@ export type { PdfFormFieldReader, LiveFieldValue, LiveFieldType } from "./PdfFor
 export type { PdfTextInspector, PdfTextDocument, TextRun } from "./PdfTextInspector";
 export type { PdfPageRasterizer, RasterDocument, GrayImage } from "./PdfPageRasterizer";
 export type { SignatureInspector, SignatureFacts } from "./SignatureInspector";
-export type { ReviewWorkbookStore, ReviewWorkbook, ReviewSheet, SheetSetup, CellStyle, CellFill } from "./ReviewWorkbookStore";
+export type {
+  ReviewWorkbookStore,
+  ReviewWorkbook,
+  ReviewSheet,
+  SheetSetup,
+  CellStyle,
+  CellFill,
+} from "./ReviewWorkbookStore";
 export type { MarkerEncoder } from "./MarkerEncoder";
 export type { ScanRectifier, DetectedMarker, PointPair } from "./ScanRectifier";
 export type { QrCodeReader } from "./QrCodeReader";

@@ -54,10 +54,18 @@ function encodingProblem(bytes: Uint8Array): string | undefined {
 describe("source files", () => {
   it("are saved as UTF-8", () => {
     const sources = [
-      ...files(join(ROOT, "src"), [".ts", ".css", ".html", ".json"]),
+      ...files(join(ROOT, "src"), [
+        ".ts",
+        ".css",
+        ".html",
+        ".json",
+      ]),
       ...files(join(ROOT, "test"), [".ts"]).filter((f) => !f.includes(join("test", "fixtures"))),
       ...files(join(ROOT, "scripts"), [".ts", ".cjs", ".mjs"]),
-      join(ROOT, "index.html"), join(ROOT, "vite.config.ts"), join(ROOT, "vitest.config.ts"), join(ROOT, "package.json"),
+      join(ROOT, "index.html"),
+      join(ROOT, "vite.config.ts"),
+      join(ROOT, "vitest.config.ts"),
+      join(ROOT, "package.json"),
     ];
     const bad = sources.flatMap((f) => {
       const problem = encodingProblem(readFileSync(f));
@@ -69,7 +77,12 @@ describe("source files", () => {
   it("recognises a file saved in the wrong encoding", () => {
     expect(encodingProblem(new TextEncoder().encode("Göran"))).toBeUndefined();
     expect(encodingProblem(new Uint8Array([0x47, 0xf6, 0x72]))).toBe("is not valid UTF-8"); // Windows-1252
-    expect(encodingProblem(new Uint8Array([0xef, 0xbb, 0xbf, 0x41]))).toBe("starts with a byte order mark");
+    expect(encodingProblem(new Uint8Array([
+      0xef,
+      0xbb,
+      0xbf,
+      0x41,
+    ]))).toBe("starts with a byte order mark");
     expect(encodingProblem(new TextEncoder().encode("x\nG\u00c3\u00b6ran"))).toBe("line 2 has a garbled letter");
   });
 });

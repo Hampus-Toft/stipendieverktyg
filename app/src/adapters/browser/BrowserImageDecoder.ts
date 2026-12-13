@@ -15,7 +15,13 @@ import type { GrayImage, ImageDecoder } from "../../kernel/ports";
 import { toGray } from "../shared/grayscale";
 
 /** File endings this decoder handles (what browser engines can decode everywhere). */
-const SUPPORTED = new Set([".jpg", ".jpeg", ".png", ".gif", ".webp"]);
+const SUPPORTED = new Set([
+  ".jpg",
+  ".jpeg",
+  ".png",
+  ".gif",
+  ".webp",
+]);
 
 /** Opens pictures with the web view's own decoder. */
 export class BrowserImageDecoder implements ImageDecoder {

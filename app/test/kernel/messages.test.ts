@@ -5,7 +5,13 @@
  * messages, and shows the key when a text is missing.
  */
 import { describe, expect, it } from "vitest";
-import { KEY_PATTERN, msg, placeholdersOf, translate, translator } from "../../src/kernel/i18n/messages";
+import {
+  KEY_PATTERN,
+  msg,
+  placeholdersOf,
+  translate,
+  translator,
+} from "../../src/kernel/i18n/messages";
 
 const catalog = {
   "common-dialog-error-fileOpen": "{file} is open. Close it and try again.",

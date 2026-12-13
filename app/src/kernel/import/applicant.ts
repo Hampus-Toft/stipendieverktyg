@@ -79,5 +79,12 @@ export function summariseApplicant(folder: string, files: FileReport[]): Applica
   for (const k of REVIEW_KINDS) {
     if (types.has(k)) warnings.push(msg("import-log-warning-filesToReview", { count: types.get(k)!, kind: kindText(k) }));
   }
-  return { folder, files, paperForms, forms, warnings, fileKinds: Object.fromEntries(types) };
+  return {
+    folder,
+    files,
+    paperForms,
+    forms,
+    warnings,
+    fileKinds: Object.fromEntries(types),
+  };
 }

@@ -22,9 +22,17 @@ import { loadOpenCvWithRequire } from "../../src/adapters/opencv/nodeLoader";
 import { ZxingQrReader } from "../../src/adapters/zxing/ZxingQrReader";
 import { NodeImageDecoder } from "../../src/adapters/node/NodeImageDecoder";
 import {
-  imageDecoderContract, pdfFormFieldReaderContract, pdfFormRendererContract, pdfPageRasterizerContract,
-  pdfTextInspectorContract, qrContract, reviewWorkbookStoreContract, scanRectifierContract,
-  signatureInspectorContract, spreadsheetReaderContract, textMetricsContract,
+  imageDecoderContract,
+  pdfFormFieldReaderContract,
+  pdfFormRendererContract,
+  pdfPageRasterizerContract,
+  pdfTextInspectorContract,
+  qrContract,
+  reviewWorkbookStoreContract,
+  scanRectifierContract,
+  signatureInspectorContract,
+  spreadsheetReaderContract,
+  textMetricsContract,
 } from "../contracts/contracts";
 
 const node = await createNodeImportPorts();
@@ -37,7 +45,12 @@ async function encodePng(img: GrayImage): Promise<Uint8Array> {
   const c = createCanvas(img.width, img.height);
   const ctx = c.getContext("2d");
   const d = ctx.createImageData(img.width, img.height);
-  img.pixels.forEach((v, i) => d.data.set([v, v, v, 255], i * 4));
+  img.pixels.forEach((v, i) => d.data.set([
+    v,
+    v,
+    v,
+    255,
+  ], i * 4));
   ctx.putImageData(d, 0, 0);
   return new Uint8Array(await c.encode("png"));
 }

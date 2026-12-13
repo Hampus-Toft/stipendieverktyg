@@ -24,15 +24,41 @@
  */
 import type { MarkerEncoder, TextMetrics } from "../ports";
 import { footerTag, type FieldKind, type FieldPlacement } from "../model/template";
-import { hexColor, type FieldStyle, type FontStyle, type LayoutDocument, type LayoutItem, type LayoutPage, type Rgb } from "../model/layout";
 import {
-  A4_HEIGHT, A4_WIDTH, markerPlacements, qrPayload, qrPlacement, type MarkerPlacement,
+  hexColor,
+  type FieldStyle,
+  type FontStyle,
+  type LayoutDocument,
+  type LayoutItem,
+  type LayoutPage,
+  type Rgb,
+} from "../model/layout";
+import {
+  A4_HEIGHT,
+  A4_WIDTH,
+  markerPlacements,
+  qrPayload,
+  qrPlacement,
+  type MarkerPlacement,
 } from "../model/scanMarks";
 import type { Definitions, FormDef, Row } from "./definitions";
-import { fillText, num, rowRef, split } from "./texts";
+import {
+  fillText,
+  num,
+  rowRef,
+  split,
+} from "./texts";
 import { msg, type Message, type ParamValue } from "../i18n/messages";
 import { ROW_TYPES } from "./validate";
-import { pyAdd, pyFloat, pyInt, pyMax, pyMin, pyRound2, type PyNum } from "./versionHash";
+import {
+  pyAdd,
+  pyFloat,
+  pyInt,
+  pyMax,
+  pyMin,
+  pyRound2,
+  type PyNum,
+} from "./versionHash";
 import { wrapText } from "./wrap";
 
 /** Page width: A4, in points. */
@@ -213,7 +239,16 @@ export class FormLayout {
   /** Places a text (empty texts are skipped). */
   private label(x: number, y: number, text: string, size = 9, font: FontStyle = "regular", color: Rgb = BLACK, align: "left" | "center" | "right" = "left") {
     if (!text) return;
-    this.items.push({ kind: "text", x, y, text, font, size, color, align });
+    this.items.push({
+      kind: "text",
+      x,
+      y,
+      text,
+      font,
+      size,
+      color,
+      align,
+    });
   }
 
   /** Footer: shared footer text, the version code (which the importer looks for), page number, and the scan marks. */
@@ -241,7 +276,15 @@ export class FormLayout {
     const n = modules.length;
     const cell = size / n;
     // white backing so nothing underneath can interfere
-    this.items.push({ kind: "rect", x, y, width: size, height: size, fill: WHITE, lineWidth: 0 });
+    this.items.push({
+      kind: "rect",
+      x,
+      y,
+      width: size,
+      height: size,
+      fill: WHITE,
+      lineWidth: 0,
+    });
     modules.forEach((row, r) => {
       let c = 0;
       while (c < row.length) {
@@ -249,8 +292,13 @@ export class FormLayout {
         const start = c;
         while (c < row.length && row[c]) c++;
         this.items.push({
-          kind: "rect", x: x + start * cell, y: y + size - (r + 1) * cell,
-          width: (c - start) * cell, height: cell, fill: BLACK, lineWidth: 0,
+          kind: "rect",
+          x: x + start * cell,
+          y: y + size - (r + 1) * cell,
+          width: (c - start) * cell,
+          height: cell,
+          fill: BLACK,
+          lineWidth: 0,
         });
       }
     });
@@ -281,7 +329,12 @@ export class FormLayout {
   /** Records a field's position (rounded like the Python tool) for the template index. */
   private addField(name: string, kind: FieldKind, rect: PyNum[], value?: string) {
     const r = rect.map((n) => pyRound2(n.v)) as [number, number, number, number];
-    const placement: FieldPlacement = { name, kind, page: this.page, rect: r };
+    const placement: FieldPlacement = {
+      name,
+      kind,
+      page: this.page,
+      rect: r,
+    };
     if (value !== undefined) placement.value = value;
     this.fields.push({ placement, intMask: rect.map((n) => n.int) as PlacedField["intMask"] });
   }
@@ -295,22 +348,64 @@ export class FormLayout {
     const comb = !!opts.comb;
     const multiline = !!opts.multiline;
     this.items.push({
-      kind: "textField", name, x: x.v, y, width: w.v, height: h, tooltip: tip || name,
-      fontSize: opts.size ?? 10, maxLength: opts.maxLength, comb, multiline, style: FIELD_STYLE,
+      kind: "textField",
+      name,
+      x: x.v,
+      y,
+      width: w.v,
+      height: h,
+      tooltip: tip || name,
+      fontSize: opts.size ?? 10,
+      maxLength: opts.maxLength,
+      comb,
+      multiline,
+      style: FIELD_STYLE,
     });
-    this.addField(name, comb ? "comb" : multiline ? "multiline" : "text", [x, pyFloat(y), pyAdd(x, w), pyFloat(y + h)]);
+    this.addField(name, comb ? "comb" : multiline ? "multiline" : "text", [
+      x,
+      pyFloat(y),
+      pyAdd(x, w),
+      pyFloat(y + h),
+    ]);
   }
 
   /** A fillable 11 x 11 pt tick box. */
   private checkbox(name: string, x: PyNum, y: number, tip: string) {
-    this.items.push({ kind: "checkBox", name, x: x.v, y, size: 11, tooltip: tip || name, style: FIELD_STYLE });
-    this.addField(name, "check", [x, pyFloat(y), pyAdd(x, pyInt(11)), pyFloat(y + 11)]);
+    this.items.push({
+      kind: "checkBox",
+      name,
+      x: x.v,
+      y,
+      size: 11,
+      tooltip: tip || name,
+      style: FIELD_STYLE,
+    });
+    this.addField(name, "check", [
+      x,
+      pyFloat(y),
+      pyAdd(x, pyInt(11)),
+      pyFloat(y + 11),
+    ]);
   }
 
   /** One 11 x 11 pt button of a choose-one group. */
   private radio(name: string, value: string, x: PyNum, y: number, tip: string) {
-    this.items.push({ kind: "radio", name, value, x: x.v, y, size: 11, tooltip: tip || name, style: FIELD_STYLE });
-    this.addField(name, "radio", [x, pyFloat(y), pyAdd(x, pyInt(11)), pyFloat(y + 11)], value);
+    this.items.push({
+      kind: "radio",
+      name,
+      value,
+      x: x.v,
+      y,
+      size: 11,
+      tooltip: tip || name,
+      style: FIELD_STYLE,
+    });
+    this.addField(name, "radio", [
+      x,
+      pyFloat(y),
+      pyAdd(x, pyInt(11)),
+      pyFloat(y + 11),
+    ], value);
   }
 
   // ------------------------------------------------------------------ row elements
@@ -422,7 +517,15 @@ export class FormLayout {
     this.closeRow();
     this.ensure(60);
     if (this.y < TOP - 1) this.y -= 8;
-    this.items.push({ kind: "line", x1: M, y1: this.y, x2: PAGE_W - M, y2: this.y, color: LINE, width: 0.5 });
+    this.items.push({
+      kind: "line",
+      x1: M,
+      y1: this.y,
+      x2: PAGE_W - M,
+      y2: this.y,
+      color: LINE,
+      width: 0.5,
+    });
     this.y -= 15;
     this.label(M, this.y, this.txt(r), 10.5, "bold");
     this.y -= 11;
@@ -553,7 +656,16 @@ export class FormLayout {
     const who = `${this.t(this.g("signeras_av"))} ${roles.join(", ")}`;
     const h = 18 + body.length * 11 + 16;
     this.ensure(h + 8);
-    this.items.push({ kind: "rect", x: M, y: this.y - h, width: CW, height: h, fill: SIGN_BG, stroke: BORDER, lineWidth: 0.5 });
+    this.items.push({
+      kind: "rect",
+      x: M,
+      y: this.y - h,
+      width: CW,
+      height: h,
+      fill: SIGN_BG,
+      stroke: BORDER,
+      lineWidth: 0.5,
+    });
     let y = this.y - 14;
     this.label(M + 10, y, this.t(this.g("signatur_rubrik")), 9.5, "bold");
     for (const line of body) {
@@ -659,7 +771,12 @@ export class FormLayout {
     this.closeRow();
     this.footer();
     return {
-      document: { title: this.t(this.titleText()), width: PAGE_W, height: PAGE_H, pages: this.pages },
+      document: {
+        title: this.t(this.titleText()),
+        width: PAGE_W,
+        height: PAGE_H,
+        pages: this.pages,
+      },
       pageCount: this.page + 1,
       fields: this.fields,
       radioLabels: this.radioLabels,

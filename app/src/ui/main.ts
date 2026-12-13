@@ -28,7 +28,13 @@ import { importTerm, type ImportResult } from "../kernel/import/importTerm";
 import { createProject } from "../kernel/project/createProject";
 import { UserError } from "../kernel/model/errors";
 import type { Reporter } from "../kernel/ports";
-import { DEFAULT_LANGUAGE, isLanguage, msg, translator, type Message } from "../kernel/i18n/messages";
+import {
+  DEFAULT_LANGUAGE,
+  isLanguage,
+  msg,
+  translator,
+  type Message,
+} from "../kernel/i18n/messages";
 import { CATALOGS } from "../locales/catalogs";
 import { loadSetting, saveSetting } from "./settings";
 
@@ -63,7 +69,13 @@ function appendLog(line: string) {
 
 /** Makes text safe to put into HTML (file and folder names can contain anything). */
 function escapeHtml(s: string): string {
-  return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+  return s.replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;",
+  })[c]!);
 }
 
 /** A translated text as HTML: escaped, with back-quoted words shown as code. */
@@ -92,7 +104,12 @@ function showProject() {
 /** Opens the system's folder dialog. Returns `null` if the user cancels. */
 async function chooseFolder(title: Message): Promise<string | null> {
   // recursive: grants access to everything inside the picked folder (persisted by the persisted-scope plugin)
-  const picked = await open({ directory: true, multiple: false, recursive: true, title: t(title) });
+  const picked = await open({
+    directory: true,
+    multiple: false,
+    recursive: true,
+    title: t(title),
+  });
   return typeof picked === "string" ? picked : null;
 }
 
@@ -176,7 +193,12 @@ importButton.addEventListener("click", () =>
     const termDir = await chooseFolder(msg("import-dialog-heading-chooseTermFolder"));
     if (!termDir) return "";
     appendLog(t(msg("import-log-text-reading", { folder: termDir })));
-    return renderImport(await importTerm(ports, { termDir, projectDir: projectDir!, reporter, language }));
+    return renderImport(await importTerm(ports, {
+      termDir,
+      projectDir: projectDir!,
+      reporter,
+      language,
+    }));
   }),
 );
 

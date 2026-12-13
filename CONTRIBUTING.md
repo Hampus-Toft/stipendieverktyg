@@ -48,6 +48,12 @@ Types: `feat`, `fix`, `refactor`, `docs`, `test`, `build`, `ci`, `chore`.
 Scopes match the `area:` labels, e.g. `fix(scan): accept photos rotated 180°`.
 Add `!` for a breaking change: `feat(import)!: …`.
 
+Lay out lists so the next item adds one line
+([ADR 0009](docs/explanation/decisions/0009-list-layout.md)): end every list
+written over several lines with a comma after its last item, and write arrays,
+objects and import lists with more than three items one item per line.
+`npm test` checks it.
+
 Fill in the pull request template. Before pushing, in `app/`:
 
 ```bash

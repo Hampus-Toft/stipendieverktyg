@@ -27,7 +27,11 @@
 import { PDFDocument } from "pdf-lib";
 import { toGray } from "../shared/grayscale";
 import type {
-  PdfPageRasterizer, PdfTextDocument, PdfTextInspector, RasterDocument, TextRun,
+  PdfPageRasterizer,
+  PdfTextDocument,
+  PdfTextInspector,
+  RasterDocument,
+  TextRun,
 } from "../../kernel/ports";
 
 /* The few parts of the pdf.js API this file uses, described as plain types so
@@ -90,7 +94,12 @@ async function withEnlargedPageBoxes(bytes: Uint8Array): Promise<{ bytes: Uint8A
     const sizes = doc.getPages().map((p) => {
       const box = p.getCropBox();
       const media = p.getMediaBox();
-      const big = { x: media.x - BOX_MARGIN, y: media.y - BOX_MARGIN, width: media.width + 2 * BOX_MARGIN, height: media.height + 2 * BOX_MARGIN };
+      const big = {
+        x: media.x - BOX_MARGIN,
+        y: media.y - BOX_MARGIN,
+        width: media.width + 2 * BOX_MARGIN,
+        height: media.height + 2 * BOX_MARGIN,
+      };
       p.setMediaBox(big.x, big.y, big.width, big.height);
       p.setCropBox(big.x, big.y, big.width, big.height);
       return { width: box.width, height: box.height };

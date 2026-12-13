@@ -21,7 +21,12 @@ export function rng(seed: number) {
 
 /** Draw a pen cross inside a field rect (PDF points) on a page image at scale S. */
 export function penCross(img: GrayImage, rect: number[], pageH: number) {
-  const [x0, y0, x1, y1] = rect.map((v) => v * S);
+  const [
+    x0,
+    y0,
+    x1,
+    y1,
+  ] = rect.map((v) => v * S);
   const top = pageH * S - y1;
   const bottom = pageH * S - y0;
   const steps = 200;
@@ -52,23 +57,61 @@ export async function photograph(img: GrayImage, opts: { rotate180?: boolean; co
     cv.rectangle(src, new cv.Point(img.width - 140, img.height - 140), new cv.Point(img.width, img.height), new cv.Scalar(90), -1);
   }
   const W = img.width, H = img.height;
-  const from = cv.matFromArray(4, 1, cv.CV_32FC2, [0, 0, W, 0, W, H, 0, H]);
+  const from = cv.matFromArray(4, 1, cv.CV_32FC2, [
+    0,
+    0,
+    W,
+    0,
+    W,
+    H,
+    0,
+    H,
+  ]);
   // keystone + slight rotation, like a phone held at an angle, on a bigger grey "table"
   const OW = Math.round(W * 1.25), OH = Math.round(H * 1.2);
-  let to = [120, 90, W + 40, 160, W + 150, H + 120, 60, H + 60];
-  if (opts.rotate180) to = [to[4], to[5], to[6], to[7], to[0], to[1], to[2], to[3]];
+  let to = [
+    120,
+    90,
+    W + 40,
+    160,
+    W + 150,
+    H + 120,
+    60,
+    H + 60,
+  ];
+  if (opts.rotate180) to = [
+    to[4],
+    to[5],
+    to[6],
+    to[7],
+    to[0],
+    to[1],
+    to[2],
+    to[3],
+  ];
   const dst = cv.matFromArray(4, 1, cv.CV_32FC2, to);
   const M = cv.getPerspectiveTransform(from, dst);
   const out = new cv.Mat();
   cv.warpPerspective(src, out, M, new cv.Size(OW, OH), cv.INTER_LINEAR, cv.BORDER_CONSTANT, new cv.Scalar(170));
   const noisy = new Uint8ClampedArray(out.data.length);
   for (let i = 0; i < noisy.length; i++) noisy[i] = out.data[i] + Math.round((rand() - 0.5) * 30);
-  [src, from, dst, M, out].forEach((m) => m.delete());
+  [
+    src,
+    from,
+    dst,
+    M,
+    out,
+  ].forEach((m) => m.delete());
   const { createCanvas } = await import("@napi-rs/canvas");
   const canvas = createCanvas(OW, OH);
   const ctx = canvas.getContext("2d");
   const data = ctx.createImageData(OW, OH);
-  for (let i = 0; i < noisy.length; i++) data.data.set([noisy[i], noisy[i], noisy[i], 255], i * 4);
+  for (let i = 0; i < noisy.length; i++) data.data.set([
+    noisy[i],
+    noisy[i],
+    noisy[i],
+    255,
+  ], i * 4);
   ctx.putImageData(data, 0, 0);
   return new Uint8Array(await canvas.encode("jpeg", 85));
 }

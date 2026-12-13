@@ -14,12 +14,24 @@ import { parseDefinitions } from "../../src/kernel/build/definitions";
 import { FormLayout, PAGE_H, PAGE_W } from "../../src/kernel/build/layoutEngine";
 import { validateForm } from "../../src/kernel/build/validate";
 import type { LayoutItem } from "../../src/kernel/model/layout";
-import { MARKER_SIZE, MM, PRINT_SAFE_INSET, QR_SIZE, markerPlacements, qrPlacement } from "../../src/kernel/model/scanMarks";
+import {
+  MARKER_SIZE,
+  MM,
+  PRINT_SAFE_INSET,
+  QR_SIZE,
+  markerPlacements,
+  qrPlacement,
+} from "../../src/kernel/model/scanMarks";
 import { createNodeBuildPorts } from "../../src/composition/node";
 
 type Box = { x0: number; y0: number; x1: number; y1: number };
 const overlaps = (a: Box, b: Box) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
-const grow = (b: Box, d: number): Box => ({ x0: b.x0 - d, y0: b.y0 - d, x1: b.x1 + d, y1: b.y1 + d });
+const grow = (b: Box, d: number): Box => ({
+  x0: b.x0 - d,
+  y0: b.y0 - d,
+  x1: b.x1 + d,
+  y1: b.y1 + d,
+});
 
 /** Worst common non-printable margin (1/4 inch, many inkjets and older lasers). */
 const WORST_PRINTER_MARGIN = 6.35 * MM;
@@ -42,17 +54,42 @@ function itemBox(it: LayoutItem, metrics: ReturnType<typeof createNodeBuildPorts
     case "text": {
       const w = metrics.widthOf(it.text, it.font, it.size);
       const x0 = it.align === "center" ? it.x - w / 2 : it.align === "right" ? it.x - w : it.x;
-      return { x0, y0: it.y - 0.25 * it.size, x1: x0 + w, y1: it.y + 0.8 * it.size };
+      return {
+        x0,
+        y0: it.y - 0.25 * it.size,
+        x1: x0 + w,
+        y1: it.y + 0.8 * it.size,
+      };
     }
     case "line":
-      return { x0: Math.min(it.x1, it.x2), y0: Math.min(it.y1, it.y2) - it.width, x1: Math.max(it.x1, it.x2), y1: Math.max(it.y1, it.y2) + it.width };
+      return {
+        x0: Math.min(it.x1, it.x2),
+        y0: Math.min(it.y1, it.y2) - it.width,
+        x1: Math.max(it.x1, it.x2),
+        y1: Math.max(it.y1, it.y2) + it.width,
+      };
     case "rect":
-      return { x0: it.x, y0: it.y, x1: it.x + it.width, y1: it.y + it.height };
+      return {
+        x0: it.x,
+        y0: it.y,
+        x1: it.x + it.width,
+        y1: it.y + it.height,
+      };
     case "textField":
-      return { x0: it.x, y0: it.y, x1: it.x + it.width, y1: it.y + it.height };
+      return {
+        x0: it.x,
+        y0: it.y,
+        x1: it.x + it.width,
+        y1: it.y + it.height,
+      };
     case "checkBox":
     case "radio":
-      return { x0: it.x, y0: it.y, x1: it.x + it.size, y1: it.y + it.size };
+      return {
+        x0: it.x,
+        y0: it.y,
+        x1: it.x + it.size,
+        y1: it.y + it.size,
+      };
   }
 }
 
@@ -72,8 +109,18 @@ describe("scan marks", () => {
   it("never overlap form content, including a white quiet zone around each mark", async () => {
     const metrics = createNodeBuildPorts().metrics;
     const marks: Box[] = [
-      ...markerPlacements(0, PAGE_W, PAGE_H).map((m) => grow({ x0: m.x, y0: m.y, x1: m.x + m.size, y1: m.y + m.size }, MARKER_SIZE / 6)),
-      (() => { const q = qrPlacement(PAGE_W, PAGE_H); return grow({ x0: q.x, y0: q.y, x1: q.x + q.size, y1: q.y + q.size }, 2 * (QR_SIZE / 21)); })(),
+      ...markerPlacements(0, PAGE_W, PAGE_H).map((m) => grow({
+        x0: m.x,
+        y0: m.y,
+        x1: m.x + m.size,
+        y1: m.y + m.size,
+      }, MARKER_SIZE / 6)),
+      (() => { const q = qrPlacement(PAGE_W, PAGE_H); return grow({
+        x0: q.x,
+        y0: q.y,
+        x1: q.x + q.size,
+        y1: q.y + q.size,
+      }, 2 * (QR_SIZE / 21)); })(),
     ];
     const clashes: string[] = [];
     for (const { name, result } of await allLayouts()) {

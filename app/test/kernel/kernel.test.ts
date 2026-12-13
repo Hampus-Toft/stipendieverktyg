@@ -16,7 +16,12 @@ import { msg, translator } from "../../src/kernel/i18n/messages";
 import { CATALOGS } from "../../src/locales/catalogs";
 import { classifyPdfText, KIND_SCANNED } from "../../src/kernel/import/classify";
 import { inkRatio, readLiveValues, textInRect } from "../../src/kernel/import/readFields";
-import { pyDumps, pyFloat, pyInt, pyRound2 } from "../../src/kernel/build/versionHash";
+import {
+  pyDumps,
+  pyFloat,
+  pyInt,
+  pyRound2,
+} from "../../src/kernel/build/versionHash";
 import { wrapText } from "../../src/kernel/build/wrap";
 import { fillText, safeFileName, split } from "../../src/kernel/build/texts";
 import { parseDefinitions } from "../../src/kernel/build/definitions";
@@ -31,8 +36,17 @@ import { ArucoQrMarkerEncoder } from "../../src/adapters/aruco-qrcode/ArucoQrMar
 import { MemoryFileSystem, RecordingRenderer, fixedWidthMetrics } from "./fakes";
 
 const entry = (over: Partial<TemplateEntry> = {}): TemplateEntry => ({
-  id: "ansokan", lang: "sv", hash: "abcdef", titel: "", vittnen: 0, intygare: 0, kraver: [], byggd: "",
-  fields: [], radio_labels: {}, ...over,
+  id: "ansokan",
+  lang: "sv",
+  hash: "abcdef",
+  titel: "",
+  vittnen: 0,
+  intygare: 0,
+  kraver: [],
+  byggd: "",
+  fields: [],
+  radio_labels: {},
+  ...over,
 });
 
 describe("personnummer", () => {
@@ -55,7 +69,15 @@ describe("names and signatures", () => {
     expect(samePerson("Cecilia Karlsson", "Cecilia Carlsson")).toBe(false);
   });
   it("finds who has not signed", () => {
-    const sigs = [{ status: "ok" as const, error: "", name: "Anna Andersson", id: "anan1234@user.uu.se", time: "" }];
+    const sigs = [
+      {
+        status: "ok" as const,
+        error: "",
+        name: "Anna Andersson",
+        id: "anan1234@user.uu.se",
+        time: "",
+      },
+    ];
     const w = checkRoles({ namn: "Anna Andersson", vittne1_namn: "Bo Ek" }, sigs, 1, 0);
     expect(w).toEqual([
       msg("import-log-warning-tooFewSignatures", { count: 1, expected: 2 }),
@@ -64,7 +86,14 @@ describe("names and signatures", () => {
     expect(w.map(translator(CATALOGS.sv))).toEqual(["1 av 2 signaturer", "vittne 1 (Bo Ek) har inte signerat"]);
   });
   it("turns signature facts into a status", () => {
-    const base = { signerName: "", signerId: "", signingTime: null, intact: true, coversWholeFile: false, laterRevisionsSigned: false };
+    const base = {
+      signerName: "",
+      signerId: "",
+      signingTime: null,
+      intact: true,
+      coversWholeFile: false,
+      laterRevisionsSigned: false,
+    };
     expect(signatureStatus({ ...base, coversWholeFile: true })).toBe("ok");
     expect(signatureStatus({ ...base, laterRevisionsSigned: true })).toBe("ok");
     expect(signatureStatus(base)).toBe("changedAfterSigning");
@@ -89,11 +118,33 @@ describe("reading values", () => {
       { name: "nej", type: "button", value: "Off" },
       { name: "namn", type: "text", value: "Anna" },
       { name: "Signatur1", type: "signature", value: null },
-    ], e)).toEqual({ termin: "VT", ok: "X", nej: "", namn: "Anna" });
+    ], e)).toEqual({
+      termin: "VT",
+      ok: "X",
+      nej: "",
+      namn: "Anna",
+    });
   });
   it("collects text inside a field box and flags overflow", () => {
-    const f = { name: "x", kind: "text" as const, page: 0, rect: [100, 100, 200, 116] as [number, number, number, number] };
-    const run = (text: string, x: number, width: number) => ({ text, x, y: 104, width, height: 10, endOfLine: false });
+    const f = {
+      name: "x",
+      kind: "text" as const,
+      page: 0,
+      rect: [
+        100,
+        100,
+        200,
+        116,
+      ] as [number, number, number, number],
+    };
+    const run = (text: string, x: number, width: number) => ({
+      text,
+      x,
+      y: 104,
+      width,
+      height: 10,
+      endOfLine: false,
+    });
     expect(textInRect([run("Hej", 102, 20)], f)).toEqual({ text: "Hej", overflow: false });
     expect(textInRect([run("Mycket lång text", 102, 150)], f).overflow).toBe(true);
     expect(textInRect([run("Utanför", 300, 20)], f).text).toBe("");
@@ -101,14 +152,29 @@ describe("reading values", () => {
   it("measures ink in the middle of a box", () => {
     const img = { width: 30, height: 30, pixels: new Uint8Array(900).fill(255) };
     for (let y = 10; y < 20; y++) for (let x = 10; x < 20; x++) img.pixels[y * 30 + x] = 0;
-    expect(inkRatio(img, [3, 3, 7, 7], 10, 3)).toBeGreaterThan(0.5);
-    expect(inkRatio(img, [0, 7, 3, 10], 10, 3)).toBe(0);
+    expect(inkRatio(img, [
+      3,
+      3,
+      7,
+      7,
+    ], 10, 3)).toBeGreaterThan(0.5);
+    expect(inkRatio(img, [
+      0,
+      7,
+      3,
+      10,
+    ], 10, 3)).toBe(0);
   });
 });
 
 describe("build helpers", () => {
   it("formats JSON exactly like Python's json.dumps", () => {
-    expect(pyDumps(["ö", 1, [pyInt(50), pyFloat(200), pyFloat(1.5)], null])).toBe('["\\u00f6", 1, [50, 200.0, 1.5], null]');
+    expect(pyDumps([
+      "ö",
+      1,
+      [pyInt(50), pyFloat(200), pyFloat(1.5)],
+      null,
+    ])).toBe('["\\u00f6", 1, [50, 200.0, 1.5], null]');
   });
   it("rounds like Python round(x, 2)", () => {
     expect(pyRound2(0.125)).toBe(0.12);
@@ -140,13 +206,63 @@ describe("build helpers", () => {
 
 describe("definitions", () => {
   const sheets = (formRows: string[][]) => [
-    { name: "Blanketter", rows: [["id", "med", "titel_svenska", "vittnen"], ["test", "ja", "Test", "0"]] },
+    {
+      name: "Blanketter",
+      rows: [
+        [
+          "id",
+          "med",
+          "titel_svenska",
+          "vittnen",
+        ],
+        [
+          "test",
+          "ja",
+          "Test",
+          "0",
+        ],
+      ],
+    },
     { name: "Gemensamt", rows: [["nyckel", "svenska", "english"], ["sidfot", "Fot", ""]] },
     { name: "Stipendier", rows: [["nyckel", "svenska", "english"]] },
-    { name: "test", rows: [["typ", "nyckel", "svenska", "english", "val_svenska", "delnycklar"], ...formRows] },
+    {
+      name: "test",
+      rows: [
+        [
+          "typ",
+          "nyckel",
+          "svenska",
+          "english",
+          "val_svenska",
+          "delnycklar",
+        ],
+        ...formRows,
+      ],
+    },
   ];
   it("reports every problem with sheet and row", () => {
-    const defs = parseDefinitions(sheets([["fält", "Namn", "Namn", ""], ["val", "v", "Val", "", "A;B", "a"], ["unknown", "", "", ""]]));
+    const defs = parseDefinitions(sheets([
+      [
+        "fält",
+        "Namn",
+        "Namn",
+        "",
+      ],
+      [
+        "val",
+        "v",
+        "Val",
+        "",
+        "A;B",
+        "a",
+      ],
+      [
+        "unknown",
+        "",
+        "",
+        "",
+      ],
+    ]));
     const errs = validateForm(defs.forms[0], defs.stip);
     expect(errs.map((e) => e.key)).toEqual([
       "build-dialog-error-invalidKey",
@@ -165,7 +281,22 @@ describe("definitions", () => {
     const renderer = new RecordingRenderer();
     const report = await buildForms({
       fs,
-      spreadsheet: { readSheets: async () => sheets([["fält", "namn", "Namn", "Name"], ["kryss", "ok", "OK", ""]]) },
+      spreadsheet: {
+        readSheets: async () => sheets([
+          [
+            "fält",
+            "namn",
+            "Namn",
+            "Name",
+          ],
+          [
+            "kryss",
+            "ok",
+            "OK",
+            "",
+          ],
+        ]),
+      },
       metrics: fixedWidthMetrics,
       renderer,
       hasher: new WebCryptoHasher(),

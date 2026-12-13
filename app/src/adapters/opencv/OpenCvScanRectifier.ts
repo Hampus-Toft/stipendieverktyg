@@ -22,7 +22,12 @@
  *
  * @packageDocumentation
  */
-import type { DetectedMarker, GrayImage, PointPair, ScanRectifier } from "../../kernel/ports";
+import type {
+  DetectedMarker,
+  GrayImage,
+  PointPair,
+  ScanRectifier,
+} from "../../kernel/ports";
 
 /** The OpenCV module. It has no usable TypeScript types, so this file keeps its use small and explicit. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -87,12 +92,29 @@ export class OpenCvScanRectifier implements ScanRectifier {
       for (let i = 0; i < corners.size(); i++) {
         const c = corners.get(i);
         const d = c.data32F;
-        out.push({ id: ids.data32S[i], corners: [[d[0], d[1]], [d[2], d[3]], [d[4], d[5]], [d[6], d[7]]] });
+        out.push({
+          id: ids.data32S[i],
+          corners: [
+            [d[0], d[1]],
+            [d[2], d[3]],
+            [d[4], d[5]],
+            [d[6], d[7]],
+          ],
+        });
         c.delete();
       }
       return out;
     } finally {
-      [mat, corners, ids, rejected, detector, params, refine, dict].forEach((o) => o?.delete?.());
+      [
+        mat,
+        corners,
+        ids,
+        rejected,
+        detector,
+        params,
+        refine,
+        dict,
+      ].forEach((o) => o?.delete?.());
     }
   }
 
@@ -122,7 +144,13 @@ export class OpenCvScanRectifier implements ScanRectifier {
       cv.warpPerspective(mat, out, H, new cv.Size(outWidth, outHeight), cv.INTER_LINEAR, cv.BORDER_CONSTANT, new cv.Scalar(255));
       return { width: outWidth, height: outHeight, pixels: new Uint8Array(out.data) };
     } finally {
-      [src, dst, mat, out, H].forEach((o) => o?.delete?.());
+      [
+        src,
+        dst,
+        mat,
+        out,
+        H,
+      ].forEach((o) => o?.delete?.());
     }
   }
 }

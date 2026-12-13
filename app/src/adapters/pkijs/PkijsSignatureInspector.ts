@@ -87,7 +87,12 @@ export function findSignatures(bytes: Uint8Array): FoundSignature[] {
   const seen = new Set<string>();
   const out: FoundSignature[] = [];
   for (let m = re.exec(text); m; m = re.exec(text)) {
-    const range = [Number(m[1]), Number(m[2]), Number(m[3]), Number(m[4])] as FoundSignature["range"];
+    const range = [
+      Number(m[1]),
+      Number(m[2]),
+      Number(m[3]),
+      Number(m[4]),
+    ] as FoundSignature["range"];
     const k = range.join(",");
     if (seen.has(k)) continue;
     seen.add(k);
@@ -122,7 +127,12 @@ export class PkijsSignatureInspector implements SignatureInspector {
     const found = findSignatures(bytes);
     const facts: (SignatureFacts & { range: FoundSignature["range"] })[] = [];
     for (const sig of found) {
-      const [a, b, c, d] = sig.range;
+      const [
+        a,
+        b,
+        c,
+        d,
+      ] = sig.range;
       const coversWholeFile = c + d === bytes.length || latin1(bytes.subarray(c + d)).trim() === "";
       try {
         const asn = asn1js.fromBER(toArrayBuffer(sig.contents));
@@ -136,7 +146,12 @@ export class PkijsSignatureInspector implements SignatureInspector {
         let intact = false;
         let cert: pkijs.Certificate | null = null;
         try {
-          const res = await signed.verify({ signer: 0, data: toArrayBuffer(data), checkChain: false, extendedMode: true });
+          const res = await signed.verify({
+            signer: 0,
+            data: toArrayBuffer(data),
+            checkChain: false,
+            extendedMode: true,
+          });
           intact = !!res.signatureVerified;
           cert = res.signerCertificate ?? null;
         } catch (e) {
@@ -163,8 +178,14 @@ export class PkijsSignatureInspector implements SignatureInspector {
         });
       } catch (e) {
         facts.push({
-          range: sig.range, signerName: "", signerId: "", signingTime: null,
-          intact: false, coversWholeFile, laterRevisionsSigned: false, error: (e as Error).name || "Error",
+          range: sig.range,
+          signerName: "",
+          signerId: "",
+          signingTime: null,
+          intact: false,
+          coversWholeFile,
+          laterRevisionsSigned: false,
+          error: (e as Error).name || "Error",
         });
       }
     }

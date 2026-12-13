@@ -7,6 +7,10 @@
  *   using only the parts listed below (extend the lists when a new place needs texts)
  * - `sv.json` has exactly the same keys as `en.json`, no empty texts, and each
  *   translation uses the same `{placeholders}`
+ * - both files list their keys in sorted order, so texts of the same procedure
+ *   and window stay together, and a new key usually lands between two others
+ *   (JSON allows no trailing comma, so a key added last also changes the line
+ *   above it; ADR 0009)
  * - every key named in the code exists, and no key in the catalogs is unused
  *
  * How the files are saved (UTF-8) is checked in `encoding.test.ts`.
@@ -21,9 +25,35 @@ import { CATALOGS } from "../src/locales/catalogs";
 import { KEY_PART, KEY_PATTERN, placeholdersOf } from "../src/kernel/i18n/messages";
 
 const ROOT = join(__dirname, "..");
-const PROCEDURES = ["project", "build", "import", "scan", "settings", "common"];
-const WINDOWS = ["main", "dialog", "log", "workbook", "pdf", "cli"];
-const ELEMENTS = ["heading", "label", "button", "text", "tooltip", "warning", "error", "column", "sheet", "option", "status"];
+const PROCEDURES = [
+  "project",
+  "build",
+  "import",
+  "scan",
+  "settings",
+  "common",
+];
+const WINDOWS = [
+  "main",
+  "dialog",
+  "log",
+  "workbook",
+  "pdf",
+  "cli",
+];
+const ELEMENTS = [
+  "heading",
+  "label",
+  "button",
+  "text",
+  "tooltip",
+  "warning",
+  "error",
+  "column",
+  "sheet",
+  "option",
+  "status",
+];
 
 function files(dir: string, ext: string[]): string[] {
   return readdirSync(dir).flatMap((n) => {
@@ -60,6 +90,10 @@ describe("translations", () => {
 
   it("Swedish has the same keys as English", () => {
     expect(Object.keys(sv).sort()).toEqual(Object.keys(en).sort());
+  });
+
+  it("keys are in sorted order", () => {
+    for (const catalog of [en, sv]) expect(Object.keys(catalog)).toEqual(Object.keys(catalog).sort());
   });
 
   it("every translation is filled in and keeps the placeholders", () => {

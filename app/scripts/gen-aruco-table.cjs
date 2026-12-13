@@ -25,5 +25,5 @@ const cvm = require("@techstark/opencv-js");
     img.delete();
   }
   const header = "/**\n * ArUco DICT_4X4_50 marker images (6x6 modules incl. the black border, row-major,\n * \"1\" = black), generated with OpenCV cv.generateImageMarker(DICT_4X4_50, id, 6, 1).\n * Data only; regenerate with scripts/gen-aruco-table.cjs if the dictionary changes.\n */\n";
-  fs.writeFileSync("src/adapters/aruco-qrcode/aruco4x4_50.ts", header + "export const ARUCO_4X4_50: readonly string[] = " + JSON.stringify(out, null, 1) + ";\n");
+  fs.writeFileSync("src/adapters/aruco-qrcode/aruco4x4_50.ts", header + "export const ARUCO_4X4_50: readonly string[] = [\n" + out.map((code) => ` ${JSON.stringify(code)},\n`).join("") + "];\n");
 })();

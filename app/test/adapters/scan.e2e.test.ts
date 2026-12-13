@@ -6,10 +6,21 @@
  * down, and with a thumb covering one corner marker), then import. The ticks
  * must be read correctly and the form recognised from its QR code.
  */
-import { copyFile, mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
+import {
+  copyFile,
+  mkdir,
+  mkdtemp,
+  readFile,
+  writeFile,
+} from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { beforeAll, describe, expect, it } from "vitest";
+import {
+  beforeAll,
+  describe,
+  expect,
+  it,
+} from "vitest";
 import ExcelJS from "exceljs";
 import { buildForms } from "../../src/kernel/build/buildForms";
 import { importTerm } from "../../src/kernel/import/importTerm";
@@ -59,7 +70,12 @@ describe("paper copies (scan marks)", () => {
   it("records scan marks for every page in the template index", () => {
     const scan = index[tid].scan!;
     expect(scan.dictionary).toBe("DICT_4X4_50");
-    expect(scan.markers.filter((m) => m.page === 0).map((m) => m.id)).toEqual([0, 1, 2, 3]);
+    expect(scan.markers.filter((m) => m.page === 0).map((m) => m.id)).toEqual([
+      0,
+      1,
+      2,
+      3,
+    ]);
     expect(scan.markers).toHaveLength(4 * scan.pages);
   });
 
