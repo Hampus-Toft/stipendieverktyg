@@ -86,8 +86,8 @@ export async function readTemplateIndex(fs: FileSystem, projectDir: string): Pro
 }
 
 /**
- * Saves the template index (as readable JSON, one space per indent level,
- * like the original Python tool).
+ * Saves the template index as readable JSON (one space per indent level, which
+ * keeps the large file small while a person can still read and compare it).
  */
 export async function writeTemplateIndex(fs: FileSystem, projectDir: string, index: TemplateIndex): Promise<void> {
   await fs.writeTextFile(projectPaths(projectDir).templateIndex, JSON.stringify(index, null, 1));

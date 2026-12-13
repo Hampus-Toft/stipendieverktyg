@@ -16,8 +16,8 @@ import type { GrayImage } from "../../kernel/ports";
 
 /**
  * Converts RGBA pixels (4 bytes each: red, green, blue, opacity) to grey using
- * the standard TV weights 0.299 R + 0.587 G + 0.114 B, rounded down. This is the
- * same formula as the Python tool's image library (PIL `convert("L")`).
+ * the standard TV weights 0.299 R + 0.587 G + 0.114 B, rounded down, as the
+ * `GrayImage` port requires.
  * Opacity is ignored; draw on white first.
  */
 export function toGray(rgba: Uint8ClampedArray | Uint8Array, width: number, height: number): GrayImage {

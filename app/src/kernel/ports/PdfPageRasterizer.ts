@@ -25,7 +25,8 @@
  * @remarks
  * Pixels go row by row from the top-left corner. Each pixel is one byte:
  * 0 = black, 255 = white. Colour is converted with the standard TV weights
- * (0.299 red + 0.587 green + 0.114 blue), the same as the Python tool's image library.
+ * (0.299 red + 0.587 green + 0.114 blue), so every adapter gives the same
+ * grey for the same colour and the ink threshold means the same everywhere.
  */
 export interface GrayImage {
   /** Width in pixels. */

@@ -12,7 +12,7 @@
  *   are embedded. Characters outside Western European letters are drawn as `?`
  *   (see `shared/winAnsi.ts`).
  * - Tick boxes and radio buttons get pdf-lib's default look (a tick mark, a
- *   round button). The Python tool drew crosses in square buttons. Both read the same.
+ *   round button). The importer reads them by their value, not their look.
  * - pdf-lib's original project is no longer actively developed. Should it ever
  *   need replacing, maintained alternatives with almost the same API exist
  *   (`@cantoo/pdf-lib`, `@libpdf/core`). Run the `PdfFormRenderer` contract test

@@ -404,8 +404,8 @@ corners. Types: `app/src/kernel/model/template.ts`.
   were removed. The version code no longer copies Python's number formatting
   (#64), so every form got a new code once; forms built before that still import
   through their entries in `mallar/index.json`. The layout engine uses its own
-  whole-word names (#69). Some comments still cite the prototype (#70); the
-  rollout is tracked in #68.
+  whole-word names (#69), and comments give their own reasons instead of citing
+  the prototype (#70); the rollout is tracked in #68.
 - **UTF-8 text files with LF line endings** (ADR 0007). Å, ä and ö may be written
   as themselves; `.editorconfig` and `.gitattributes` set the encoding and line
   endings, and `test/encoding.test.ts` fails on a file saved in another encoding.
@@ -540,10 +540,11 @@ every push.
 ## 14. Known limitations
 
 - **Signatures:** changes added after a signature are accepted when a later,
-  intact signature covers them. The Python prototype (pyHanko) also checked
-  *what* was changed. Certificates are not checked against a trust list (neither
-  were they in the prototype). The logic is isolated in one adapter and one rule
-  file, so it can be strengthened later.
+  intact signature covers them, without checking *what* was changed (for
+  example, that only form filling and signing happened). Certificates are not
+  checked against a trust list; signer names are compared with the form
+  instead. The logic is isolated in one adapter and one rule file, so it can be
+  strengthened later.
 - **Handwriting** on paper copies is not read; those fields are listed for manual
   entry, and signatures on paper must be checked by a person.
 - **Fonts:** forms use the PDF standard fonts, which cover Western European

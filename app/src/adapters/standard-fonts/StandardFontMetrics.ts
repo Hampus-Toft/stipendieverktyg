@@ -7,9 +7,9 @@
  * **What it does:** tells the layout engine how wide text is in Helvetica.
  *
  * **Why measured this way:** pdf-lib's own width function adds *kerning*
- * (spacing between some letter pairs), but neither pdf-lib's drawing nor the
- * original Python tool uses kerning. Measuring with kerning would shift fields
- * and change version codes. This adapter reads the plain character widths instead.
+ * (spacing between some letter pairs), but pdf-lib's drawing does not. Measuring
+ * with kerning would make boxes and labels overlap, shift fields and change
+ * version codes. This adapter reads the plain character widths instead.
  *
  * **What you will find here:** {@link StandardFontMetrics}.
  *
@@ -24,7 +24,7 @@ import type { FontStyle } from "../../kernel/model/layout";
  *
  * @remarks
  * Uses Adobe's published character widths (no kerning), the same numbers the
- * original Python tool used. Characters the standard fonts cannot draw (outside
+ * PDF viewer uses to draw the standard fonts. Characters the standard fonts cannot draw (outside
  * the Western European character set) are measured as `?`, which is what the
  * renderer draws in their place.
  */

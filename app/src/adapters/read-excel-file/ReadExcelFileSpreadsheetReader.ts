@@ -24,8 +24,8 @@ type Cell = string | number | boolean | Date | null | undefined;
 
 /**
  * A cell as text, following the rules of the `SpreadsheetReader` port: whole
- * numbers without decimals, `True`/`False` for yes/no cells (as the Python tool
- * showed them), dates as `YYYY-MM-DD HH:MM:SS`, text trimmed.
+ * numbers without decimals, `True`/`False` for yes/no cells, dates as
+ * `YYYY-MM-DD HH:MM:SS`, text trimmed.
  */
 export function cellText(v: Cell): string {
   if (v === null || v === undefined) return "";

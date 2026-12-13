@@ -62,8 +62,9 @@ export interface TemplateEntry {
   /** For radio groups: value -> Swedish label, e.g. `{ termin: { ht: "HT", vt: "VT" } }`. */
   radio_labels: Record<string, Record<string, string>>;
   /**
-   * Where the scan markers are. Present when the PDF was built with markers
-   * (by this app); absent for versions built by the original Python tool.
+   * Where the scan markers are. Present when the PDF was built with scan marks;
+   * absent when it was built without them, so a paper copy of that version
+   * cannot be read.
    */
   scan?: ScanMarkInfo;
 }
