@@ -1,6 +1,6 @@
 # ADR 0005: Dependency security policy
 
-- **Status:** Accepted
+- **Status:** Accepted; when the audit runs (rule 1: "on every push, every pull request and every Monday") superseded by [ADR 0010](0010-audit-on-dependency-change.md)
 - **Date:** 2026-12-10
 - **Decided by:** Hampus Toft
 - **Difficulty:** ●●●○○ 3/5
