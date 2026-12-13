@@ -5,7 +5,7 @@
   "description": "Stipendieverktyg: builds fillable scholarship application PDFs and reads submitted applications into Excel.",
   "type": "module",
   "engines": {
-    "node": ">=20"
+    "node": ">=24"
   },
   "scripts": {
     "dev": "vite",
