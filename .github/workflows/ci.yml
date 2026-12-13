@@ -1,11 +1,33 @@
-# Runs the type checker and all tests on every push and pull request.
-# The tests include the port contract tests, the architecture rules and the
-# paper-scan end-to-end test.
+# Runs the Rust format check, the type checker and all tests for every pull
+# request and every push to the default branch. The tests include the port
+# contract tests, the architecture rules and the paper-scan end-to-end test.
+#
+# Kept small on purpose (issue #78): GitHub counts every job as at least one
+# whole minute, so the checks share one job, a push to a pull request branch
+# runs once (as `pull_request`) instead of twice, and a newer push to a pull
+# request cancels the older run. Changes that touch only documentation do not
+# run the tests: the tests read nothing outside `app/`.
 name: CI
 
 on:
   push:
+    # tauri-app is the default branch until #67 renames it to main
+    branches: [tauri-app, main]
+    paths-ignore:
+      - "docs/**"
+      - "proposals/**"
+      - "**/*.md"
   pull_request:
+    paths-ignore:
+      - "docs/**"
+      - "proposals/**"
+      - "**/*.md"
+
+# A new push to a pull request replaces the run for its older commit. Runs on
+# the default branch are never cancelled, so every commit there is checked.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # The CI job only reads the code. Without this line the token could get write
 # access, depending on the repository settings.
@@ -22,6 +44,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # Rust code style: rustfmt puts a comma after the last item of every list
+      # written over several lines (ADR 0009). Rust is preinstalled on GitHub's
+      # Ubuntu runners, and `cargo fmt` needs no dependencies.
+      - run: cargo fmt --check
+        working-directory: app/src-tauri
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
@@ -33,17 +60,3 @@ jobs:
       # runs the built desktop front end in Chrome (preinstalled on GitHub's Ubuntu runners)
       - run: npm run build
       - run: npm run test:ui
-
-  # Rust code style: rustfmt puts a comma after the last item of every list
-  # written over several lines (ADR 0009). Rust is preinstalled on GitHub's
-  # Ubuntu runners, and `cargo fmt` needs no dependencies.
-  rust-format:
-    runs-on: ubuntu-22.04
-    defaults:
-      run:
-        working-directory: app/src-tauri
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - run: cargo fmt --check
