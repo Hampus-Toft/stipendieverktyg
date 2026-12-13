@@ -96,7 +96,12 @@ export function parseDefinitions(sheets: SheetData[]): Definitions {
   for (const r of rowsOf(byName.get("Blanketter")!)) {
     if (!r.id) continue;
     const med = (r.med ?? "ja").toLowerCase();
-    if (["nej", "no", "n", "0"].includes(med)) continue;
+    if ([
+      "nej",
+      "no",
+      "n",
+      "0",
+    ].includes(med)) continue;
     const sheet = byName.get(r.id);
     if (!sheet) throw new DefinitionError(msg("build-dialog-error-formSheetMissing", { where: rowRef("Blanketter", r._rad), sheet: r.id }));
     forms.push({ meta: r, id: r.id, rows: rowsOf(sheet) });

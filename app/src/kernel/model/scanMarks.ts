@@ -51,7 +51,12 @@ export const MARKER_MODULES = 6;
 /** The four corners: top-left, top-right, bottom-right, bottom-left. */
 export type Corner = "tl" | "tr" | "br" | "bl";
 /** Corners in marker-number order. */
-export const CORNERS: Corner[] = ["tl", "tr", "br", "bl"];
+export const CORNERS: Corner[] = [
+  "tl",
+  "tr",
+  "br",
+  "bl",
+];
 
 /** One corner marker on one page. */
 export interface MarkerPlacement {

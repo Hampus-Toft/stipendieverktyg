@@ -14,7 +14,15 @@
  *
  * @packageDocumentation
  */
-import { exists, mkdir, readDir, readFile, readTextFile, writeFile, writeTextFile } from "@tauri-apps/plugin-fs";
+import {
+  exists,
+  mkdir,
+  readDir,
+  readFile,
+  readTextFile,
+  writeFile,
+  writeTextFile,
+} from "@tauri-apps/plugin-fs";
 import type { DirEntry, FileSystem } from "../../kernel/ports";
 import { FileBusyError } from "../../kernel/model/errors";
 

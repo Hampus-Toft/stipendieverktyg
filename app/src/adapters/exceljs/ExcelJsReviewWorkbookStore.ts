@@ -21,7 +21,12 @@
  */
 import ExcelJS from "exceljs";
 import type {
-  CellFill, CellStyle, ReviewSheet, ReviewWorkbook, ReviewWorkbookStore, SheetSetup,
+  CellFill,
+  CellStyle,
+  ReviewSheet,
+  ReviewWorkbook,
+  ReviewWorkbookStore,
+  SheetSetup,
 } from "../../kernel/ports";
 
 /** Background colours (ARGB): light red, light green, dark blue. The same as the Python tool. */

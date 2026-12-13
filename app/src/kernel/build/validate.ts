@@ -26,16 +26,38 @@
  */
 import type { FormDef, Row } from "./definitions";
 import { msg, type Message } from "../i18n/messages";
-import { isNumberText, num, rowRef, split } from "./texts";
+import {
+  isNumberText,
+  num,
+  rowRef,
+  split,
+} from "./texts";
 
 /** Row types that create a text box. (The type names are the workbook's own words.) */
-export const FIELD_TYPES = new Set(["fält", "siffror", "datum", "belopp"]);
+export const FIELD_TYPES = new Set([
+  "fält",
+  "siffror",
+  "datum",
+  "belopp",
+]);
 /** Row types that create a field and can share a line with others (column `samma_rad`). */
 export const ROW_TYPES = new Set([...FIELD_TYPES, "kryss", "val"]);
 /** Every known row type. */
 export const TYPES = new Set([
-  ...ROW_TYPES, "rubrik", "text", "liten text", "fet text", "flerrad", "krysslista", "stipendielista",
-  "kolumnrubriker", "tabell", "signatur", "vittnen", "mellanrum", "sidbrytning",
+  ...ROW_TYPES,
+  "rubrik",
+  "text",
+  "liten text",
+  "fet text",
+  "flerrad",
+  "krysslista",
+  "stipendielista",
+  "kolumnrubriker",
+  "tabell",
+  "signatur",
+  "vittnen",
+  "mellanrum",
+  "sidbrytning",
 ]);
 /** Field names: lower-case a-z, digits and underscore only (they become Excel column names). */
 const KEY_RE = /^[a-z0-9_]+$/;
@@ -94,7 +116,12 @@ export function validateForm(form: FormDef, stip: Row[]): Message[] {
       const b = split(r.bredd);
       if (b.length && b.length !== subs.length) errs.push(msg("build-dialog-error-widthsColumnsMismatch", { where, widths: b.length, columns: subs.length }));
     }
-    for (const col of ["bredd", "rader", "kolumner", "max_tecken"]) {
+    for (const col of [
+      "bredd",
+      "rader",
+      "kolumner",
+      "max_tecken",
+    ]) {
       for (const part of split(r[col])) {
         if (!isNumberText(part)) errs.push(msg("build-dialog-error-columnNotANumber", { where, column: col, value: part }));
       }

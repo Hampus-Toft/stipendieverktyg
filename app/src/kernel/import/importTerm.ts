@@ -22,9 +22,26 @@
  */
 import type { ImportPorts, Reporter } from "../ports";
 import { FileBusyError, UserError } from "../model/errors";
-import { DEFAULT_LANGUAGE, msg, translator, type Language, type Message } from "../i18n/messages";
-import { baseName, cleanPathInput, joinPath, parentPath } from "../util/path";
-import { INBOX_DIR, INDEX_FILE, TEMPLATE_DIR, WORKBOOK_FILE, readTemplateIndex } from "../project/projectFiles";
+import {
+  DEFAULT_LANGUAGE,
+  msg,
+  translator,
+  type Language,
+  type Message,
+} from "../i18n/messages";
+import {
+  baseName,
+  cleanPathInput,
+  joinPath,
+  parentPath,
+} from "../util/path";
+import {
+  INBOX_DIR,
+  INDEX_FILE,
+  TEMPLATE_DIR,
+  WORKBOOK_FILE,
+  readTemplateIndex,
+} from "../project/projectFiles";
 import { summariseApplicant } from "./applicant";
 import { inspectFile, type FileRef, type FileReport } from "./inspectFile";
 import { newReviewWorkbook, ReviewBook, workbookLanguage } from "./reviewBook";
@@ -93,7 +110,9 @@ export async function importTerm(ports: ImportPorts, opts: ImportOptions): Promi
     book.recordApplicant(applicant);
     applicants.push({ folder, forms: applicant.forms, warnings: applicant.warnings });
     opts.reporter?.info(msg("import-log-text-applicantSummary", {
-      folder: folder.padEnd(30), forms: applicant.forms.length, warnings: applicant.warnings.length,
+      folder: folder.padEnd(30),
+      forms: applicant.forms.length,
+      warnings: applicant.warnings.length,
     }));
   }
 

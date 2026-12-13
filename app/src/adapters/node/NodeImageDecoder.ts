@@ -15,7 +15,13 @@ import type { GrayImage, ImageDecoder } from "../../kernel/ports";
 import { toGray } from "../shared/grayscale";
 
 /** File endings this decoder handles. */
-const SUPPORTED = new Set([".jpg", ".jpeg", ".png", ".gif", ".webp"]);
+const SUPPORTED = new Set([
+  ".jpg",
+  ".jpeg",
+  ".png",
+  ".gif",
+  ".webp",
+]);
 
 /** Opens pictures with @napi-rs/canvas. */
 export class NodeImageDecoder implements ImageDecoder {

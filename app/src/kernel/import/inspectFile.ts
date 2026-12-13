@@ -19,8 +19,24 @@ import type { TemplateEntry, TemplateIndex } from "../model/template";
 import { msg, type Message } from "../i18n/messages";
 import { extension } from "../util/path";
 import { checkRoles, personnummerProblem, type SignatureSummary } from "./checks";
-import { classifyPdfText, IMAGE_EXTENSIONS, KIND_IMAGE, KIND_OTHER_FILE, KIND_SCANNED, KIND_UNREADABLE, runsToText, type Classification } from "./classify";
-import { hasLiveValues, readFlattenedValues, readLiveValues, RENDER_SCALE, type FlattenedPage, type Values } from "./readFields";
+import {
+  classifyPdfText,
+  IMAGE_EXTENSIONS,
+  KIND_IMAGE,
+  KIND_OTHER_FILE,
+  KIND_SCANNED,
+  KIND_UNREADABLE,
+  runsToText,
+  type Classification,
+} from "./classify";
+import {
+  hasLiveValues,
+  readFlattenedValues,
+  readLiveValues,
+  RENDER_SCALE,
+  type FlattenedPage,
+  type Values,
+} from "./readFields";
 import { readScannedPage, type ScanPageResult } from "./scans";
 import { summarise } from "./signatures";
 
@@ -73,7 +89,15 @@ export const NOTE_PAPER_FORM: Message = msg("import-workbook-text-paperForm");
  */
 export async function inspectFile(ports: ImportPorts, index: TemplateIndex, file: FileRef): Promise<FileReport> {
   const ext = extension(file.name);
-  const report: FileReport = { name: file.name, kind: "", notes: [], noteIsWarning: true, signatures: [], form: null, paperPages: [] };
+  const report: FileReport = {
+    name: file.name,
+    kind: "",
+    notes: [],
+    noteIsWarning: true,
+    signatures: [],
+    form: null,
+    paperPages: [],
+  };
 
   if (IMAGE_EXTENSIONS.has(ext)) {
     report.kind = KIND_IMAGE;
@@ -131,7 +155,15 @@ async function readSignatures(ports: ImportPorts, bytes: Uint8Array): Promise<Si
   try {
     return summarise(await ports.signatures.inspect(bytes));
   } catch (e) {
-    return [{ status: "error", error: (e as Error).name || "Error", name: "", id: "", time: "" }];
+    return [
+      {
+        status: "error",
+        error: (e as Error).name || "Error",
+        name: "",
+        id: "",
+        time: "",
+      },
+    ];
   }
 }
 

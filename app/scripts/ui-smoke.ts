@@ -18,7 +18,15 @@
  * @packageDocumentation
  */
 import { createServer } from "node:http";
-import { cp, mkdir, mkdtemp, readFile, readdir, stat, writeFile } from "node:fs/promises";
+import {
+  cp,
+  mkdir,
+  mkdtemp,
+  readFile,
+  readdir,
+  stat,
+  writeFile,
+} from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { extname, join, resolve } from "node:path";
@@ -31,8 +39,13 @@ const ROOT = resolve(import.meta.dirname, "..");
 const DIST = join(ROOT, "dist");
 const FIX = join(ROOT, "test", "fixtures");
 const MIME: Record<string, string> = {
-  ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css",
-  ".wasm": "application/wasm", ".xlsx": "application/octet-stream", ".png": "image/png",
+  ".html": "text/html",
+  ".js": "text/javascript",
+  ".mjs": "text/javascript",
+  ".css": "text/css",
+  ".wasm": "application/wasm",
+  ".xlsx": "application/octet-stream",
+  ".png": "image/png",
 };
 
 /** Prints a failure and exits with an error code. */
@@ -74,7 +87,12 @@ async function main() {
       case "plugin:dialog|open": return dialogAnswers.shift() ?? null;
       case "plugin:fs|exists": return stat(p).then(() => true, () => false);
       case "plugin:fs|mkdir": await mkdir(p, { recursive: true }); return null;
-      case "plugin:fs|read_dir": return (await readdir(p, { withFileTypes: true })).map((e) => ({ name: e.name, isDirectory: e.isDirectory(), isFile: e.isFile(), isSymlink: false }));
+      case "plugin:fs|read_dir": return (await readdir(p, { withFileTypes: true })).map((e) => ({
+        name: e.name,
+        isDirectory: e.isDirectory(),
+        isFile: e.isFile(),
+        isSymlink: false,
+      }));
       case "plugin:fs|read_file":
       case "plugin:fs|read_text_file": return [...(await readFile(p))];
       case "plugin:fs|write_file":

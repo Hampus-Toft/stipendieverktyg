@@ -77,7 +77,12 @@ export function readLiveValues(fields: LiveFieldValue[], entry: TemplateEntry): 
  *   in the file, so it is included in full.
  */
 export function textInRect(runs: TextRun[], f: FieldPlacement): { text: string; overflow: boolean } {
-  const [x0, y0, x1, y1] = f.rect;
+  const [
+    x0,
+    y0,
+    x1,
+    y1,
+  ] = f.rect;
   const inside = runs.filter((r) => r.x >= x0 - TOL && r.x <= x1 + TOL && r.y >= y0 - TOL && r.y <= y1 + TOL);
   const overflow = inside.some((r) => r.text.trim() !== "" && (r.x + r.width > x1 + EDGE || r.x < x0 - EDGE));
   const lines = new Map<number, TextRun[]>();
@@ -105,7 +110,12 @@ export function textInRect(runs: TextRun[], f: FieldPlacement): { text: string; 
  * @returns A number from 0 (white) to 1 (black).
  */
 export function inkRatio(img: GrayImage, rect: [number, number, number, number], pageHeight: number, scale = RENDER_SCALE): number {
-  const [x0, y0, x1, y1] = rect;
+  const [
+    x0,
+    y0,
+    x1,
+    y1,
+  ] = rect;
   const dx = (x1 - x0) * 0.25;
   const dy = (y1 - y0) * 0.25;
   const left = Math.max(0, Math.trunc((x0 + dx) * scale));

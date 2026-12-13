@@ -27,9 +27,19 @@ import { DefinitionError, FileBusyError } from "../model/errors";
 import { MARKER_DICTIONARY, markerCorners } from "../model/scanMarks";
 import { templateId, type TemplateEntry } from "../model/template";
 import { baseName, joinPath } from "../util/path";
-import { DEFINITIONS_FILE, projectPaths, readTemplateIndex, writeTemplateIndex } from "../project/projectFiles";
+import {
+  DEFINITIONS_FILE,
+  projectPaths,
+  readTemplateIndex,
+  writeTemplateIndex,
+} from "../project/projectFiles";
 import { parseDefinitions, type Definitions } from "./definitions";
-import { FormLayout, PAGE_H, PAGE_W, type Lang } from "./layoutEngine";
+import {
+  FormLayout,
+  PAGE_H,
+  PAGE_W,
+  type Lang,
+} from "./layoutEngine";
 import { safeFileName, split } from "./texts";
 import { msg, type Message } from "../i18n/messages";
 import { validateForm } from "./validate";
@@ -121,7 +131,9 @@ export async function buildForms(ports: BuildPorts, projectDir: string, opts: Bu
       const hash = await geometryHash(
         ports.hasher, form.id, lang,
         first.fields.map((f) => ({
-          name: f.placement.name, page: f.placement.page, value: f.placement.value,
+          name: f.placement.name,
+          page: f.placement.page,
+          value: f.placement.value,
           rect: f.placement.rect.map((v, i) => ({ v, int: f.intMask[i] })),
         })),
       );
@@ -165,7 +177,13 @@ export async function buildForms(ports: BuildPorts, projectDir: string, opts: Bu
         };
       }
       index[tid] = entry;
-      built.push({ file: baseName(outPath), formId: form.id, lang, pages: final.pageCount, hash });
+      built.push({
+        file: baseName(outPath),
+        formId: form.id,
+        lang,
+        pages: final.pageCount,
+        hash,
+      });
       opts.reporter?.info(msg("build-log-text-formBuilt", { file: baseName(outPath).padEnd(58), pages: final.pageCount, hash }));
     }
   }

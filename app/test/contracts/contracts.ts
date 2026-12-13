@@ -13,8 +13,19 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type {
-  GrayImage, ImageDecoder, MarkerEncoder, PdfFormFieldReader, PdfFormRenderer, PdfPageRasterizer, PdfTextInspector,
-  QrCodeReader, ReviewWorkbookStore, ScanRectifier, SignatureInspector, SpreadsheetReader, TextMetrics,
+  GrayImage,
+  ImageDecoder,
+  MarkerEncoder,
+  PdfFormFieldReader,
+  PdfFormRenderer,
+  PdfPageRasterizer,
+  PdfTextInspector,
+  QrCodeReader,
+  ReviewWorkbookStore,
+  ScanRectifier,
+  SignatureInspector,
+  SpreadsheetReader,
+  TextMetrics,
 } from "../../src/kernel/ports";
 import type { LayoutDocument } from "../../src/kernel/model/layout";
 
@@ -64,17 +75,107 @@ export const tinyLayout: LayoutDocument = {
   pages: [
     {
       items: [
-        { kind: "text", x: 50, y: 800, text: "Rubrik åäö", font: "bold", size: 14, color: { r: 0, g: 0, b: 0 }, align: "left" },
-        { kind: "text", x: 56, y: 28, text: "GH-blankett test-sv-abcdef", font: "regular", size: 6.5, color: { r: 0, g: 0, b: 0 }, align: "left" },
-        { kind: "rect", x: 100, y: 100, width: 50, height: 50, fill: { r: 0, g: 0, b: 0 }, lineWidth: 0 },
-        { kind: "textField", name: "namn", x: 200, y: 700, width: 200, height: 16, tooltip: "Namn", fontSize: 10, comb: false, multiline: false, style: { border: { r: 0.5, g: 0.5, b: 0.6 }, background: { r: 0.93, g: 0.95, b: 0.98 }, borderWidth: 0.6 } },
-        { kind: "textField", name: "pnr", x: 200, y: 670, width: 162, height: 16, tooltip: "Pnr", fontSize: 10, maxLength: 12, comb: true, multiline: false, style: { border: { r: 0.5, g: 0.5, b: 0.6 }, background: { r: 0.93, g: 0.95, b: 0.98 }, borderWidth: 0.6 } },
-        { kind: "checkBox", name: "ok", x: 50, y: 640, size: 11, tooltip: "OK", style: { border: { r: 0.5, g: 0.5, b: 0.6 }, background: { r: 0.93, g: 0.95, b: 0.98 }, borderWidth: 0.6 } },
-        { kind: "radio", name: "termin", value: "ht", x: 50, y: 610, size: 11, tooltip: "HT", style: { border: { r: 0.5, g: 0.5, b: 0.6 }, background: { r: 0.93, g: 0.95, b: 0.98 }, borderWidth: 0.6 } },
-        { kind: "radio", name: "termin", value: "vt", x: 90, y: 610, size: 11, tooltip: "VT", style: { border: { r: 0.5, g: 0.5, b: 0.6 }, background: { r: 0.93, g: 0.95, b: 0.98 }, borderWidth: 0.6 } },
+        {
+          kind: "text",
+          x: 50,
+          y: 800,
+          text: "Rubrik åäö",
+          font: "bold",
+          size: 14,
+          color: { r: 0, g: 0, b: 0 },
+          align: "left",
+        },
+        {
+          kind: "text",
+          x: 56,
+          y: 28,
+          text: "GH-blankett test-sv-abcdef",
+          font: "regular",
+          size: 6.5,
+          color: { r: 0, g: 0, b: 0 },
+          align: "left",
+        },
+        {
+          kind: "rect",
+          x: 100,
+          y: 100,
+          width: 50,
+          height: 50,
+          fill: { r: 0, g: 0, b: 0 },
+          lineWidth: 0,
+        },
+        {
+          kind: "textField",
+          name: "namn",
+          x: 200,
+          y: 700,
+          width: 200,
+          height: 16,
+          tooltip: "Namn",
+          fontSize: 10,
+          comb: false,
+          multiline: false,
+          style: { border: { r: 0.5, g: 0.5, b: 0.6 }, background: { r: 0.93, g: 0.95, b: 0.98 }, borderWidth: 0.6 },
+        },
+        {
+          kind: "textField",
+          name: "pnr",
+          x: 200,
+          y: 670,
+          width: 162,
+          height: 16,
+          tooltip: "Pnr",
+          fontSize: 10,
+          maxLength: 12,
+          comb: true,
+          multiline: false,
+          style: { border: { r: 0.5, g: 0.5, b: 0.6 }, background: { r: 0.93, g: 0.95, b: 0.98 }, borderWidth: 0.6 },
+        },
+        {
+          kind: "checkBox",
+          name: "ok",
+          x: 50,
+          y: 640,
+          size: 11,
+          tooltip: "OK",
+          style: { border: { r: 0.5, g: 0.5, b: 0.6 }, background: { r: 0.93, g: 0.95, b: 0.98 }, borderWidth: 0.6 },
+        },
+        {
+          kind: "radio",
+          name: "termin",
+          value: "ht",
+          x: 50,
+          y: 610,
+          size: 11,
+          tooltip: "HT",
+          style: { border: { r: 0.5, g: 0.5, b: 0.6 }, background: { r: 0.93, g: 0.95, b: 0.98 }, borderWidth: 0.6 },
+        },
+        {
+          kind: "radio",
+          name: "termin",
+          value: "vt",
+          x: 90,
+          y: 610,
+          size: 11,
+          tooltip: "VT",
+          style: { border: { r: 0.5, g: 0.5, b: 0.6 }, background: { r: 0.93, g: 0.95, b: 0.98 }, borderWidth: 0.6 },
+        },
       ],
     },
-    { items: [{ kind: "text", x: 50, y: 800, text: "Sida två", font: "regular", size: 9, color: { r: 0, g: 0, b: 0 }, align: "left" }] },
+    {
+      items: [
+        {
+          kind: "text",
+          x: 50,
+          y: 800,
+          text: "Sida två",
+          font: "regular",
+          size: 9,
+          color: { r: 0, g: 0, b: 0 },
+          align: "left",
+        },
+      ],
+    },
   ],
 };
 
@@ -84,7 +185,12 @@ export function pdfFormRendererContract(name: string, make: () => PdfFormRendere
       const pdf = await make().render(tinyLayout);
       const fields = await readers.fields.readFields(pdf);
       const byName = Object.fromEntries(fields.map((f) => [f.name, f.type]));
-      expect(byName).toEqual({ namn: "text", pnr: "text", ok: "button", termin: "button" });
+      expect(byName).toEqual({
+        namn: "text",
+        pnr: "text",
+        ok: "button",
+        termin: "button",
+      });
     });
     it("draws text so that it can be extracted again (footer recognition depends on it)", async () => {
       const doc = await readers.text.open(await make().render(tinyLayout));
@@ -105,7 +211,13 @@ export function pdfFormFieldReaderContract(name: string, make: () => PdfFormFiel
       expect(fields.length).toBe(83);
       const filled = fields.filter((f) => f.value && f.value !== "Off");
       expect(filled.length).toBeGreaterThan(0);
-      for (const f of fields) expect(["text", "button", "choice", "signature", "unknown"]).toContain(f.type);
+      for (const f of fields) expect([
+        "text",
+        "button",
+        "choice",
+        "signature",
+        "unknown",
+      ]).toContain(f.type);
     });
     it("reports signature fields of a signed, flattened form without values", async () => {
       const fields = await make().readFields(await sample("Andersson_Anna/ansokan.pdf"));
@@ -186,7 +298,19 @@ export function reviewWorkbookStoreContract(name: string, make: () => ReviewWork
     it("round-trips sheets, headers and rows", async () => {
       const store = make();
       const wb = store.create();
-      const s = wb.addSheet({ name: "Översikt", header: ["mapp", "granskning"], freezeAt: { row: 2, column: 3 }, listValidations: [{ column: 2, fromRow: 2, toRow: 50, values: ["A", "B"] }] });
+      const s = wb.addSheet({
+        name: "Översikt",
+        header: ["mapp", "granskning"],
+        freezeAt: { row: 2, column: 3 },
+        listValidations: [
+          {
+            column: 2,
+            fromRow: 2,
+            toRow: 50,
+            values: ["A", "B"],
+          },
+        ],
+      });
       expect(s.appendRow(["Anna", "A"])).toBe(2);
       expect(s.appendRow(["Bo", ""])).toBe(3);
       s.setCell(3, 2, "B", { fill: "warning", wrap: true });
@@ -228,15 +352,30 @@ export function scanRectifierContract(name: string, make: () => ScanRectifier, e
     const W = 600, H = 800, PX = 12;
     const sheet = () => {
       const img: GrayImage = { width: W, height: H, pixels: new Uint8Array(W * H).fill(255) };
-      const at: Record<number, [number, number]> = { 0: [40, 40], 1: [W - 40 - 6 * PX, 40], 2: [W - 40 - 6 * PX, H - 40 - 6 * PX], 3: [40, H - 40 - 6 * PX] };
-      for (const id of [0, 1, 2, 3]) draw(img, encoder.alignmentMarker(id), at[id][0], at[id][1], PX);
+      const at: Record<number, [number, number]> = {
+        0: [40, 40],
+        1: [W - 40 - 6 * PX, 40],
+        2: [W - 40 - 6 * PX, H - 40 - 6 * PX],
+        3: [40, H - 40 - 6 * PX],
+      };
+      for (const id of [
+        0,
+        1,
+        2,
+        3,
+      ]) draw(img, encoder.alignmentMarker(id), at[id][0], at[id][1], PX);
       return { img, at };
     };
 
     it("finds the markers with ids and corners in TL, TR, BR, BL order", async () => {
       const { img, at } = sheet();
       const found = (await make().detectMarkers(img, encoder.dictionary)).sort((a, b) => a.id - b.id);
-      expect(found.map((m) => m.id)).toEqual([0, 1, 2, 3]);
+      expect(found.map((m) => m.id)).toEqual([
+        0,
+        1,
+        2,
+        3,
+      ]);
       for (const m of found) {
         const [x, y] = at[m.id];
         expect(m.corners[0][0]).toBeCloseTo(x, -1);
@@ -249,11 +388,22 @@ export function scanRectifierContract(name: string, make: () => ScanRectifier, e
     it("warps points onto their targets and refuses inconsistent pairs", async () => {
       const { img } = sheet();
       // shift everything by (+10, +20): the black marker pixel at (45,45) must land at (55,65)
-      const pairs = [[0, 0], [W, 0], [W, H], [0, H], [W / 2, H / 3]].map(([x, y]) => ({ from: [x, y] as [number, number], to: [x + 10, y + 20] as [number, number] }));
+      const pairs = [
+        [0, 0],
+        [W, 0],
+        [W, H],
+        [0, H],
+        [W / 2, H / 3],
+      ].map(([x, y]) => ({ from: [x, y] as [number, number], to: [x + 10, y + 20] as [number, number] }));
       const out = (await make().warp(img, pairs, W, H))!;
       expect(out.pixels[65 * W + 55]).toBeLessThan(60);
       expect(out.pixels[5 * W + 5]).toBeGreaterThan(200);
-      const nonsense = [[0, 0], [W, 0], [W, H], [0, H]].map(([x, y], i) => ({ from: [x, y] as [number, number], to: [(i * 977) % W, (i * 331) % 17] as [number, number] }));
+      const nonsense = [
+        [0, 0],
+        [W, 0],
+        [W, H],
+        [0, H],
+      ].map(([x, y], i) => ({ from: [x, y] as [number, number], to: [(i * 977) % W, (i * 331) % 17] as [number, number] }));
       expect(await make().warp(img, [...nonsense, ...nonsense.map((p) => ({ from: [p.from[0] / 2, p.from[1] / 3] as [number, number], to: [p.to[1], p.to[0]] as [number, number] }))], W, H)).toBeNull();
     });
   });
@@ -262,7 +412,20 @@ export function scanRectifierContract(name: string, make: () => ScanRectifier, e
 export function imageDecoderContract(name: string, make: () => ImageDecoder, encodePng: (img: GrayImage) => Promise<Uint8Array>) {
   describe(`ImageDecoder contract: ${name}`, () => {
     it("decodes a PNG to grayscale and declines unknown formats", async () => {
-      const img: GrayImage = { width: 4, height: 2, pixels: new Uint8Array([0, 255, 0, 255, 128, 128, 128, 128]) };
+      const img: GrayImage = {
+        width: 4,
+        height: 2,
+        pixels: new Uint8Array([
+          0,
+          255,
+          0,
+          255,
+          128,
+          128,
+          128,
+          128,
+        ]),
+      };
       const out = (await make().decode(await encodePng(img), ".png"))!;
       expect([out.width, out.height]).toEqual([4, 2]);
       expect(out.pixels[0]).toBeLessThan(5);

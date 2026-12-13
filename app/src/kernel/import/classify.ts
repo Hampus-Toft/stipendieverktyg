@@ -16,7 +16,12 @@
  */
 import type { TextRun } from "../ports";
 import { msg, type Message } from "../i18n/messages";
-import { FOOTER_RE, templateId, type TemplateEntry, type TemplateIndex } from "../model/template";
+import {
+  FOOTER_RE,
+  templateId,
+  type TemplateEntry,
+  type TemplateIndex,
+} from "../model/template";
 
 /**
  * Attachments recognised by words in their text: kind -> words, any of which
@@ -28,7 +33,17 @@ import { FOOTER_RE, templateId, type TemplateEntry, type TemplateIndex } from ".
  * user-interface text, and they stay in the code.
  */
 export const DOC_TYPES: [string, string[]][] = [
-  ["ladok_intyg", ["Ladok", "ladok", "Resultatintyg", "Registreringsintyg", "Studieintyg", "Transcript of Records"]],
+  [
+    "ladok_intyg",
+    [
+      "Ladok",
+      "ladok",
+      "Resultatintyg",
+      "Registreringsintyg",
+      "Studieintyg",
+      "Transcript of Records",
+    ],
+  ],
   ["personbevis", ["Personbevis", "personbevis", "Skatteverket"]],
   ["gymnasiebetyg", ["Slutbetyg", "Gymnasieexamen", "Examensbevis från gymnasie"]],
   // old paper forms (scanned with text, or filled in by hand)
@@ -39,7 +54,16 @@ export const DOC_TYPES: [string, string[]][] = [
 /** Kinds that are old (pre-digital) versions of our forms: flagged for manual review. */
 export const OLD_FORMS = new Set(["sjalvdeklaration", "ansokan", "bevakning"]);
 /** File endings treated as pictures (possibly photos of paper forms). */
-export const IMAGE_EXTENSIONS = new Set([".jpg", ".jpeg", ".png", ".heic", ".gif", ".tif", ".tiff", ".webp"]);
+export const IMAGE_EXTENSIONS = new Set([
+  ".jpg",
+  ".jpeg",
+  ".png",
+  ".heic",
+  ".gif",
+  ".tif",
+  ".tiff",
+  ".webp",
+]);
 
 /** A PDF with text that matched nothing. */
 export const KIND_OTHER = "#other";
@@ -52,7 +76,13 @@ export const KIND_OTHER_FILE = "#otherFileType";
 /** A PDF that could not be opened. */
 export const KIND_UNREADABLE = "#unreadable";
 /** Kinds that always need a person to look at them (counted in the overview). */
-export const REVIEW_KINDS = [KIND_OTHER, KIND_IMAGE, KIND_SCANNED, KIND_OTHER_FILE, KIND_UNREADABLE];
+export const REVIEW_KINDS = [
+  KIND_OTHER,
+  KIND_IMAGE,
+  KIND_SCANNED,
+  KIND_OTHER_FILE,
+  KIND_UNREADABLE,
+];
 
 /** How each `KIND_...` value is shown. They start with `#`, so they never clash with a form id or attachment kind. */
 const KIND_TEXTS: Record<string, Message> = {

@@ -54,7 +54,12 @@ export class ZxingQrReader implements QrCodeReader {
       rgba[i * 4 + 2] = v;
       rgba[i * 4 + 3] = 255;
     }
-    const imageData = { data: rgba, width: image.width, height: image.height, colorSpace: "srgb" } as unknown as ImageData;
+    const imageData = {
+      data: rgba,
+      width: image.width,
+      height: image.height,
+      colorSpace: "srgb",
+    } as unknown as ImageData;
     const results = await readBarcodes(imageData, { formats: ["QRCode"], tryHarder: true, maxNumberOfSymbols: 4 });
     return results.filter((r) => r.isValid && r.text).map((r) => r.text);
   }

@@ -118,6 +118,15 @@ export interface HashableField {
  * @param fields - Every field, in layout order.
  */
 export async function geometryHash(hasher: Hasher, formId: string, lang: string, fields: HashableField[]): Promise<string> {
-  const data = pyDumps([formId, lang, fields.map((f) => [f.name, f.page, f.rect, f.value ?? null])]);
+  const data = pyDumps([
+    formId,
+    lang,
+    fields.map((f) => [
+      f.name,
+      f.page,
+      f.rect,
+      f.value ?? null,
+    ]),
+  ]);
   return (await hasher.sha1Hex(data)).slice(0, 6);
 }

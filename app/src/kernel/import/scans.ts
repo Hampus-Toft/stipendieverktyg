@@ -32,10 +32,24 @@ import { msg, type Message } from "../i18n/messages";
 import type { GrayImage, PointPair, ScanPorts } from "../ports";
 import type { TemplateEntry, TemplateIndex } from "../model/template";
 import {
-  A4_HEIGHT, A4_WIDTH, MARKER_DICTIONARY, MM, markerCorners, markerPageCorner, markerPlacements, parseQrPayload, qrPlacement,
+  A4_HEIGHT,
+  A4_WIDTH,
+  MARKER_DICTIONARY,
+  MM,
+  markerCorners,
+  markerPageCorner,
+  markerPlacements,
+  parseQrPayload,
+  qrPlacement,
 } from "../model/scanMarks";
 import { cropImage, enlargeImage } from "../util/image";
-import { applyTick, INK_THRESHOLD, inkRatio, RENDER_SCALE, type Values } from "./readFields";
+import {
+  applyTick,
+  INK_THRESHOLD,
+  inkRatio,
+  RENDER_SCALE,
+  type Values,
+} from "./readFields";
 
 /** What was found on one scanned page. */
 export interface ScanPageResult {
@@ -106,7 +120,15 @@ async function readQr(scans: ScanPorts, img: GrayImage, pairs: PointPair[], warp
  */
 export async function readScannedPage(scans: ScanPorts, img: GrayImage, index: TemplateIndex): Promise<ScanPageResult> {
   const result = (note: Message, extra: Partial<ScanPageResult> = {}): ScanPageResult =>
-    ({ entry: null, page: null, values: {}, manual: [], markersFound: 0, note, ...extra });
+    ({
+      entry: null,
+      page: null,
+      values: {},
+      manual: [],
+      markersFound: 0,
+      note,
+      ...extra,
+    });
 
   // 1. markers -> page
   const detected = await scans.rectifier.detectMarkers(img, MARKER_DICTIONARY);
@@ -151,7 +173,14 @@ export async function readScannedPage(scans: ScanPorts, img: GrayImage, index: T
       manual.push(f.name);
     }
   }
-  return { entry, page, values, manual, markersFound: found.size, note: null };
+  return {
+    entry,
+    page,
+    values,
+    manual,
+    markersFound: found.size,
+    note: null,
+  };
 }
 
 /** All scanned pages of one form version from one applicant, merged. */
@@ -179,7 +208,13 @@ export function mergeScannedPages(results: { file: string; result: ScanPageResul
     const key = `${result.entry.id}-${result.entry.lang}-${result.entry.hash}`;
     let form = byTemplate.get(key);
     if (!form) {
-      form = { entry: result.entry, files: [], pages: new Set(), values: {}, manual: [] };
+      form = {
+        entry: result.entry,
+        files: [],
+        pages: new Set(),
+        values: {},
+        manual: [],
+      };
       byTemplate.set(key, form);
     }
     if (!form.files.includes(file)) form.files.push(file);

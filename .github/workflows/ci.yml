@@ -33,3 +33,17 @@ jobs:
       # runs the built desktop front end in Chrome (preinstalled on GitHub's Ubuntu runners)
       - run: npm run build
       - run: npm run test:ui
+
+  # Rust code style: rustfmt puts a comma after the last item of every list
+  # written over several lines (ADR 0009). Rust is preinstalled on GitHub's
+  # Ubuntu runners, and `cargo fmt` needs no dependencies.
+  rust-format:
+    runs-on: ubuntu-22.04
+    defaults:
+      run:
+        working-directory: app/src-tauri
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - run: cargo fmt --check

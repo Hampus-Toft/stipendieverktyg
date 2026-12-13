@@ -104,6 +104,13 @@ replaced by rewriting one adapter.
   - when behaviour, a dependency or a decision changes, update
     `docs/ARCHITECTURE.md` (sections 8–10, 13–14) in the same change.
 - Formatting: 2 spaces, double quotes, semicolons, lines ≲ 140 characters.
+  Lay out lists so adding an item changes one line: a list written over several
+  lines (array, object, parameters, arguments, imports, generics, enum,
+  `tsconfig.json`, `Cargo.toml`) ends with a comma after its last item; a data
+  list (array, object, import/export list, destructuring) with more than 3 items
+  has one item per line, the first included (no `[{`). JSON cannot take the
+  comma, so translation keys stay sorted instead. `test/listLayout.test.ts`, `test/locales.test.ts`
+  and `cargo fmt --check` (CI) enforce it. Why: ADR 0009.
 - Pin a dependency exactly when it is a pre-release (OpenCV.js is pinned).
 
 ## Pitfalls already solved (don't reintroduce)

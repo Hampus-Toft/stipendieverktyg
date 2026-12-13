@@ -24,7 +24,12 @@ import { ReadExcelFileSpreadsheetReader } from "../adapters/read-excel-file/Read
 import { StandardFontMetrics } from "../adapters/standard-fonts/StandardFontMetrics";
 import { PdfLibFormRenderer } from "../adapters/pdf-lib/PdfLibFormRenderer";
 import { PdfLibFieldReader } from "../adapters/pdf-lib/PdfLibFieldReader";
-import { PdfJsRasterizer, PdfJsTextInspector, type CreateCanvas, type GetDocument } from "../adapters/pdfjs/PdfJs";
+import {
+  PdfJsRasterizer,
+  PdfJsTextInspector,
+  type CreateCanvas,
+  type GetDocument,
+} from "../adapters/pdfjs/PdfJs";
 import { PkijsSignatureInspector } from "../adapters/pkijs/PkijsSignatureInspector";
 import { ExcelJsReviewWorkbookStore } from "../adapters/exceljs/ExcelJsReviewWorkbookStore";
 import { WebCryptoHasher } from "../adapters/webcrypto/WebCryptoHasher";

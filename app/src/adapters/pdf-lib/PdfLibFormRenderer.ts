@@ -23,8 +23,14 @@
  * @packageDocumentation
  */
 import {
-  PDFDocument, PDFHexString, PDFName, StandardFonts, rgb,
-  type PDFField, type PDFFont, type PDFRadioGroup,
+  PDFDocument,
+  PDFHexString,
+  PDFName,
+  StandardFonts,
+  rgb,
+  type PDFField,
+  type PDFFont,
+  type PDFRadioGroup,
 } from "pdf-lib";
 import type { PdfFormRenderer } from "../../kernel/ports";
 import type { FontStyle, LayoutDocument, Rgb } from "../../kernel/model/layout";
@@ -64,15 +70,29 @@ export class PdfLibFormRenderer implements PdfFormRenderer {
             const text = toWinAnsi(it.text);
             const w = font.widthOfTextAtSize(text, it.size);
             const x = it.align === "center" ? it.x - w / 2 : it.align === "right" ? it.x - w : it.x;
-            page.drawText(text, { x, y: it.y, size: it.size, font, color: c(it.color) });
+            page.drawText(text, {
+              x,
+              y: it.y,
+              size: it.size,
+              font,
+              color: c(it.color),
+            });
             break;
           }
           case "line":
-            page.drawLine({ start: { x: it.x1, y: it.y1 }, end: { x: it.x2, y: it.y2 }, thickness: it.width, color: c(it.color) });
+            page.drawLine({
+              start: { x: it.x1, y: it.y1 },
+              end: { x: it.x2, y: it.y2 },
+              thickness: it.width,
+              color: c(it.color),
+            });
             break;
           case "rect":
             page.drawRectangle({
-              x: it.x, y: it.y, width: it.width, height: it.height,
+              x: it.x,
+              y: it.y,
+              width: it.width,
+              height: it.height,
               color: it.fill ? c(it.fill) : undefined,
               borderColor: it.stroke ? c(it.stroke) : undefined,
               borderWidth: it.stroke ? it.lineWidth : 0,
@@ -85,8 +105,15 @@ export class PdfLibFormRenderer implements PdfFormRenderer {
             if (it.multiline) f.enableMultiline();
             f.disableScrolling();
             f.addToPage(page, {
-              x: it.x, y: it.y, width: it.width, height: it.height, font: fonts.regular, textColor: FIELD_TEXT,
-              backgroundColor: c(it.style.background), borderColor: c(it.style.border), borderWidth: it.style.borderWidth,
+              x: it.x,
+              y: it.y,
+              width: it.width,
+              height: it.height,
+              font: fonts.regular,
+              textColor: FIELD_TEXT,
+              backgroundColor: c(it.style.background),
+              borderColor: c(it.style.border),
+              borderWidth: it.style.borderWidth,
             });
             f.setFontSize(it.fontSize);
             setTooltip(f, it.tooltip);
@@ -95,8 +122,14 @@ export class PdfLibFormRenderer implements PdfFormRenderer {
           case "checkBox": {
             const cb = form.createCheckBox(it.name);
             cb.addToPage(page, {
-              x: it.x, y: it.y, width: it.size, height: it.size, textColor: FIELD_TEXT,
-              backgroundColor: c(it.style.background), borderColor: c(it.style.border), borderWidth: it.style.borderWidth,
+              x: it.x,
+              y: it.y,
+              width: it.size,
+              height: it.size,
+              textColor: FIELD_TEXT,
+              backgroundColor: c(it.style.background),
+              borderColor: c(it.style.border),
+              borderWidth: it.style.borderWidth,
             });
             setTooltip(cb, it.tooltip);
             break;
@@ -109,8 +142,14 @@ export class PdfLibFormRenderer implements PdfFormRenderer {
               setTooltip(g, it.tooltip);
             }
             g.addOptionToPage(it.value, page, {
-              x: it.x, y: it.y, width: it.size, height: it.size, textColor: FIELD_TEXT,
-              backgroundColor: c(it.style.background), borderColor: c(it.style.border), borderWidth: it.style.borderWidth,
+              x: it.x,
+              y: it.y,
+              width: it.size,
+              height: it.size,
+              textColor: FIELD_TEXT,
+              backgroundColor: c(it.style.background),
+              borderColor: c(it.style.border),
+              borderWidth: it.style.borderWidth,
             });
             break;
           }

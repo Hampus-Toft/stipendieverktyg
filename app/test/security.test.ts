@@ -18,7 +18,12 @@
  * `ReviewWorkbookStore` port.
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
-import { join, relative, resolve, sep } from "node:path";
+import {
+  join,
+  relative,
+  resolve,
+  sep,
+} from "node:path";
 import { describe, expect, it } from "vitest";
 
 const ROOT = resolve(__dirname, "..");

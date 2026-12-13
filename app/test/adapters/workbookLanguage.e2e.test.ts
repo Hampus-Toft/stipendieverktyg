@@ -7,11 +7,21 @@
  * found by their header text, so switching languages must never add a second
  * set of columns or duplicate rows.
  */
-import { copyFile, cp, mkdir, mkdtemp } from "node:fs/promises";
+import {
+  copyFile,
+  cp,
+  mkdir,
+  mkdtemp,
+} from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import ExcelJS from "exceljs";
-import { beforeAll, describe, expect, it } from "vitest";
+import {
+  beforeAll,
+  describe,
+  expect,
+  it,
+} from "vitest";
 import { importTerm } from "../../src/kernel/import/importTerm";
 import { buildForms } from "../../src/kernel/build/buildForms";
 import { createNodeBuildPorts, createNodePorts } from "../../src/composition/node";
@@ -50,9 +60,25 @@ describe("review workbook language", () => {
     const first = await importTerm(ports, { termDir, projectDir: project, language: "en" });
     const en = await sheets(first.workbookPath);
     expect(Object.keys(en)).toEqual(expect.arrayContaining(["Overview", "Attachments", "ansokan"]));
-    expect(en.Overview[0]).toEqual(["folder", "review", "reviewed_by", "comment", "warnings", "forms", "attachments"]);
+    expect(en.Overview[0]).toEqual([
+      "folder",
+      "review",
+      "reviewed_by",
+      "comment",
+      "warnings",
+      "forms",
+      "attachments",
+    ]);
     expect(en.Overview[1][1]).toBe("Not reviewed");
-    expect(en.ansokan[0].slice(0, 7)).toEqual(["folder", "file", "language", "version", "signatures", "signed_by", "warnings"]);
+    expect(en.ansokan[0].slice(0, 7)).toEqual([
+      "folder",
+      "file",
+      "language",
+      "version",
+      "signatures",
+      "signed_by",
+      "warnings",
+    ]);
     expect(en.Overview.flat().join("\n")).toContain("witness 1 (");
 
     await importTerm(ports, { termDir, projectDir: project, language: "sv" });
