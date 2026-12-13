@@ -138,7 +138,9 @@ replaced by rewriting one adapter.
 
 `app/test/fixtures/`: `blankettdefinitioner.xlsx`, sample applications in
 `exempel/HT26/inkommet/` (signed and flattened, unsigned, missing witness,
-misspelled witness, overflow, invalid personnummer).
+misspelled witness, overflow, invalid personnummer). They were filled in on
+older form versions, whose entries are in `test/fixtures/mallar/index.json`;
+tests copy it into the project before building.
 
 ## Before you finish
 

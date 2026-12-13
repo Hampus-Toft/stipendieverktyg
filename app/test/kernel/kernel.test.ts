@@ -16,12 +16,7 @@ import { msg, translator } from "../../src/kernel/i18n/messages";
 import { CATALOGS } from "../../src/locales/catalogs";
 import { classifyPdfText, KIND_SCANNED } from "../../src/kernel/import/classify";
 import { inkRatio, readLiveValues, textInRect } from "../../src/kernel/import/readFields";
-import {
-  pyDumps,
-  pyFloat,
-  pyInt,
-  pyRound2,
-} from "../../src/kernel/build/versionHash";
+import { geometryHash, roundCoordinate } from "../../src/kernel/build/versionHash";
 import { wrapText } from "../../src/kernel/build/wrap";
 import { fillText, safeFileName, split } from "../../src/kernel/build/texts";
 import { parseDefinitions } from "../../src/kernel/build/definitions";
@@ -168,18 +163,26 @@ describe("reading values", () => {
 });
 
 describe("build helpers", () => {
-  it("formats JSON exactly like Python's json.dumps", () => {
-    expect(pyDumps([
-      "ö",
-      1,
-      [pyInt(50), pyFloat(200), pyFloat(1.5)],
-      null,
-    ])).toBe('["\\u00f6", 1, [50, 200.0, 1.5], null]');
+  it("rounds coordinates to 2 decimals", () => {
+    expect(roundCoordinate(696.8897637795277)).toBe(696.89);
+    expect(roundCoordinate(50)).toBe(50);
   });
-  it("rounds like Python round(x, 2)", () => {
-    expect(pyRound2(0.125)).toBe(0.12);
-    expect(pyRound2(0.375)).toBe(0.38);
-    expect(pyRound2(696.8897637795277)).toBe(696.89);
+  it("fingerprints the field list as plain JSON", async () => {
+    const seen: string[] = [];
+    const hasher = { sha1Hex: async (data: string) => (seen.push(data), "abcdef0123") };
+    const field = {
+      name: "namn",
+      page: 0,
+      rect: [
+        50,
+        700,
+        200.5,
+        716,
+      ],
+    };
+    const code = await geometryHash(hasher, "ansokan", "sv", [field]);
+    expect(code).toBe("abcdef");
+    expect(seen).toEqual(['["ansokan","sv",[["namn",0,[50,700,200.5,716],null]]]']);
   });
   it("wraps greedily like reportlab", () => {
     expect(wrapText(fixedWidthMetrics, "aa bb cc", 6, 2, "regular")).toEqual(["aa bb", "cc"]);
@@ -279,7 +282,7 @@ describe("definitions", () => {
     const fs = new MemoryFileSystem();
     fs.files.set("/p/blankettdefinitioner.xlsx", new Uint8Array([1]));
     const renderer = new RecordingRenderer();
-    const report = await buildForms({
+    const ports = {
       fs,
       spreadsheet: {
         readSheets: async () => sheets([
@@ -302,7 +305,8 @@ describe("definitions", () => {
       hasher: new WebCryptoHasher(),
       clock: new FixedClock(new Date(2026, 0, 1)),
       markers: new ArucoQrMarkerEncoder(),
-    }, "/p");
+    };
+    const report = await buildForms(ports, "/p");
     expect(report.built.map((b) => [b.formId, b.lang, b.pages])).toEqual([["test", "sv", 1], ["test", "en", 1]]);
     expect(report.warnings).toEqual([msg("build-log-warning-englishTextMissing", { where: msg("build-dialog-text-sheetRow", { sheet: "test", row: "3" }) })]);
     expect(renderer.docs).toHaveLength(2);
@@ -310,5 +314,9 @@ describe("definitions", () => {
     expect(Object.keys(index)).toHaveLength(2);
     expect(index[`test-sv-${report.built[0].hash}`].fields.map((f: { name: string }) => f.name)).toEqual(["namn", "ok"]);
     expect(fs.files.has(`/p/blanketter/test_sv.pdf`)).toBe(true);
+
+    // building again without changes keeps the version codes
+    const again = await buildForms(ports, "/p");
+    expect(again.built.map((b) => b.hash)).toEqual(report.built.map((b) => b.hash));
   });
 });

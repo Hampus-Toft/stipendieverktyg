@@ -139,20 +139,27 @@ async function main() {
   await page.click("#create-project");
   await waitFor("#build-result p code", "#build-result", 30_000);
 
-  // 2. build the forms
+  // 2. build the forms. The sample applications were filled in on older versions
+  // of the forms, so the project starts with those versions' mallar/index.json entries.
+  const oldIndex = JSON.parse(await readFile(join(FIX, "mallar", "index.json"), "utf8"));
+  await mkdir(join(project, "mallar"), { recursive: true });
+  await writeFile(join(project, "mallar", "index.json"), JSON.stringify(oldIndex, null, 1));
   await page.click("#build");
   await waitFor("#build-result table", "#build-result", 120_000);
   const built = await page.locator("#build-result tr").count();
   if (built !== 14) fail(`expected 14 built forms, got ${built}`);
   const index = JSON.parse(await readFile(join(project, "mallar", "index.json"), "utf8"));
-  if (Object.keys(index).length !== 14) fail(`expected 14 versions in mallar/index.json, got ${Object.keys(index).length}`);
+  const newIds = Object.keys(index).filter((id) => !(id in oldIndex));
+  if (newIds.length !== 14) fail(`expected 14 new versions in mallar/index.json, got ${newIds.length}`);
+  if (Object.keys(oldIndex).some((id) => !(id in index))) fail("building removed an older version from mallar/index.json");
+  const tid = newIds.find((id) => id.startsWith("ansokan-sv-"))!;
 
   // 3. add a photographed paper form, then import the term
   const ports = await createNodeImportPorts();
-  const raster = await ports.rasterizer.open(new Uint8Array(await readFile(join(project, "mallar", "ansokan-sv-848631.pdf"))));
+  const raster = await ports.rasterizer.open(new Uint8Array(await readFile(join(project, "mallar", `${tid}.pdf`))));
   const img = await raster.renderPage(0, S);
   await raster.close();
-  const entry = index["ansokan-sv-848631"];
+  const entry = index[tid];
   for (const f of entry.fields) if (f.page === 0 && (f.name === "stip_gefle" || (f.name === "termin" && f.value === "ht"))) penCross(img, f.rect, entry.scan.pageHeight);
   await mkdir(join(term, "inkommet", "Papper_Petra"));
   await writeFile(join(term, "inkommet", "Papper_Petra", "foto.jpg"), await photograph(img, { seed: 3 }));
