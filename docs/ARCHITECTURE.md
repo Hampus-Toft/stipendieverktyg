@@ -194,7 +194,7 @@ stipendieverktyg/                   the repository
 │  └─ test/                         unit, contract, architecture and end-to-end tests (+ fixtures)
 ├─ blankettdefinitioner.xlsx        the nation's form definitions
 ├─ blanketter/, mallar/, exempel/   published forms, template archive and samples
-├─ .github/workflows/               CI (tests on every push) and Release (installers for every OS)
+├─ .github/workflows/               CI (tests on every pull request) and Release (installers for every OS)
 ├─ docs/ARCHITECTURE.md             this document
 ├─ README.md                        overview and a Swedish quick start for the nation
 └─ CLAUDE.md                        working rules for AI coding assistants
@@ -489,8 +489,11 @@ remove the warnings:
 - **Windows:** a code-signing certificate, or Azure Trusted Signing; see Tauri's
   *Windows code signing* guide.
 
-**CI:** the *CI* workflow runs the type check, all tests and the UI smoke test on
-every push.
+**CI:** the *CI* workflow runs the Rust format check, the type check, all tests
+and the UI smoke test on every pull request and every push to the default
+branch, in one job. Changes that touch only documentation (`docs/`,
+`proposals/`, Markdown files) skip it, and a newer push to a pull request
+cancels the older run, to save Actions minutes (issue #78).
 
 ## 13. Maintenance guide
 
