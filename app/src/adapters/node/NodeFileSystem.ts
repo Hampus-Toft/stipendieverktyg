@@ -13,7 +13,10 @@ import { promises as fs } from "node:fs";
 import type { DirEntry, FileSystem } from "../../kernel/ports";
 import { FileBusyError } from "../../kernel/model/errors";
 
-/** Error codes that mean "another program holds the file" (or no permission, treated the same way, as in the Python tool). */
+/**
+ * Error codes that mean "another program holds the file". No permission is
+ * treated the same way: either way the user has to close the file or free it.
+ */
 const BUSY = new Set(["EBUSY", "EPERM", "EACCES"]);
 
 /** Runs a file operation, turning "file in use" errors into `FileBusyError`. */

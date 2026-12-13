@@ -36,7 +36,7 @@ export const sample = (rel: string) => readFile(join(FIX, "exempel", "HT26", "in
 export function textMetricsContract(name: string, make: () => TextMetrics) {
   describe(`TextMetrics contract: ${name}`, () => {
     const m = make();
-    it("matches the standard Helvetica metrics (reportlab reference values)", () => {
+    it("matches the standard Helvetica metrics (Adobe's published widths)", () => {
       expect(m.widthOf("Namn", "regular", 10)).toBeCloseTo(26.67, 2);
       expect(m.widthOf("Åäö Göransson", "bold", 10)).toBeCloseTo(74.46, 2);
       expect(m.widthOf("Hello – world", "italic", 10)).toBeCloseTo(57.79, 2);

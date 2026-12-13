@@ -11,8 +11,7 @@
  * **Good to know:** ExcelJS could not *read* the definitions workbook (it fails
  * on comments saved by some tools), which is why reading that workbook uses a
  * different library (`read-excel-file`). Files saved by Excel itself, and the
- * review workbooks this app writes, open fine; the contract test checks this,
- * including a workbook made by the original Python tool.
+ * review workbooks this app writes, open fine; the contract test checks this.
  *
  * **What you will find here:** {@link ExcelJsReviewWorkbookStore} and its private
  * sheet and workbook classes.
@@ -29,7 +28,7 @@ import type {
   SheetSetup,
 } from "../../kernel/ports";
 
-/** Background colours (ARGB): light red, light green, dark blue. The same as the Python tool. */
+/** Background colours (ARGB): light red for warnings, light green for OK, dark blue for headers. */
 const FILLS: Record<CellFill, string> = { warning: "FFFFD7D7", ok: "FFDFF0D8", header: "FF1F3A5F" };
 
 /** A cell's content as text, whatever type ExcelJS returns. */

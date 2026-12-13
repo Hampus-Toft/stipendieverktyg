@@ -3,11 +3,11 @@
  *
  * **What it does:** splits text into lines that fit a given width.
  *
- * **Why it exists:** labels and help texts must wrap at exactly the same places
- * as in the original Python tool. Otherwise everything below a wrapped line
- * moves, and with it the form's version code. The rule copied here is
- * reportlab's `simpleSplit`: put words on a line until the next one does not
- * fit. A single word wider than the line still gets a line of its own.
+ * **Why it exists:** labels and help texts must wrap at the same places every
+ * time a form is built. Otherwise everything below a wrapped line moves, and
+ * with it the form's version code. The rule is simple and greedy: put words on
+ * a line until the next one does not fit. A single word wider than the line
+ * still gets a line of its own.
  *
  * **What you will find here:** {@link wrapText}.
  *

@@ -29,7 +29,8 @@ import { FileBusyError } from "../../kernel/model/errors";
 /**
  * Error texts that mean "another program holds the file". Windows reports a
  * file open in Excel as a sharing or lock violation (os error 32 or 33); "access
- * denied" is treated the same way, as in the Python tool.
+ * denied" is treated the same way, because the user fixes it the same way: by
+ * closing the file.
  */
 const BUSY = /os error (32|33|5)\b|being used by another process|sharing violation|lock violation|permission denied|access is denied/i;
 

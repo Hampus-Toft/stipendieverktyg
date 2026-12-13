@@ -20,12 +20,13 @@
  * 3. read the signer's name, login (serial-number field) and signing time
  * 4. note which signatures are followed by changes that a later signature covers
  *
- * **Limits, compared with pyHanko in the Python tool:**
+ * **Limits:**
  * - Changes added after a signature are accepted when a later, intact signature
- *   covers the whole file. *What* was changed is not analysed; pyHanko also
- *   checked that only form filling and signing happened.
- * - Whether a certificate is trusted is not checked (the Python tool did not
- *   check either).
+ *   covers the whole file. *What* was changed is not analysed (for example,
+ *   whether only form filling and signing happened).
+ * - Whether a certificate is trusted is not checked. Instead the kernel
+ *   compares each signer's name with the names on the form
+ *   (`kernel/import/checks.ts`).
  *
  * **What you will find here:** {@link PkijsSignatureInspector} and the helper
  * {@link findSignatures}.

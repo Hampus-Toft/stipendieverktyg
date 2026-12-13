@@ -184,7 +184,7 @@ describe("build helpers", () => {
     expect(code).toBe("abcdef");
     expect(seen).toEqual(['["ansokan","sv",[["namn",0,[50,700,200.5,716],null]]]']);
   });
-  it("wraps greedily like reportlab", () => {
+  it("wraps greedily: words on a line until the next one does not fit", () => {
     expect(wrapText(fixedWidthMetrics, "aa bb cc", 6, 2, "regular")).toEqual(["aa bb", "cc"]);
     expect(wrapText(fixedWidthMetrics, "", 10, 2, "regular")).toEqual([""]);
     expect(wrapText(fixedWidthMetrics, "ett\ntvå", 100, 2, "regular")).toEqual(["ett", "två"]);

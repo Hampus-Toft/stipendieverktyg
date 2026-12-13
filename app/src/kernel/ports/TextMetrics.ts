@@ -25,8 +25,7 @@ import type { FontStyle } from "../model/layout";
  * Must agree exactly with the font that `PdfFormRenderer` draws with, otherwise
  * boxes and labels end up overlapping. Widths are measured *without kerning*
  * (small spacing adjustments between letter pairs), because the renderer does
- * not apply kerning either. This also matches the original Python tool, which
- * keeps field positions, and with them the form version ids, identical.
+ * not apply kerning either.
  */
 export interface TextMetrics {
   /**

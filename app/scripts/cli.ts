@@ -3,8 +3,7 @@
  *
  * **What it is:** the same program as the desktop app, run from a terminal. It
  * uses the same kernel and use cases, wired with Node adapters. Handy for
- * development, for checking results against the original Python tool, and for
- * anyone who prefers a terminal.
+ * development, for scripts, and for anyone who prefers a terminal.
  *
  * **Usage** (from the `app` folder):
  * ```
