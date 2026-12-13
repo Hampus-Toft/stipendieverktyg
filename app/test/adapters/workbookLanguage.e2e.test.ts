@@ -48,8 +48,10 @@ describe("review workbook language", () => {
     const dir = await mkdtemp(join(tmpdir(), "import-lang-"));
     await cp(join(FIX, "exempel"), join(dir, "exempel"), { recursive: true });
     project = join(dir, "project");
-    // Build the forms, so mallar/index.json knows the versions of the sample applications.
-    await mkdir(project);
+    // The sample applications were filled in on older versions of the forms. Their
+    // entries come from an earlier mallar/index.json; building again must keep them.
+    await mkdir(join(project, "mallar"), { recursive: true });
+    await copyFile(join(FIX, "mallar", "index.json"), join(project, "mallar", "index.json"));
     await copyFile(join(FIX, "blankettdefinitioner.xlsx"), join(project, "blankettdefinitioner.xlsx"));
     await buildForms(createNodeBuildPorts(), project);
     termDir = join(dir, "exempel", "HT26");

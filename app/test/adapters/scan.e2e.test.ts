@@ -24,7 +24,7 @@ import {
 import ExcelJS from "exceljs";
 import { buildForms } from "../../src/kernel/build/buildForms";
 import { importTerm } from "../../src/kernel/import/importTerm";
-import type { TemplateIndex } from "../../src/kernel/model/template";
+import { templateId, type TemplateIndex } from "../../src/kernel/model/template";
 import { msg } from "../../src/kernel/i18n/messages";
 import { createNodeBuildPorts, createNodePorts } from "../../src/composition/node";
 import { S, penCross, photograph } from "../support/paper";
@@ -34,13 +34,15 @@ const FIX = join(__dirname, "..", "fixtures");
 describe("paper copies (scan marks)", () => {
   let dir: string;
   let index: TemplateIndex;
-  const tid = "ansokan-sv-848631";
+  let tid: string;
   const ticked = ["stip_andberg", "stip_gefle"];
 
   beforeAll(async () => {
     dir = await mkdtemp(join(tmpdir(), "scan-"));
     await copyFile(join(FIX, "blankettdefinitioner.xlsx"), join(dir, "blankettdefinitioner.xlsx"));
-    await buildForms(createNodeBuildPorts(), dir);
+    const report = await buildForms(createNodeBuildPorts(), dir);
+    const built = report.built.find((f) => f.formId === "ansokan" && f.lang === "sv")!;
+    tid = templateId(built.formId, built.lang, built.hash);
     index = JSON.parse(await readFile(join(dir, "mallar", "index.json"), "utf8"));
     const entry = index[tid];
     const ports = await createNodePorts();

@@ -221,8 +221,9 @@ documentation cannot quietly fall behind the code.
    pages, and draws the footer and the scan marks. The result is plain data
    (`model/layout.ts`), not a PDF. Each form is laid out twice: the first pass
    finds the page count and the version code, the second prints them.
-4. **Version code** (`versionHash.ts`): a fingerprint of all field positions,
-   so a form that is rebuilt unchanged keeps its code.
+4. **Version code** (`versionHash.ts`): the SHA-1 fingerprint of the field list
+   (names, pages and positions rounded to 2 decimals) written as plain JSON, so a
+   form that is rebuilt unchanged keeps its code.
 5. **Draw** the PDF (`PdfFormRenderer` port, pdf-lib) and save it in `blanketter/`
    (to publish) and in `mallar/` (the archive).
 6. **Record** the version in `mallar/index.json`. Old versions are never removed, so
@@ -400,9 +401,11 @@ corners. Types: `app/src/kernel/model/template.ts`.
   to be installed.
 - **No compatibility with the Python prototype** (ADR 0006). The app was ported
   from it, but nothing has to match its output any more, and the parity tests
-  were removed. Some code still carries the port's habits (Python number
-  formatting in `versionHash.ts`, reportlab-style wrapping in `layoutEngine.ts`);
-  simplifying it is follow-up work.
+  were removed. The version code no longer copies Python's number formatting
+  (#64), so every form got a new code once; forms built before that still import
+  through their entries in `mallar/index.json`. The layout engine still follows
+  the port's names and order (#69), and some comments still cite the prototype
+  (#70); the rollout is tracked in #68.
 - **UTF-8 text files with LF line endings** (ADR 0007). Å, ä and ö may be written
   as themselves; `.editorconfig` and `.gitattributes` set the encoding and line
   endings, and `test/encoding.test.ts` fails on a file saved in another encoding.
@@ -458,7 +461,10 @@ Run from `app/`:
 
 The sample applications in `test/fixtures/exempel` cover: signed and flattened
 forms, a witness who has not signed, a misspelled witness name, overflowing
-text, an invalid personal number, an unsigned form, and attachments.
+text, an invalid personal number, an unsigned form, and attachments. They were
+filled in on older versions of the forms, so `test/fixtures/mallar/index.json`
+holds those versions' entries; the tests copy it into the project before
+building, which also checks that a rebuild keeps older versions readable.
 
 ## 12. Building and releasing
 

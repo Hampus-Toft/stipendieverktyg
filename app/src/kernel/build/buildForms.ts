@@ -130,12 +130,7 @@ export async function buildForms(ports: BuildPorts, projectDir: string, opts: Bu
       const first = new FormLayout(defs, form, lang, ports.metrics, encoder).build();
       const hash = await geometryHash(
         ports.hasher, form.id, lang,
-        first.fields.map((f) => ({
-          name: f.placement.name,
-          page: f.placement.page,
-          value: f.placement.value,
-          rect: f.placement.rect.map((v, i) => ({ v, int: f.intMask[i] })),
-        })),
+        first.fields,
       );
       const final = new FormLayout(defs, form, lang, ports.metrics, encoder, { totalPages: first.pageCount, formHash: hash }).build();
       for (const w of final.warnings) {
@@ -164,7 +159,7 @@ export async function buildForms(ports: BuildPorts, projectDir: string, opts: Bu
         intygare: final.nCert,
         kraver: split(form.meta["kräver"]),
         byggd: formatTimestamp(ports.clock.now()),
-        fields: final.fields.map((f) => f.placement),
+        fields: final.fields,
         radio_labels: final.radioLabels,
       };
       if (scanMarks) {

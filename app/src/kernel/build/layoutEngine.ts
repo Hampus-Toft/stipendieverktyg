@@ -10,7 +10,7 @@
  * **Why it is our own code and not a library:** it was ported line by line from
  * the `Layout` class of the original Python tool (built on reportlab), whose
  * positions it had to match. That compatibility was dropped (ADR 0006); the
- * code still follows the Python original until it is simplified (#64).
+ * code still follows the Python original until it is tidied up (#69).
  *
  * **How a page is filled:** a cursor `y` starts at the top margin and moves down
  * as elements are placed. When the next element does not fit above the bottom
@@ -50,15 +50,7 @@ import {
 } from "./texts";
 import { msg, type Message, type ParamValue } from "../i18n/messages";
 import { ROW_TYPES } from "./validate";
-import {
-  pyAdd,
-  pyFloat,
-  pyInt,
-  pyMax,
-  pyMin,
-  pyRound2,
-  type PyNum,
-} from "./versionHash";
+import { roundCoordinate } from "./versionHash";
 import { wrapText } from "./wrap";
 
 /** Page width: A4, in points. */
@@ -102,14 +94,6 @@ const LANG_COLS = {
 /** Form language. */
 export type Lang = "sv" | "en";
 
-/** A placed field, plus which of its coordinates the Python tool held as whole numbers (needed for the version code). */
-export interface PlacedField {
-  /** Where the field is, as stored in the template index. */
-  placement: FieldPlacement;
-  /** For each of left, bottom, right, top: `true` if the Python tool held it as a whole number. */
-  intMask: [boolean, boolean, boolean, boolean];
-}
-
 /** Everything the layout engine produces for one form in one language. */
 export interface LayoutResult {
   /** What to draw, for the `PdfFormRenderer`. */
@@ -117,7 +101,7 @@ export interface LayoutResult {
   /** Number of pages. */
   pageCount: number;
   /** Every field in layout order, for the template index and the version code. */
-  fields: PlacedField[];
+  fields: FieldPlacement[];
   /** Radio group -> value -> Swedish label (shown in the review workbook). */
   radioLabels: Record<string, Record<string, string>>;
   /** Non-fatal notes, e.g. "English text missing, Swedish used". */
@@ -158,12 +142,11 @@ export class FormLayout {
   private page = 0;
   private y = TOP;
   private row: { top: number; x: number; bottom: number } | null = null;
-  private fields: PlacedField[] = [];
+  private fields: FieldPlacement[] = [];
   private radioLabels: Record<string, Record<string, string>> = {};
   private warnings: Message[] = [];
   private markers: MarkerPlacement[] = [];
   private readonly lw: number;
-  private readonly lwInt: boolean;
   private readonly nWitness: number;
   private readonly nCert: number;
   private readonly total?: number;
@@ -192,7 +175,6 @@ export class FormLayout {
     this.hash = opts.formHash ?? "------";
     this.scanMarks = (opts.scanMarks ?? true) && markerEncoder !== null;
     const meta = formDef.meta;
-    this.lwInt = !meta.etikettbredd; // Python: default 150 is an int, a given value is a float
     this.lw = num(meta.etikettbredd, 150, "Blanketter/etikettbredd");
     this.nWitness = Math.trunc(num(meta.vittnen, 0, "Blanketter/vittnen"));
     this.nCert = Math.trunc(num(meta.intygare, 0, "Blanketter/intygare"));
@@ -326,23 +308,22 @@ export class FormLayout {
     }
   }
 
-  /** Records a field's position (rounded like the Python tool) for the template index. */
-  private addField(name: string, kind: FieldKind, rect: PyNum[], value?: string) {
-    const r = rect.map((n) => pyRound2(n.v)) as [number, number, number, number];
+  /** Records a field's position, rounded to 2 decimals, for the template index and the version code. */
+  private addField(name: string, kind: FieldKind, rect: [number, number, number, number], value?: string) {
     const placement: FieldPlacement = {
       name,
       kind,
       page: this.page,
-      rect: r,
+      rect: rect.map(roundCoordinate) as [number, number, number, number],
     };
     if (value !== undefined) placement.value = value;
-    this.fields.push({ placement, intMask: rect.map((n) => n.int) as PlacedField["intMask"] });
+    this.fields.push(placement);
   }
 
   // ------------------------------------------------------------------ widgets
-  /** A fillable text box. `x` and `w` carry Python number kinds for the version code. */
+  /** A fillable text box. */
   private textbox(
-    name: string, x: PyNum, y: number, w: PyNum, h: number, tip: string,
+    name: string, x: number, y: number, w: number, h: number, tip: string,
     opts: { maxLength?: number; comb?: boolean; multiline?: boolean; size?: number } = {},
   ) {
     const comb = !!opts.comb;
@@ -350,9 +331,9 @@ export class FormLayout {
     this.items.push({
       kind: "textField",
       name,
-      x: x.v,
+      x,
       y,
-      width: w.v,
+      width: w,
       height: h,
       tooltip: tip || name,
       fontSize: opts.size ?? 10,
@@ -363,18 +344,18 @@ export class FormLayout {
     });
     this.addField(name, comb ? "comb" : multiline ? "multiline" : "text", [
       x,
-      pyFloat(y),
-      pyAdd(x, w),
-      pyFloat(y + h),
+      y,
+      x + w,
+      y + h,
     ]);
   }
 
   /** A fillable 11 x 11 pt tick box. */
-  private checkbox(name: string, x: PyNum, y: number, tip: string) {
+  private checkbox(name: string, x: number, y: number, tip: string) {
     this.items.push({
       kind: "checkBox",
       name,
-      x: x.v,
+      x,
       y,
       size: 11,
       tooltip: tip || name,
@@ -382,19 +363,19 @@ export class FormLayout {
     });
     this.addField(name, "check", [
       x,
-      pyFloat(y),
-      pyAdd(x, pyInt(11)),
-      pyFloat(y + 11),
+      y,
+      x + 11,
+      y + 11,
     ]);
   }
 
   /** One 11 x 11 pt button of a choose-one group. */
-  private radio(name: string, value: string, x: PyNum, y: number, tip: string) {
+  private radio(name: string, value: string, x: number, y: number, tip: string) {
     this.items.push({
       kind: "radio",
       name,
       value,
-      x: x.v,
+      x,
       y,
       size: 11,
       tooltip: tip || name,
@@ -402,9 +383,9 @@ export class FormLayout {
     });
     this.addField(name, "radio", [
       x,
-      pyFloat(y),
-      pyAdd(x, pyInt(11)),
-      pyFloat(y + 11),
+      y,
+      x + 11,
+      y + 11,
     ], value);
   }
 
@@ -422,15 +403,15 @@ export class FormLayout {
     if (typ === "datum" && !hint) hint = this.t(this.g("datumhjalp"));
     const right = M + CW;
 
-    let x: PyNum;
+    let x: number;
     let yTop: number;
     let labelBottom: number;
     if (sameRow && this.row) {
-      x = pyFloat(this.row.x + 12);
+      x = this.row.x + 12;
       yTop = this.row.top;
       if (lab) {
-        this.label(x.v, yTop - 11.5, lab);
-        x = pyFloat(x.v + this.width(lab) + 6);
+        this.label(x, yTop - 11.5, lab);
+        x += this.width(lab) + 6;
       }
       labelBottom = yTop - BOX_H;
     } else {
@@ -441,22 +422,22 @@ export class FormLayout {
       yTop = this.y;
       labLines.forEach((line, i) => this.label(M, yTop - 11.5 - i * 10.5, line));
       labelBottom = yTop - Math.max(BOX_H, labLines.length * 10.5 + 2);
-      x = typ === "kryss" ? pyInt(M) : { v: M + this.lw, int: this.lwInt };
-      this.row = { top: yTop, x: x.v, bottom: labelBottom };
+      x = typ === "kryss" ? M : M + this.lw;
+      this.row = { top: yTop, x, bottom: labelBottom };
     }
 
     const boxY = yTop - BOX_H;
-    const boxX = x.v;
+    const boxX = x;
     const tip = hint && lab ? `${lab} – ${hint}` : lab || hint;
-    const avail = right - x.v;
+    const avail = right - x;
     let endX: number;
     let bottom: number;
 
     if (typ === "kryss") {
       this.checkbox(key, x, boxY + 2.5, tip);
-      const lines = this.wrap(lab, right - x.v - 16, 9);
-      lines.forEach((line, i) => this.label(x.v + 16, yTop - 11 - i * 10.5, line));
-      endX = x.v + 16 + Math.max(...lines.map((l) => this.width(l)));
+      const lines = this.wrap(lab, right - x - 16, 9);
+      lines.forEach((line, i) => this.label(x + 16, yTop - 11 - i * 10.5, line));
+      endX = x + 16 + Math.max(...lines.map((l) => this.width(l)));
       bottom = yTop - Math.max(BOX_H, lines.length * 10.5 + 3);
     } else if (typ === "val") {
       const opts = split(this.txt(r, 1));
@@ -469,24 +450,24 @@ export class FormLayout {
       for (let i = 0; i < n; i++) {
         const o = opts[i];
         this.radio(key, keys[i], x, boxY + 2.5, `${lab}: ${o}`);
-        this.label(x.v + 15, boxY + 4.5, o);
-        x = pyFloat(x.v + 15 + this.width(o) + 14);
+        this.label(x + 15, boxY + 4.5, o);
+        x += 15 + this.width(o) + 14;
       }
-      endX = x.v - 14;
+      endX = x - 14;
       bottom = boxY;
     } else {
       let maxlen: number | undefined = Math.trunc(num(r.max_tecken, 0, where)) || undefined;
-      let w: PyNum;
-      if (typ === "siffror") w = pyFloat((maxlen ?? 0) * 13.5);
-      else if (typ === "datum") { w = pyInt(72); maxlen = 10; }
-      else if (typ === "belopp") w = pyInt(100);
-      else if (r.bredd) w = pyFloat((num(r.bredd, undefined, where) / 100) * (CW - this.lw));
-      else w = pyFloat(avail);
+      let w: number;
+      if (typ === "siffror") w = (maxlen ?? 0) * 13.5;
+      else if (typ === "datum") { w = 72; maxlen = 10; }
+      else if (typ === "belopp") w = 100;
+      else if (r.bredd) w = (num(r.bredd, undefined, where) / 100) * (CW - this.lw);
+      else w = avail;
       const unit = typ === "belopp" ? this.t(this.shared.kr ?? "kr") : "";
       const unitW = unit ? this.width(unit) + 4 : 0;
-      w = pyMax(pyInt(24), pyMin(w, pyFloat(avail - unitW)));
+      w = Math.max(24, Math.min(w, avail - unitW));
       this.textbox(key, x, boxY, w, BOX_H, tip, { maxLength: maxlen, comb: typ === "siffror" });
-      endX = x.v + w.v;
+      endX = x + w;
       if (unit) {
         this.label(endX + 4, boxY + 4.5, unit);
         endX += unitW;
@@ -558,7 +539,7 @@ export class FormLayout {
       this.y -= 10.5;
     }
     this.y -= 3;
-    this.textbox(key, pyInt(M), this.y - h, pyFloat(CW), h, `${lab} ${hint}`.trim(), { multiline: true, size: 9 });
+    this.textbox(key, M, this.y - h, CW, h, `${lab} ${hint}`.trim(), { multiline: true, size: 9 });
     this.y -= h + 3;
     if (hint) this.paragraph(hint, 7.5, "regular", GREY);
     else this.y -= GAP;
@@ -585,7 +566,7 @@ export class FormLayout {
         y = this.y;
       }
       const x = M + col * colW;
-      this.checkbox(name, pyFloat(x), y - 12, text);
+      this.checkbox(name, x, y - 12, text);
       let size = 8.5;
       while (this.width(text, size) > colW - 22 && size > 6.5) size -= 0.5;
       this.label(x + 16, y - 10, text, size);
@@ -633,11 +614,11 @@ export class FormLayout {
     const cols = Math.min(subs.length, heads.length, widths.length);
     for (let i = 1; i <= n; i++) {
       this.ensure(21);
-      let cx: PyNum = pyInt(M);
+      let cx = M;
       for (let c = 0; c < cols; c++) {
         const ww = (widths[c] / 100) * usable;
-        this.textbox(`${key}_${i}_${subs[c]}`, cx, this.y - BOX_H, pyFloat(ww), BOX_H, `${heads[c]} (${i})`, { size: 9 });
-        cx = pyFloat(cx.v + ww + gap);
+        this.textbox(`${key}_${i}_${subs[c]}`, cx, this.y - BOX_H, ww, BOX_H, `${heads[c]} (${i})`, { size: 9 });
+        cx += ww + gap;
       }
       this.y -= BOX_H + 5;
     }
@@ -701,11 +682,11 @@ export class FormLayout {
       this.label(x, yTop - 11.5, nameL);
       x += this.width(nameL) + 6;
       const w = (CW - lw) * 0.55 - this.width(nameL) - 6;
-      this.textbox(`vittne${i}_namn`, pyFloat(x), yTop - BOX_H, pyFloat(w), BOX_H, `${who}: ${nameL}`);
+      this.textbox(`vittne${i}_namn`, x, yTop - BOX_H, w, BOX_H, `${who}: ${nameL}`);
       x += w + 12;
       this.label(x, yTop - 11.5, mailL);
       x += this.width(mailL) + 6;
-      this.textbox(`vittne${i}_kontakt`, pyFloat(x), yTop - BOX_H, pyFloat(M + CW - x), BOX_H, `${who}: ${mailL}`);
+      this.textbox(`vittne${i}_kontakt`, x, yTop - BOX_H, M + CW - x, BOX_H, `${who}: ${mailL}`);
       this.y -= BOX_H + GAP;
     }
     for (const line of instr) {
