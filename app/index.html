@@ -9,7 +9,16 @@
   </head>
   <body>
     <header>
-      <h1 data-i18n="common-main-heading-appTitle"></h1>
+      <div class="header-row">
+        <h1 data-i18n="common-main-heading-appTitle"></h1>
+        <label class="language">
+          <span data-i18n="settings-main-label-language"></span>
+          <select id="language">
+            <option value="sv" data-i18n="settings-main-option-swedish"></option>
+            <option value="en" data-i18n="settings-main-option-english"></option>
+          </select>
+        </label>
+      </div>
       <p data-i18n="common-main-text-appIntro"></p>
     </header>
 
