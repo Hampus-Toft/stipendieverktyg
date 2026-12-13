@@ -1,6 +1,6 @@
 # ADR 0003: Documentation standards for first-year maintainers
 
-- **Status:** Accepted
+- **Status:** Accepted; the last point of Consequences ("nothing in `main` depends on" the HTML report template) superseded by [ADR 0008](0008-proposal-template-in-skill.md)
 - **Date:** 2026-12-10
 - **Decided by:** Hampus Toft
 - **Difficulty:** ●○○○○ 1/5
