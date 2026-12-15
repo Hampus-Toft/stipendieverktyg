@@ -5,7 +5,6 @@
 - **Decided by:** Hampus Toft
 - **Difficulty:** ●●●○○ 3/5 (the parts on structure trees and appearance streams are 4/5)
 - **Issue:** #95
-- **Proposal:** F09, accessible forms (HTML report, not committed)
 - **Supersedes:** none
 
 > **In plain words:** A printed form only shows boxes and words on paper. A tagged PDF is like the same form with a guide whispering in your ear: "this is a heading", "this box asks for your name", "next comes your e-mail". A blind applicant's screen reader can only read what the guide says. Our old drawing tool could not write the guide, so we change tools.
