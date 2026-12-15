@@ -15,7 +15,7 @@
  */
 import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
-import { dirname, join, sep } from "node:path";
+import { dirname, join } from "node:path";
 import { CATALOGS } from "../locales/catalogs";
 import type { AllPorts, BuildPorts, ImportPorts } from "../kernel/ports";
 import { NodeFileSystem } from "../adapters/node/NodeFileSystem";
@@ -57,7 +57,7 @@ export async function createNodeImportPorts(): Promise<ImportPorts> {
   const require = createRequire(import.meta.url);
   const pdfjs = (await import("pdfjs-dist/legacy/build/pdf.mjs")) as unknown as { getDocument: GetDocument };
   const pdfjsParams = {
-    standardFontDataUrl: join(dirname(require.resolve("pdfjs-dist/package.json")), "standard_fonts") + sep,
+    standardFontDataUrl: join(dirname(require.resolve("pdfjs-dist/package.json")), "standard_fonts") + "/",
     verbosity: 0,
   };
   const { createCanvas } = await import("@napi-rs/canvas");
