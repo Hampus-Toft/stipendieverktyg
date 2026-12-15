@@ -16,7 +16,10 @@
  *
  * **Steps:**
  * 1. find every `/ByteRange` and the signature package in its hole
- * 2. fingerprint the signed bytes and let PKI.js check the package against them
+ * 2. fingerprint the signed bytes and let PKI.js check the package against them;
+ *    separately, compare the fingerprint with the one stored in the signature, so
+ *    a changed file is still noticed when the signature itself cannot be verified
+ *    (Web Crypto rejects eduSign's signatures, issue #93)
  * 3. read the signer's name, login (serial-number field) and signing time
  * 4. note which signatures are followed by changes that a later signature covers
  *
@@ -40,12 +43,21 @@ import type { SignatureFacts, SignatureInspector } from "../../kernel/ports";
 
 /** Identifiers of the certificate fields and signature attributes that are read. */
 const OID = {
+  messageDigest: "1.2.840.113549.1.9.4",
   cn: "2.5.4.3",
   givenName: "2.5.4.42",
   surname: "2.5.4.4",
   org: "2.5.4.10",
   serial: "2.5.4.5",
   signingTime: "1.2.840.113549.1.9.5",
+};
+
+/** Hash functions by their identifier, with Web Crypto's name. */
+const HASHES: Record<string, string> = {
+  "1.3.14.3.2.26": "SHA-1",
+  "2.16.840.1.101.3.4.2.1": "SHA-256",
+  "2.16.840.1.101.3.4.2.2": "SHA-384",
+  "2.16.840.1.101.3.4.2.3": "SHA-512",
 };
 
 /** A signature found in the file: its byte range and the package from its hole. */
@@ -111,6 +123,21 @@ function attr(cert: pkijs.Certificate, oid: string): string {
   return typeof v === "string" ? v : "";
 }
 
+/**
+ * Whether the signed bytes still have the fingerprint (`messageDigest`) stored in
+ * the signature. Uses only Web Crypto's hash function: this tells whether the
+ * signed content changed, not whether the signature itself is valid.
+ */
+async function contentMatchesDigest(signed: pkijs.SignedData, data: Uint8Array): Promise<boolean> {
+  const si = signed.signerInfos[0];
+  const md = si?.signedAttrs?.attributes.find((a) => a.type === OID.messageDigest)?.values[0];
+  const hash = HASHES[si?.digestAlgorithm.algorithmId ?? ""];
+  if (!(md instanceof asn1js.OctetString) || !hash) return false;
+  const expected = new Uint8Array(md.valueBlock.valueHexView);
+  const actual = new Uint8Array(await globalThis.crypto.subtle.digest(hash, data.slice()));
+  return expected.length === actual.length && expected.every((v, i) => v === actual[i]);
+}
+
 /** Common name, else first + last name, else organisation. */
 function signerName(cert: pkijs.Certificate): string {
   return attr(cert, OID.cn) || [attr(cert, OID.givenName), attr(cert, OID.surname)].filter(Boolean).join(" ") || attr(cert, OID.org);
@@ -162,6 +189,7 @@ export class PkijsSignatureInspector implements SignatureInspector {
           } else throw e;
         }
         cert ??= (signed.certificates?.find((x) => x instanceof pkijs.Certificate) as pkijs.Certificate | undefined) ?? null;
+        const contentUnchanged = intact || (await contentMatchesDigest(signed, data));
 
         let signingTime: Date | null = null;
         const st = signed.signerInfos[0]?.signedAttrs?.attributes.find((x) => x.type === OID.signingTime);
@@ -174,6 +202,7 @@ export class PkijsSignatureInspector implements SignatureInspector {
           signerId: cert ? attr(cert, OID.serial) : "",
           signingTime,
           intact,
+          contentUnchanged,
           coversWholeFile,
           laterRevisionsSigned: false,
         });
@@ -184,17 +213,18 @@ export class PkijsSignatureInspector implements SignatureInspector {
           signerId: "",
           signingTime: null,
           intact: false,
+          contentUnchanged: false,
           coversWholeFile,
           laterRevisionsSigned: false,
           error: (e as Error).name || "Error",
         });
       }
     }
-    // A signature whose later revisions are covered by a later intact whole-file signature.
+    // A signature whose later revisions are covered by a later whole-file signature whose signed content is unchanged.
     for (const f of facts) {
       const end = f.range[2] + f.range[3];
       f.laterRevisionsSigned = facts.some(
-        (g) => g !== f && !g.error && g.intact && g.coversWholeFile && g.range[0] === 0 && g.range[1] >= end,
+        (g) => g !== f && !g.error && g.contentUnchanged && g.coversWholeFile && g.range[0] === 0 && g.range[1] >= end,
       );
     }
     return facts.map(({ range: _range, ...rest }) => rest);

@@ -21,23 +21,28 @@ import type { SignatureStatus, SignatureSummary } from "./checks";
 /**
  * The verdict on one signature:
  * - `error`: the signature could not be checked at all
- * - `invalid`: the signed content was altered, or the signature is broken
- * - `ok`: covers the whole file, or everything added later was signed by someone else too
+ * - `invalid`: the signed content was altered
  * - `changedAfterSigning`: something was added after signing that nobody signed
+ * - `unverified`: the signed content is unchanged, but the signature itself could
+ *   not be verified (eduSign's signatures, issue #93); a person checks it in
+ *   eduSign's validation service
+ * - `ok`: verified, and it covers the whole file, or everything added later was signed too
  */
 export function signatureStatus(f: SignatureFacts): SignatureStatus {
   if (f.error) return "error";
-  if (!f.intact) return "invalid";
-  if (f.coversWholeFile || f.laterRevisionsSigned) return "ok";
-  return "changedAfterSigning";
+  if (!f.intact && !f.contentUnchanged) return "invalid";
+  if (!f.coversWholeFile && !f.laterRevisionsSigned) return "changedAfterSigning";
+  if (!f.intact) return "unverified";
+  return "ok";
 }
 
-/** The status as reviewers read it, e.g. "OK", "INVALID" or "ERROR: TypeError". */
+/** The status as reviewers read it, e.g. "OK", "INVALID", "CHECK IN EDUSIGN" or "ERROR: TypeError". */
 export function signatureStatusText(s: SignatureSummary): Message {
   switch (s.status) {
     case "ok": return msg("import-workbook-text-signatureOk");
     case "invalid": return msg("import-workbook-text-signatureInvalid");
     case "changedAfterSigning": return msg("import-workbook-text-signatureChanged");
+    case "unverified": return msg("import-workbook-text-signatureUnverified");
     case "error": return msg("import-workbook-text-signatureError", { error: s.error });
   }
 }

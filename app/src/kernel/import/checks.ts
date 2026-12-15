@@ -83,7 +83,7 @@ export function samePerson(a: string, b: string): boolean {
 }
 
 /** The verdict on a signature (see `signatureStatus` in `signatures.ts`). */
-export type SignatureStatus = "ok" | "invalid" | "changedAfterSigning" | "error";
+export type SignatureStatus = "ok" | "invalid" | "changedAfterSigning" | "unverified" | "error";
 
 /** One signature as shown to reviewers. */
 export interface SignatureSummary {

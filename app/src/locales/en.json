@@ -125,6 +125,7 @@
   "import-workbook-text-signatureError": "ERROR: {error}",
   "import-workbook-text-signatureInvalid": "INVALID",
   "import-workbook-text-signatureOk": "OK",
+  "import-workbook-text-signatureUnverified": "CHECK IN EDUSIGN: nothing was changed after signing, but the signature could not be verified automatically. Check it in eduSign's validation service.",
   "project-cli-text-created": "Created {file}",
   "project-dialog-error-definitionsExist": "There already is a {file} in {folder}. Choose it as the project folder instead.",
   "project-dialog-heading-chooseEmptyFolder": "Choose an empty folder for the new project",

@@ -537,13 +537,17 @@ cancels the older run, to save Actions minutes (issue #78).
 | "okänd blankettversion" | The PDF was built in another project folder, or `mallar/` was deleted. Copy the old `mallar/index.json` entries back. |
 | Every field empty for a signed form | eduSign changed how it flattens forms. Compare a new sample with `test/fixtures/exempel`; the logic is in `kernel/import/readFields.ts`. |
 | Signature shown as "ÄNDRAD EFTER SIGNERING" | Something was added to the PDF after signing without a later signature. Check the file manually. |
+| Signature shown as "KONTROLLERA I EDUSIGN" | Nothing that was signed has changed, but Web Crypto could not verify the signature itself. eduSign's signatures always end up here, because eduSign writes a valid format that Web Crypto rejects (#93). Check the file in eduSign's validation service. |
 | Photo not recognised | Too blurry, or fewer than two corner markers visible. The note in *Bilagor* says which step failed. Ask for a straight scan. |
 | App cannot open a folder after a move | Pick the folder again (access is granted per folder). |
 
 ## 14. Known limitations
 
-- **Signatures:** changes added after a signature are accepted when a later,
-  intact signature covers them, without checking *what* was changed (for
+- **Signatures:** eduSign's signatures cannot be verified by the app (Web
+  Crypto rejects their format, #93). The app checks only that the signed content
+  is unchanged, and the committee verifies the signature in eduSign's
+  validation service. Changes added after a signature are accepted when a later
+  signature with unchanged content covers them, without checking *what* was changed (for
   example, that only form filling and signing happened). Certificates are not
   checked against a trust list; signer names are compared with the form
   instead. The logic is isolated in one adapter and one rule file, so it can be
