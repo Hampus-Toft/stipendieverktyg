@@ -17,7 +17,7 @@ When this ADR was written (2026-12-15), the `PdfFormRenderer` port was implement
 - a screen reader could guess a wrong reading order, and the tab order between fields depended on the reader;
 - letters outside Western European ones were drawn as `?`, so an applicant named "Nguyễn" could not write their name.
 
-Proposal F09 asked for accessible forms. A feasibility spike on 2026-12-15 (branch `claude/project-thread-eqvqk3`) built all 14 forms with a PDFKit adapter and found:
+The nation wanted forms that everyone can fill in. A feasibility spike on 2026-12-15 built all 14 forms with a PDFKit adapter and found:
 
 - all 14 forms **passed veraPDF's PDF/UA-1 check**. Each field sat in its own `Form` element linked to its widget, with a tooltip (`/TU`), the document language and tab order by structure;
 - an embedded TrueType font drew and extracted "Nguyễn Thị Minh Khai" correctly;
