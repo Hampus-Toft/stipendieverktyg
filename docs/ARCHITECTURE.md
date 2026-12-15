@@ -426,6 +426,10 @@ corners. Types: `app/src/kernel/model/template.ts`.
     from a copy with enlarged page boxes (made with pdf-lib). Positions are unaffected.
   - pdf-lib's width function applies kerning that its drawing does not, so text is
     measured from the raw font data instead.
+  - eduSign's RSA signatures name the hash function without the empty `NULL`
+    parameter, which the standard allows but Web Crypto rejects. When Web Crypto
+    refuses an RSA signature, the PKI.js adapter checks it once more by hand
+    (`pkijs/rsaDigestInfo.ts`), accepting both forms and nothing else (#93).
   - zxing-wasm downloads its WebAssembly from the internet by default; the app
     always passes the bundled copy, so it works offline.
   - OpenCV's module looks like a promise to JavaScript, so it is loaded through a

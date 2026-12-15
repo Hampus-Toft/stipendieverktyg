@@ -16,7 +16,9 @@
  *
  * **Steps:**
  * 1. find every `/ByteRange` and the signature package in its hole
- * 2. fingerprint the signed bytes and let PKI.js check the package against them
+ * 2. fingerprint the signed bytes and let PKI.js check the package against them;
+ *    if Web Crypto refuses an RSA signature, check it once more by hand
+ *    (`rsaDigestInfo.ts`), because eduSign writes a form Web Crypto does not accept
  * 3. read the signer's name, login (serial-number field) and signing time
  * 4. note which signatures are followed by changes that a later signature covers
  *
@@ -36,6 +38,7 @@
 import * as asn1js from "asn1js";
 import * as pkijs from "pkijs";
 import type { SignatureFacts, SignatureInspector } from "../../kernel/ports";
+import { verifyRsaPkcs1Lenient } from "./rsaDigestInfo";
 
 
 /** Identifiers of the certificate fields and signature attributes that are read. */
@@ -162,6 +165,8 @@ export class PkijsSignatureInspector implements SignatureInspector {
           } else throw e;
         }
         cert ??= (signed.certificates?.find((x) => x instanceof pkijs.Certificate) as pkijs.Certificate | undefined) ?? null;
+        // Web Crypto rejects a correct RSA signature whose DigestInfo leaves out the NULL parameter, as eduSign's do (#93).
+        if (!intact && cert) intact = await verifyRsaPkcs1Lenient(signed, data, cert);
 
         let signingTime: Date | null = null;
         const st = signed.signerInfos[0]?.signedAttrs?.attributes.find((x) => x.type === OID.signingTime);

@@ -12,6 +12,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { resign } from "../support/resign";
 import type {
   GrayImage,
   ImageDecoder,
@@ -288,6 +289,21 @@ export function signatureInspectorContract(name: string, make: () => SignatureIn
     });
     it("returns nothing for an unsigned file", async () => {
       expect(await make().inspect(await sample("Ek_Hanna/ansokan-osignerad.pdf"))).toEqual([]);
+    });
+    it("accepts an RSA signature whose DigestInfo has no NULL parameter, as eduSign writes it (#93)", async () => {
+      const bytes = await sample("Berg_Erik/application.pdf");
+      for (const withNull of [true, false]) {
+        const facts = await make().inspect(resign(bytes, withNull));
+        expect(facts.map((f) => [f.intact, f.error])).toEqual([[true, undefined]]);
+      }
+    });
+    it("still rejects such a signature when it does not match", async () => {
+      const bytes = await sample("Berg_Erik/application.pdf");
+      const wrong = resign(bytes, false, () => new Uint8Array(32));
+      expect((await make().inspect(wrong)).map((f) => f.intact)).toEqual([false]);
+      const changed = resign(bytes, false);
+      changed[2000] ^= 0x01; // one bit inside the signed range
+      expect((await make().inspect(changed)).map((f) => f.intact)).toEqual([false]);
     });
   });
 }
