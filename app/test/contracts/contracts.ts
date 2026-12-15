@@ -12,7 +12,6 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { resign } from "../support/resign";
 import type {
   GrayImage,
   ImageDecoder,
@@ -275,7 +274,7 @@ export function signatureInspectorContract(name: string, make: () => SignatureIn
       const facts = await make().inspect(await sample("Andersson_Anna/ansokan.pdf"));
       expect(facts.map((f) => f.signerName)).toEqual(["Anna Andersson", "Bertil Bengtsson", "Cecilia Carlsson"]);
       expect(facts.map((f) => f.signerId)).toEqual(["anan1234@user.uu.se", "bebe5678@user.uu.se", "cc@eduid.se"]);
-      expect(facts.every((f) => f.intact && !f.error)).toBe(true);
+      expect(facts.every((f) => f.intact && f.contentUnchanged && !f.error)).toBe(true);
       expect(facts.map((f) => f.coversWholeFile)).toEqual([false, false, true]);
       expect(facts.map((f) => f.laterRevisionsSigned)).toEqual([true, true, false]);
       expect(facts[0].signingTime).toBeInstanceOf(Date);
@@ -286,24 +285,22 @@ export function signatureInspectorContract(name: string, make: () => SignatureIn
       const facts = await make().inspect(bytes);
       expect(facts).toHaveLength(1);
       expect(facts[0].intact).toBe(false);
+      expect(facts[0].contentUnchanged).toBe(false);
+    });
+    it("reports unchanged content when only the signature value is broken (as Web Crypto sees eduSign's, #93)", async () => {
+      const bytes = await sample("Berg_Erik/application.pdf");
+      const text = new TextDecoder("latin1").decode(bytes);
+      const [, start, length] = /\/ByteRange\s*\[\s*(\d+)\s+(\d+)/.exec(text)!.map(Number);
+      const hole = start + length; // the "<" that opens the signature package
+      const end = text.indexOf(">", hole);
+      // the RSA signature value is the last long run of hex before the zero padding
+      const hex = text.slice(hole + 1, end).replace(/0+$/, "");
+      bytes[hole + hex.length - 4] ^= 0x01; // change one hex digit near the end of the signature value
+      const facts = await make().inspect(bytes);
+      expect(facts.map((f) => [f.intact, f.contentUnchanged, f.error])).toEqual([[false, true, undefined]]);
     });
     it("returns nothing for an unsigned file", async () => {
       expect(await make().inspect(await sample("Ek_Hanna/ansokan-osignerad.pdf"))).toEqual([]);
-    });
-    it("accepts an RSA signature whose DigestInfo has no NULL parameter, as eduSign writes it (#93)", async () => {
-      const bytes = await sample("Berg_Erik/application.pdf");
-      for (const withNull of [true, false]) {
-        const facts = await make().inspect(resign(bytes, withNull));
-        expect(facts.map((f) => [f.intact, f.error])).toEqual([[true, undefined]]);
-      }
-    });
-    it("still rejects such a signature when it does not match", async () => {
-      const bytes = await sample("Berg_Erik/application.pdf");
-      const wrong = resign(bytes, false, () => new Uint8Array(32));
-      expect((await make().inspect(wrong)).map((f) => f.intact)).toEqual([false]);
-      const changed = resign(bytes, false);
-      changed[2000] ^= 0x01; // one bit inside the signed range
-      expect((await make().inspect(changed)).map((f) => f.intact)).toEqual([false]);
     });
   });
 }

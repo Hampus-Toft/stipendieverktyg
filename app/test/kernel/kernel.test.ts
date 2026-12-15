@@ -86,13 +86,17 @@ describe("names and signatures", () => {
       signerId: "",
       signingTime: null,
       intact: true,
+      contentUnchanged: true,
       coversWholeFile: false,
       laterRevisionsSigned: false,
     };
     expect(signatureStatus({ ...base, coversWholeFile: true })).toBe("ok");
     expect(signatureStatus({ ...base, laterRevisionsSigned: true })).toBe("ok");
     expect(signatureStatus(base)).toBe("changedAfterSigning");
-    expect(signatureStatus({ ...base, intact: false })).toBe("invalid");
+    expect(signatureStatus({ ...base, intact: false, contentUnchanged: false })).toBe("invalid");
+    // eduSign (#93): content unchanged, signature not verifiable by Web Crypto
+    expect(signatureStatus({ ...base, intact: false, coversWholeFile: true })).toBe("unverified");
+    expect(signatureStatus({ ...base, intact: false })).toBe("changedAfterSigning");
     expect(signatureStatus({ ...base, error: "ASN1Error" })).toBe("error");
   });
 });

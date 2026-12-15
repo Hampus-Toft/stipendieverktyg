@@ -125,6 +125,7 @@
   "import-workbook-text-signatureError": "FEL: {error}",
   "import-workbook-text-signatureInvalid": "OGILTIG",
   "import-workbook-text-signatureOk": "OK",
+  "import-workbook-text-signatureUnverified": "KONTROLLERA I EDUSIGN: inget har ändrats efter signeringen, men signaturen kunde inte verifieras automatiskt. Kontrollera den i eduSigns valideringstjänst.",
   "project-cli-text-created": "Skapade {file}",
   "project-dialog-error-definitionsExist": "Det finns redan en {file} i {folder}. Välj den som projektmapp i stället.",
   "project-dialog-heading-chooseEmptyFolder": "Välj en tom mapp för det nya projektet",

@@ -38,11 +38,19 @@ export interface SignatureFacts {
    * signature itself is mathematically valid for the signer's certificate.
    */
   intact: boolean;
+  /**
+   * `true` when the signed part of the file still has the fingerprint stored
+   * inside the signature, so nothing that was signed has been changed. This is
+   * checked even when the signature itself cannot be verified (`intact` is
+   * `false`), for example because the signature uses a format the crypto
+   * library does not accept.
+   */
+  contentUnchanged: boolean;
   /** `true` when the signature covers the whole file (nothing was added afterwards). */
   coversWholeFile: boolean;
   /**
    * `true` when everything added after this signature was itself signed by a
-   * later, intact signature. This is normal when several people sign one after
+   * later signature whose signed content is unchanged. This is normal when several people sign one after
    * another: the applicant first, then the witnesses.
    */
   laterRevisionsSigned: boolean;
