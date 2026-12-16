@@ -38,8 +38,8 @@ import {
 import { CATALOGS } from "../locales/catalogs";
 import { loadSetting, saveSetting } from "./settings";
 
-/** The app's adapters. */
-const ports = createTauriPorts();
+/** The app's adapters, loading in the background (the form fonts are read first), so the window shows at once. */
+const portsReady = createTauriPorts();
 /** Shorthand for `document.getElementById`. */
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const projectPath = $("project-path");
@@ -173,7 +173,7 @@ $("create-project").addEventListener("click", () =>
     const dir = await chooseFolder(msg("project-dialog-heading-chooseEmptyFolder"));
     if (!dir) return "";
     const template = new Uint8Array(await (await fetch(templateUrl)).arrayBuffer());
-    const file = await createProject(ports.fs, dir, template);
+    const file = await createProject((await portsReady).fs, dir, template);
     projectDir = dir;
     saveSetting("projectDir", dir);
     return `<p>${html(msg("project-main-text-projectCreated", { file, button: msg("build-main-button-buildForms") }))}</p>`;
@@ -184,7 +184,7 @@ buildButton.addEventListener("click", () =>
   run($("build-result"), async () => {
     appendLog(t(msg("build-log-text-building")));
     const scanMarks = $<HTMLInputElement>("scan-marks").checked;
-    return renderBuild(await buildForms(ports, projectDir!, { scanMarks, reporter }));
+    return renderBuild(await buildForms(await portsReady, projectDir!, { scanMarks, reporter }));
   }),
 );
 
@@ -193,7 +193,7 @@ importButton.addEventListener("click", () =>
     const termDir = await chooseFolder(msg("import-dialog-heading-chooseTermFolder"));
     if (!termDir) return "";
     appendLog(t(msg("import-log-text-reading", { folder: termDir })));
-    return renderImport(await importTerm(ports, {
+    return renderImport(await importTerm(await portsReady, {
       termDir,
       projectDir: projectDir!,
       reporter,

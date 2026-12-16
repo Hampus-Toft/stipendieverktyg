@@ -30,8 +30,8 @@ import { CATALOGS } from "../locales/catalogs";
 import type { AllPorts } from "../kernel/ports";
 import { TauriFileSystem } from "../adapters/tauri/TauriFileSystem";
 import { ReadExcelFileSpreadsheetReader } from "../adapters/read-excel-file/ReadExcelFileSpreadsheetReader";
-import { StandardFontMetrics } from "../adapters/standard-fonts/StandardFontMetrics";
-import { PdfLibFormRenderer } from "../adapters/pdf-lib/PdfLibFormRenderer";
+import { PdfKitTextMetrics } from "../adapters/pdfkit/PdfKitTextMetrics";
+import { PdfKitFormRenderer } from "../adapters/pdfkit/PdfKitFormRenderer";
 import { PdfLibFieldReader } from "../adapters/pdf-lib/PdfLibFieldReader";
 import {
   PdfJsRasterizer,
@@ -50,14 +50,15 @@ import { BrowserImageDecoder, createBrowserCanvas } from "../adapters/browser/Br
 import type { FormFontFiles } from "../adapters/shared/formFonts";
 
 /** Every port, filled with the adapters used in the desktop app. */
-export function createTauriPorts(): AllPorts {
+export async function createTauriPorts(): Promise<AllPorts> {
+  const fonts = await loadTauriFormFonts();
   pdfjs.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
   const getDocument = pdfjs.getDocument as unknown as GetDocument;
   return {
     fs: new TauriFileSystem(),
     spreadsheet: new ReadExcelFileSpreadsheetReader(),
-    metrics: new StandardFontMetrics(),
-    renderer: new PdfLibFormRenderer(),
+    metrics: new PdfKitTextMetrics(fonts),
+    renderer: new PdfKitFormRenderer(fonts),
     hasher: new WebCryptoHasher(),
     clock: new SystemClock(),
     markers: new ArucoQrMarkerEncoder(),
@@ -79,7 +80,6 @@ export function createTauriPorts(): AllPorts {
  * Loads the font files the forms are drawn with (Noto Sans) from the app's own bundle, so no network is needed.
  * @returns One TrueType file per style, for the text measurer and the PDF drawer.
  * @throws If a bundled file cannot be read (a broken installation).
- * @remarks Not used yet: the PDFKit renderer that draws with them comes in #98.
  */
 export async function loadTauriFormFonts(): Promise<FormFontFiles> {
   const read = async (url: string) => {
