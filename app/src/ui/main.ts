@@ -137,7 +137,8 @@ function renderBuild(report: BuildReport): string {
   const warnings = report.warnings.length
     ? `<p><strong>${html(msg("build-main-heading-notes"))}</strong></p><ul>${report.warnings.map((w) => `<li>${html(w)}</li>`).join("")}</ul>`
     : "";
-  return `<p>${html(msg("build-main-text-formsBuilt", { count: report.built.length }))}</p><table>${rows}</table>${warnings}`;
+  const page = report.selfCheckPage ? `<p>${html(msg("build-main-text-selfCheckPage", { folder: report.selfCheckPage }))}</p>` : "";
+  return `<p>${html(msg("build-main-text-formsBuilt", { count: report.built.length }))}</p><table>${rows}</table>${page}${warnings}`;
 }
 
 /** The import result as HTML: one row per applicant with forms and warnings. */

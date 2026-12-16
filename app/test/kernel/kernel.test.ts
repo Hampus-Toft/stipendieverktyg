@@ -59,6 +59,9 @@ const entry = (over: Partial<TemplateEntry> = {}): TemplateEntry => ({
   ...over,
 });
 
+/** The smallest self-check page: just the block the build fills in. */
+const PAGE = '<script type="application/json" id="template-index">{}</script>';
+
 describe("personnummer", () => {
   it("accepts a valid number, and coordination numbers (day + 60)", () => {
     expect(personnummerProblem("198112189876")).toBeNull();
@@ -477,6 +480,7 @@ describe("definitions", () => {
       hasher: new WebCryptoHasher(),
       clock: new FixedClock(new Date(2026, 0, 1)),
       markers: new ArucoQrMarkerEncoder(),
+      selfCheckPage: { files: async () => [{ path: "selfcheck.html", data: new TextEncoder().encode(PAGE) }] },
     };
     const report = await buildForms(ports, "/p");
     expect(report.built.map((b) => [b.formId, b.lang, b.pages])).toEqual([["test", "sv", 1], ["test", "en", 1]]);
@@ -486,6 +490,10 @@ describe("definitions", () => {
     expect(Object.keys(index)).toHaveLength(2);
     expect(index[`test-sv-${report.built[0].hash}`].fields.map((f: { name: string }) => f.name)).toEqual(["namn", "ok"]);
     expect(fs.files.has(`/p/blanketter/test_sv.pdf`)).toBe(true);
+    // the self-check page is written next to the forms, with the new index embedded
+    expect(report.selfCheckPage).toBe("/p/blanketter/sjalvkontroll");
+    const page = await fs.readTextFile("/p/blanketter/sjalvkontroll/index.html");
+    expect(page).toContain(`"test-sv-${report.built[0].hash}"`);
     expect(index[`test-sv-${report.built[0].hash}`].documentKinds).toBeUndefined();
 
     // building again without changes keeps the version codes

@@ -46,7 +46,17 @@ import { ArucoQrMarkerEncoder } from "../adapters/aruco-qrcode/ArucoQrMarkerEnco
 import { OpenCvScanRectifier, loadOpenCvFromPackage } from "../adapters/opencv/OpenCvScanRectifier";
 import { ZxingQrReader } from "../adapters/zxing/ZxingQrReader";
 import { BrowserImageDecoder, createBrowserCanvas } from "../adapters/browser/BrowserImageDecoder";
+import { FetchedSelfCheckPage } from "../adapters/browser/FetchedSelfCheckPage";
 import type { FormFontFiles } from "../adapters/shared/formFonts";
+
+/**
+ * The applicant self-check page, bundled from `dist-selfcheck/` (built first by
+ * `npm run build`): each file's path inside the page's folder and its address in the app.
+ */
+const SELF_CHECK_PAGE: Record<string, string> = Object.fromEntries(
+  Object.entries(import.meta.glob<string>("../../dist-selfcheck/**/*", { query: "?url", import: "default", eager: true }))
+    .map(([path, url]) => [path.replace("../../dist-selfcheck/", ""), url]),
+);
 
 /** Every port, filled with the adapters used in the desktop app. */
 export async function createTauriPorts(): Promise<AllPorts> {
@@ -60,6 +70,7 @@ export async function createTauriPorts(): Promise<AllPorts> {
     hasher: new WebCryptoHasher(),
     clock: new SystemClock(),
     markers: new ArucoQrMarkerEncoder(),
+    selfCheckPage: new FetchedSelfCheckPage(SELF_CHECK_PAGE),
     fieldReader: new PdfLibFieldReader(),
     textInspector: new PdfJsTextInspector(getDocument),
     rasterizer: new PdfJsRasterizer(getDocument, createBrowserCanvas as unknown as CreateCanvas),

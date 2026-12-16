@@ -247,6 +247,13 @@ documentation cannot quietly fall behind the code.
    `mallar/` (the archive).
 6. **Record** the version in `mallar/index.json`. Old versions are never removed, so
    forms already handed out stay readable.
+7. **Write the self-check page** (`selfCheckPage.ts`, `SelfCheckPageSource` port,
+   ADR 0011) into `blanketter/sjalvkontroll/` as `index.html` plus its assets, with
+   that template index embedded, so the published page recognises exactly the
+   published form versions. The desktop app bundles the page from
+   `dist-selfcheck/` (`npm run build` builds it first); the command line reads it
+   from `app/dist-selfcheck/`. Without a built page, the build says so and
+   writes the forms anyway.
 
 ### Previewing one form (`kernel/build/previewForm.ts`)
 
@@ -396,6 +403,7 @@ Pages from several files (one photo per page) are merged per form.
 |---|---|---|
 | `blanketter.json` | The nation's description of every form | the nation, in the app's form designer |
 | `blanketter/*.pdf` | Finished forms to publish | the app |
+| `blanketter/sjalvkontroll/` | The applicant self-check page (ADR 0011), to publish next to the forms | the app |
 | `mallar/index.json` | Template index: where every field of every version is | the app (never edit or delete) |
 | `mallar/<id>-<lang>-<code>.pdf` | Archive copy of every version ever built | the app |
 
@@ -478,6 +486,7 @@ every applicant at once, and a form still looks and reads the same. Types: `app/
 | `QrCodeReader` | decode QR codes | `zxing/ZxingQrReader` | zxing-wasm |
 | `ImageDecoder` | open photo files | `browser/BrowserImageDecoder` (app), `node/NodeImageDecoder` (Node) | web view; @napi-rs/canvas |
 | `Hasher` | SHA-1 fingerprints | `webcrypto/WebCryptoHasher` | Web Crypto (built in) |
+| `SelfCheckPageSource` | the built self-check page's files | `browser/FetchedSelfCheckPage` (app, bundled), `node/NodeSelfCheckPage` (Node, `dist-selfcheck/`) | — |
 | `Clock` | current time | `system/SystemClock` (`SystemClock`, `FixedClock` for tests) | — |
 | `Reporter` | progress messages | small objects in `ui/main.ts`, `scripts/cli.ts` | — |
 
@@ -628,7 +637,9 @@ worker and a style sheet, about 2.7 MB, with the repository's `mallar/index.json
 embedded (`SELFCHECK_INDEX=<path>` embeds another). Asset paths are relative, so
 the folder works from any folder of a web server. It does not work when opened as
 a file (`file://`): browsers block module scripts and workers there. `npm run build`
-builds it too, and `npm run test:ui` checks it.
+builds it first and bundles it into the app, which writes it into each project's
+`blanketter/sjalvkontroll/` with that project's index (section 6); `npm run test:ui`
+checks both.
 
 **Release:** push a version tag (`git tag v0.2.0 && git push origin v0.2.0`). The
 *Release* workflow builds installers for Windows (`.msi`, `.exe`), Mac (`.dmg`,

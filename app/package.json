@@ -9,7 +9,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build && vite build --config vite.selfcheck.config.ts",
+    "build": "tsc --noEmit && vite build --config vite.selfcheck.config.ts && vite build",
     "build:selfcheck": "vite build --config vite.selfcheck.config.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",

@@ -17,10 +17,12 @@
 import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { CATALOGS } from "../locales/catalogs";
 import type { AllPorts, BuildPorts, ImportPorts } from "../kernel/ports";
 import { NodeFileSystem } from "../adapters/node/NodeFileSystem";
 import { NodeImageDecoder } from "../adapters/node/NodeImageDecoder";
+import { NodeSelfCheckPage } from "../adapters/node/NodeSelfCheckPage";
 import { PdfKitTextMetrics } from "../adapters/pdfkit/PdfKitTextMetrics";
 import { PdfKitFormRenderer } from "../adapters/pdfkit/PdfKitFormRenderer";
 import { PdfLibFieldReader } from "../adapters/pdf-lib/PdfLibFieldReader";
@@ -50,6 +52,8 @@ export async function createNodeBuildPorts(): Promise<BuildPorts> {
     hasher: new WebCryptoHasher(),
     clock: new SystemClock(),
     markers: new ArucoQrMarkerEncoder(),
+    // built by `npm run build:selfcheck`; without it the build says the page is missing
+    selfCheckPage: new NodeSelfCheckPage(fileURLToPath(new URL("../../dist-selfcheck", import.meta.url))),
   };
 }
 

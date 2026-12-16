@@ -7,7 +7,7 @@ import { defineConfig, type Plugin } from "vite";
 // `npm run build:selfcheck` writes them to dist-selfcheck/.
 
 /** The template index embedded in the page: the repository's mallar/index.json, or SELFCHECK_INDEX. */
-const INDEX = process.env.SELFCHECK_INDEX ?? resolve(__dirname, "..", "mallar", "index.json");
+const INDEX = process.env.SELFCHECK_INDEX ?? resolve(import.meta.dirname, "..", "mallar", "index.json");
 
 /** Puts the template index into the page's `<script id="template-index">`, escaped so it cannot end the tag. */
 function embedTemplateIndex(): Plugin {
@@ -30,6 +30,6 @@ export default defineConfig({
     emptyOutDir: true,
     // pdf.js and its worker are about 1.3 MB each; the whole page is measured by scripts/selfcheck-smoke.ts.
     chunkSizeWarningLimit: 2000,
-    rollupOptions: { input: resolve(__dirname, "selfcheck.html") },
+    rollupOptions: { input: resolve(import.meta.dirname, "selfcheck.html") },
   },
 });
