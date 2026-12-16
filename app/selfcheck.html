@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="sv">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' blob: data:" />
+    <title data-i18n="selfcheck-page-heading-title">Kontrollera din stipendieansökan</title>
+    <link rel="stylesheet" href="/src/selfcheck/style.css" />
+    <!-- Every known form version (mallar/index.json), filled in when the page is built. -->
+    <script type="application/json" id="template-index">{}</script>
+  </head>
+  <body>
+    <header>
+      <div class="header-row">
+        <h1 data-i18n="selfcheck-page-heading-title"></h1>
+        <label class="language">
+          <span data-i18n="settings-main-label-language"></span>
+          <select id="language">
+            <option value="sv" data-i18n="settings-main-option-swedish"></option>
+            <option value="en" data-i18n="settings-main-option-english"></option>
+          </select>
+        </label>
+      </div>
+      <p data-i18n="selfcheck-page-text-intro"></p>
+    </header>
+
+    <main>
+      <p class="privacy" data-i18n="selfcheck-page-text-privacy"></p>
+      <label class="drop" id="drop">
+        <input type="file" id="files" multiple accept=".pdf,application/pdf,image/*" />
+        <span class="button" data-i18n="selfcheck-page-button-chooseFiles"></span>
+        <span data-i18n="selfcheck-page-text-dropHere"></span>
+      </label>
+      <section id="result" aria-live="polite"></section>
+      <p class="note" data-i18n="selfcheck-page-text-notADecision"></p>
+    </main>
+    <script type="module" src="/src/selfcheck/main.ts"></script>
+  </body>
+</html>

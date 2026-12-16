@@ -9,7 +9,8 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && vite build && vite build --config vite.selfcheck.config.ts",
+    "build:selfcheck": "vite build --config vite.selfcheck.config.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -18,7 +19,7 @@
     "app:dev": "tauri dev",
     "app:build": "tauri build",
     "icons": "tsx scripts/make-icon.ts && tauri icon app-icon.png -o src-tauri/icons",
-    "test:ui": "tsx scripts/ui-smoke.ts"
+    "test:ui": "tsx scripts/ui-smoke.ts && tsx scripts/selfcheck-smoke.ts"
   },
   "dependencies": {
     "@expo-google-fonts/noto-sans": "^0.4.2",
