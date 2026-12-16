@@ -70,7 +70,6 @@ export const WARNING_RESULTS: Readonly<Record<string, WarningForApplicant>> = {
   "import-log-warning-attachmentNotChecked": { result: "couldNotConfirm", text: "selfcheck-page-warning-attachmentNotChecked" },
   "import-log-warning-cannotStraighten": { result: "couldNotConfirm", text: PAPER_FORM },
   "import-log-warning-certifierNotSigned": { result: "couldNotConfirm", text: "selfcheck-page-warning-certifierNotSigned" },
-  "import-log-warning-checkGoranssonSandvikenThesis": { result: "couldNotConfirm", text: "selfcheck-page-warning-checkGoranssonSandvikenThesis" },
   "import-log-warning-filesToReview": { result: "couldNotConfirm", text: "selfcheck-page-warning-filesToReview" },
   "import-log-warning-formFieldsUnreadable": { result: "couldNotConfirm", text: "selfcheck-page-warning-formFieldsUnreadable" },
   "import-log-warning-handwrittenFields": { result: "couldNotConfirm", text: PAPER_FORM },
