@@ -6,7 +6,11 @@
  *   libraries, no Node or Tauri APIs
  * - an adapter imports only the kernel's ports and model, its own library, and
  *   the shared helpers in `adapters/shared`; adapters never import each other
- * - only the composition roots (`src/composition`) pick concrete adapters
+ * - only the composition roots (`src/composition`) pick concrete adapters, and
+ *   there are exactly three: `tauri.ts` (app), `node.ts` (command line, tests)
+ *   and `selfcheck.ts` (the applicant self-check page, ADR 0011)
+ * - the self-check page leaves out the libraries for paper forms and the
+ *   workbook (OpenCV, zxing, ExcelJS), so the page stays small
  *
  * If this test fails, a change has tied the program to a library in a place
  * where it should not be. Move the code behind a port instead.
@@ -78,6 +82,29 @@ describe("architecture", () => {
         if (i.startsWith(".") && area(resolve(dirname(f), i))[0] === "adapters") bad.push(`${relative(SRC, f)} imports ${i}`);
       }
     }
+    expect(bad).toEqual([]);
+  });
+
+  it("has exactly three composition roots", () => {
+    expect(files(join(SRC, "composition")).map((f) => relative(SRC, f).split(sep).join("/")).sort()).toEqual([
+      "composition/node.ts",
+      "composition/selfcheck.ts",
+      "composition/tauri.ts",
+    ]);
+  });
+
+  it("keeps paper-form and workbook libraries out of the self-check page", () => {
+    const left = [
+      "opencv",
+      "zxing",
+      "exceljs",
+      "aruco-qrcode",
+    ];
+    const root = join(SRC, "composition", "selfcheck.ts");
+    const bad = imports(root).filter((i) => {
+      const target = i.startsWith(".") ? area(resolve(dirname(root), i)) : [];
+      return left.some((l) => i.includes(l)) || (target[0] === "adapters" && left.includes(target[1]));
+    });
     expect(bad).toEqual([]);
   });
 });

@@ -7,7 +7,14 @@
  * **To evaluate a replacement library:** add one line here with the new adapter.
  */
 import { createRequire } from "node:module";
-import { readFile } from "node:fs/promises";
+import {
+  mkdir,
+  mkdtemp,
+  readFile,
+  writeFile,
+} from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
 import type { GrayImage } from "../../src/kernel/ports";
 import { createNodeImportPorts, loadNodeFormFonts } from "../../src/composition/node";
 import { ReadExcelFileSpreadsheetReader } from "../../src/adapters/read-excel-file/ReadExcelFileSpreadsheetReader";
@@ -21,7 +28,10 @@ import { OpenCvScanRectifier } from "../../src/adapters/opencv/OpenCvScanRectifi
 import { loadOpenCvWithRequire } from "../../src/adapters/opencv/nodeLoader";
 import { ZxingQrReader } from "../../src/adapters/zxing/ZxingQrReader";
 import { NodeImageDecoder } from "../../src/adapters/node/NodeImageDecoder";
+import { NodeFileSystem } from "../../src/adapters/node/NodeFileSystem";
+import { BrowserFileListFileSystem, ROOT } from "../../src/adapters/browser/BrowserFileListFileSystem";
 import {
+  fileSystemReadContract,
   imageDecoderContract,
   pdfFormFieldReaderContract,
   pdfFormRendererContract,
@@ -40,6 +50,25 @@ const fonts = await loadNodeFormFonts();
 const encoder = new ArucoQrMarkerEncoder();
 const require = createRequire(import.meta.url);
 const zxingWasm = await readFile(require.resolve("zxing-wasm/reader/zxing_reader.wasm"));
+
+/** A temporary folder holding the seed files, read with Node's `fs`. */
+async function nodeFolder(files: Record<string, Uint8Array>) {
+  const root = await mkdtemp(join(tmpdir(), "fs-contract-"));
+  for (const [rel, bytes] of Object.entries(files)) {
+    await mkdir(dirname(join(root, rel)), { recursive: true });
+    await writeFile(join(root, rel), bytes);
+  }
+  return { fs: new NodeFileSystem(), root };
+}
+
+/** The seed files as a browser would hand over a dropped folder. */
+async function droppedFiles(files: Record<string, Uint8Array>) {
+  const list = Object.entries(files).map(([rel, bytes]) => {
+    const file = new File([bytes.slice()], rel.split("/").pop()!);
+    return Object.assign(file, { webkitRelativePath: rel });
+  });
+  return { fs: new BrowserFileListFileSystem(list), root: ROOT };
+}
 
 async function encodePng(img: GrayImage): Promise<Uint8Array> {
   const { createCanvas } = await import("@napi-rs/canvas");
@@ -67,3 +96,5 @@ reviewWorkbookStoreContract("ExcelJS", () => new ExcelJsReviewWorkbookStore());
 qrContract("zxing-wasm", () => new ZxingQrReader({ wasmBinary: zxingWasm.buffer.slice(zxingWasm.byteOffset, zxingWasm.byteOffset + zxingWasm.byteLength) as ArrayBuffer }), encoder);
 scanRectifierContract("OpenCV.js", () => new OpenCvScanRectifier(loadOpenCvWithRequire), encoder);
 imageDecoderContract("@napi-rs/canvas", () => new NodeImageDecoder(), encodePng);
+fileSystemReadContract("Node fs", nodeFolder);
+fileSystemReadContract("browser FileList", droppedFiles);

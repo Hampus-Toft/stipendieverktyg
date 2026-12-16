@@ -11,8 +11,9 @@
  * **What you will find here:** the {@link FileSystem} interface and the
  * {@link DirEntry} type for folder listings.
  *
- * **Implemented by:** `adapters/tauri/TauriFileSystem.ts` (desktop app) and
- * `adapters/node/NodeFileSystem.ts` (command line and tests).
+ * **Implemented by:** `adapters/tauri/TauriFileSystem.ts` (desktop app),
+ * `adapters/node/NodeFileSystem.ts` (command line and tests) and
+ * `adapters/browser/BrowserFileListFileSystem.ts` (self-check page; read-only).
  *
  * @packageDocumentation
  */
