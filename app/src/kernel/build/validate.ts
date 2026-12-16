@@ -11,7 +11,8 @@
  * column name in Excel.
  *
  * **What you will find here:** the row-type lists ({@link FIELD_TYPES},
- * {@link ROW_TYPES}, {@link TYPES}) and {@link validateForm}.
+ * {@link ROW_TYPES}, {@link TYPES}), {@link validateForm} and
+ * {@link validateRequirements}.
  *
  * **Row types** (column `typ`):
  * - fields on one row: `fält` (text), `siffror` (one digit per box), `datum`,
@@ -24,7 +25,8 @@
  *
  * @packageDocumentation
  */
-import type { FormDef, Row } from "./definitions";
+import type { Definitions, FormDef, Row } from "./definitions";
+import { DOC_TYPES } from "../import/classify";
 import { msg, type Message } from "../i18n/messages";
 import {
   isNumberText,
@@ -140,6 +142,27 @@ export function validateForm(form: FormDef, stip: Row[]): Message[] {
   if (hasWitnessRow && !nW) errs.push(msg("build-dialog-error-witnessCountZero", { form: fid }));
   for (const s of stip) {
     if (!KEY_RE.test(s.nyckel)) errs.push(msg("build-dialog-error-invalidKey", { where: rowRef("Stipendier", s._rad), key: s.nyckel }));
+  }
+  return errs;
+}
+
+/**
+ * Checks that every `kräver` column names something an applicant can send: a
+ * kind on the "Dokumenttyper" sheet, or one of the forms being built. A typo
+ * must stop the build, or the requirement would silently be lost (ADR 0012, rule 4).
+ *
+ * @param defs - The definitions.
+ * @returns One message per unknown name, naming the sheet and row; empty when all is well.
+ * @remarks Without a "Dokumenttyper" sheet the importer uses the kinds in code
+ *   (`DOC_TYPES`), so those are the known kinds then.
+ */
+export function validateRequirements(defs: Definitions): Message[] {
+  const known = new Set([...(defs.kinds?.map((k) => k.key) ?? DOC_TYPES.map(([key]) => key)), ...defs.forms.map((f) => f.id)]);
+  const errs: Message[] = [];
+  for (const f of defs.forms) {
+    for (const kind of split(f.meta["kräver"])) {
+      if (!known.has(kind)) errs.push(msg("build-dialog-error-unknownDocumentKind", { where: rowRef("Blanketter", f.meta._rad), kind }));
+    }
   }
   return errs;
 }

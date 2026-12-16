@@ -17,6 +17,7 @@
   "build-dialog-error-pdfBusy": "{file} is open in another program. Close it and try again.",
   "build-dialog-error-sheetMissing": "The sheet '{sheet}' is missing from {file}",
   "build-dialog-error-typeNeedsKey": "{where}: the type '{type}' needs a key",
+  "build-dialog-error-unknownDocumentKind": "{where}: kräver names '{kind}', which is neither on the sheet Dokumenttyper nor a form. Check the spelling, or add the kind to Dokumenttyper.",
   "build-dialog-error-unknownPlaceholder": "{where}: unknown placeholder {{name}} (not on the sheet Gemensamt)",
   "build-dialog-error-unknownType": "{where}: unknown type '{type}'",
   "build-dialog-error-widthsColumnsMismatch": "{where}: {widths} widths but {columns} columns",

@@ -216,7 +216,10 @@ documentation cannot quietly fall behind the code.
    form definitions (`definitions.ts`).
 2. **Check every row** (`validate.ts`). All mistakes are listed together with
    sheet and row number, such as *"ansokan rad 14: okänd typ 'fätl'"*, and
-   nothing is written until the workbook is correct.
+   nothing is written until the workbook is correct. Every name in a `kräver`
+   column must be a kind on the *Dokumenttyper* sheet (or, without that sheet,
+   a kind in `DOC_TYPES`) or a form id, so a typo cannot silently drop a
+   requirement (ADR 0012, rule 4).
 3. **Lay out** each form in each language (`layoutEngine.ts`). This is our own code:
    it decides where every label, field and line goes, wraps long texts, starts new
    pages, and draws the footer and the scan marks. The result is plain data

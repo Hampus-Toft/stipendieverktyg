@@ -17,6 +17,7 @@
   "build-dialog-error-pdfBusy": "{file} är öppen i ett annat program. Stäng den och försök igen.",
   "build-dialog-error-sheetMissing": "Fliken '{sheet}' saknas i {file}",
   "build-dialog-error-typeNeedsKey": "{where}: typen '{type}' behöver en nyckel",
+  "build-dialog-error-unknownDocumentKind": "{where}: kräver nämner '{kind}', som varken finns på fliken Dokumenttyper eller är en blankett. Kontrollera stavningen, eller lägg till dokumenttypen på Dokumenttyper.",
   "build-dialog-error-unknownPlaceholder": "{where}: okänd platshållare {{name}} (finns inte på fliken Gemensamt)",
   "build-dialog-error-unknownType": "{where}: okänd typ '{type}'",
   "build-dialog-error-widthsColumnsMismatch": "{where}: {widths} bredder men {columns} kolumner",
