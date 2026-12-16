@@ -43,24 +43,23 @@ export function textMetricsContract(name: string, make: () => TextMetrics, drawn
       ["AVATAR Tower, Wave", "regular"],
     ];
     it("measures text exactly as wide as the renderer draws it, kerning included", async () => {
-      const layout: LayoutDocument = {
+      const items = samples.map(([text, font], i) => ({
+        kind: "text" as const,
+        x: 50,
+        y: 800 - i * 30,
+        text,
+        font,
+        size: 10,
+        color: { r: 0, g: 0, b: 0 },
+        align: "left" as const,
+        role: { type: "paragraph" as const },
+      }));
+      const layout = {
         title: "Metrics",
+        lang: "en",
         width: 595.28,
         height: 841.89,
-        pages: [
-          {
-            items: samples.map(([text, font], i) => ({
-              kind: "text" as const,
-              x: 50,
-              y: 800 - i * 30,
-              text,
-              font,
-              size: 10,
-              color: { r: 0, g: 0, b: 0 },
-              align: "left" as const,
-            })),
-          },
-        ],
+        pages: [{ items }],
       };
       const doc = await drawnWith.text.open(await drawnWith.renderer.render(layout));
       const runs = await doc.textRuns(0);
