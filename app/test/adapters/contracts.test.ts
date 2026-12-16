@@ -9,10 +9,10 @@
 import { createRequire } from "node:module";
 import { readFile } from "node:fs/promises";
 import type { GrayImage } from "../../src/kernel/ports";
-import { createNodeImportPorts } from "../../src/composition/node";
-import { StandardFontMetrics } from "../../src/adapters/standard-fonts/StandardFontMetrics";
+import { createNodeImportPorts, loadNodeFormFonts } from "../../src/composition/node";
 import { ReadExcelFileSpreadsheetReader } from "../../src/adapters/read-excel-file/ReadExcelFileSpreadsheetReader";
-import { PdfLibFormRenderer } from "../../src/adapters/pdf-lib/PdfLibFormRenderer";
+import { PdfKitFormRenderer } from "../../src/adapters/pdfkit/PdfKitFormRenderer";
+import { PdfKitTextMetrics } from "../../src/adapters/pdfkit/PdfKitTextMetrics";
 import { PdfLibFieldReader } from "../../src/adapters/pdf-lib/PdfLibFieldReader";
 import { PkijsSignatureInspector } from "../../src/adapters/pkijs/PkijsSignatureInspector";
 import { ExcelJsReviewWorkbookStore } from "../../src/adapters/exceljs/ExcelJsReviewWorkbookStore";
@@ -36,6 +36,7 @@ import {
 } from "../contracts/contracts";
 
 const node = await createNodeImportPorts();
+const fonts = await loadNodeFormFonts();
 const encoder = new ArucoQrMarkerEncoder();
 const require = createRequire(import.meta.url);
 const zxingWasm = await readFile(require.resolve("zxing-wasm/reader/zxing_reader.wasm"));
@@ -55,12 +56,12 @@ async function encodePng(img: GrayImage): Promise<Uint8Array> {
   return new Uint8Array(await c.encode("png"));
 }
 
-textMetricsContract("standard-fonts", () => new StandardFontMetrics(), { renderer: new PdfLibFormRenderer(), text: node.textInspector });
+textMetricsContract("pdfkit", () => new PdfKitTextMetrics(fonts), { renderer: new PdfKitFormRenderer(fonts), text: node.textInspector });
 spreadsheetReaderContract("read-excel-file", () => new ReadExcelFileSpreadsheetReader());
-pdfFormRendererContract("pdf-lib", () => new PdfLibFormRenderer(), { fields: new PdfLibFieldReader(), text: node.textInspector });
+pdfFormRendererContract("pdfkit", () => new PdfKitFormRenderer(fonts), { fields: new PdfLibFieldReader(), text: node.textInspector });
 pdfFormFieldReaderContract("pdf-lib", () => new PdfLibFieldReader());
 pdfTextInspectorContract("pdf.js", () => node.textInspector);
-pdfPageRasterizerContract("pdf.js + @napi-rs/canvas", () => node.rasterizer, new PdfLibFormRenderer());
+pdfPageRasterizerContract("pdf.js + @napi-rs/canvas", () => node.rasterizer, new PdfKitFormRenderer(fonts));
 signatureInspectorContract("PKI.js", () => new PkijsSignatureInspector());
 reviewWorkbookStoreContract("ExcelJS", () => new ExcelJsReviewWorkbookStore());
 qrContract("zxing-wasm", () => new ZxingQrReader({ wasmBinary: zxingWasm.buffer.slice(zxingWasm.byteOffset, zxingWasm.byteOffset + zxingWasm.byteLength) as ArrayBuffer }), encoder);

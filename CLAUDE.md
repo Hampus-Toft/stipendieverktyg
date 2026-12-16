@@ -120,8 +120,10 @@ replaced by rewriting one adapter.
   the review workbook.
 - **pdf.js drops text outside the page box.** The text adapter reads from a copy
   with enlarged boxes (`withEnlargedPageBoxes`), needed for overflowing text in flattened fields.
-- **pdf-lib's `widthOfTextAtSize` applies kerning** that its drawing does not.
-  Measure with `@pdf-lib/standard-fonts` glyph widths (`StandardFontMetrics`).
+- **PDFKit's form helpers write no appearances and no `MaxLen`.** The PDFKit
+  renderer writes field dictionaries and appearances itself. Keep `font: null`
+  (the browser build has no Helvetica) and the `CIDSet` workaround (veraPDF
+  rejects it). Measure text with `PdfKitTextMetrics` (same font, same call as drawing).
 - **OpenCV.js module is a thenable.** Never `await import("@techstark/opencv-js")`
   or return the module from an async function. Use `opencvModule.ts` (app) or
   `nodeLoader.ts` (Node); loaders return `{ cv }`.

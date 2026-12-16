@@ -14,6 +14,7 @@ import { parseDefinitions } from "../../src/kernel/build/definitions";
 import { FormLayout, PAGE_H, PAGE_W } from "../../src/kernel/build/layoutEngine";
 import { validateForm } from "../../src/kernel/build/validate";
 import type { LayoutItem } from "../../src/kernel/model/layout";
+import type { TextMetrics } from "../../src/kernel/ports";
 import {
   MARKER_SIZE,
   MM,
@@ -37,7 +38,7 @@ const grow = (b: Box, d: number): Box => ({
 const WORST_PRINTER_MARGIN = 6.35 * MM;
 
 async function allLayouts() {
-  const ports = createNodeBuildPorts();
+  const ports = await createNodeBuildPorts();
   const bytes = new Uint8Array(await readFile(join(__dirname, "..", "fixtures", "blankettdefinitioner.xlsx")));
   const defs = parseDefinitions(await ports.spreadsheet.readSheets(bytes));
   defs.forms.forEach((f) => expect(validateForm(f, defs.stip)).toEqual([]));
@@ -49,7 +50,7 @@ async function allLayouts() {
   );
 }
 
-function itemBox(it: LayoutItem, metrics: ReturnType<typeof createNodeBuildPorts>["metrics"]): Box | null {
+function itemBox(it: LayoutItem, metrics: TextMetrics): Box | null {
   switch (it.kind) {
     case "text": {
       const w = metrics.widthOf(it.text, it.font, it.size);
@@ -107,7 +108,7 @@ describe("scan marks", () => {
   });
 
   it("never overlap form content, including a white quiet zone around each mark", async () => {
-    const metrics = createNodeBuildPorts().metrics;
+    const metrics = (await createNodeBuildPorts()).metrics;
     const marks: Box[] = [
       ...markerPlacements(0, PAGE_W, PAGE_H).map((m) => grow({
         x0: m.x,
