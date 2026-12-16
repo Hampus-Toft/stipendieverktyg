@@ -182,6 +182,7 @@ stipendieverktyg/                   the repository
 │  │  │  ├─ project/                folder/file names; the "create project" use case
 │  │  │  ├─ build/                  the "build forms" use case and its rules
 │  │  │  ├─ import/                 the "import applications" use case and its rules
+│  │  │  ├─ selfcheck/              what the applicant self-check page makes of each import warning (ADR 0011)
 │  │  │  ├─ i18n/                   messages (key + values) and translate(); no texts of its own (ADR 0004)
 │  │  │  └─ util/                   small path and picture helpers
 │  │  ├─ adapters/<library>/        one folder per library (+ shared/ for helpers several adapters share)
@@ -251,7 +252,12 @@ flowchart LR
 1. **Inspect each file** (`inspectFile.ts`):
    - **What is it?** (`classify.ts`) Our own forms are recognised by the code in
      their footer. Attachments are recognised by keywords (for example "Ladok",
-     "Resultatintyg"). Anything else is listed for a person to look at.
+     "Resultatintyg"), taken from the document kinds stored with the most
+     recently built form version (the *Dokumenttyper* sheet, ADR 0012); an index
+     built before that sheet existed falls back to `DOC_TYPES` in the code. Kinds
+     that need not be a PDF are never recognised. Old paper versions of our own
+     forms are recognised by keywords in the code. Anything else is listed for a
+     person to look at.
    - **Signatures** (`SignatureInspector` port, PKI.js; judged by `signatures.ts`).
    - **Answers** (`readFields.ts`), in one of three ways:
      - *still fillable*: read the stored values
@@ -326,6 +332,7 @@ Pages from several files (one photo per page) are merged per form.
 | **Blanketter** | form | `id` (also the name of its sheet), `med` (include? ja/nej), `titel_svenska`, `titel_english`, `filnamn_svenska`, `filnamn_english`, `vittnen` (witnesses), `intygare` (certifiers), `kräver` (required attachments, `;`-separated), `etikettbredd` (label width) |
 | **Gemensamt** | shared text | `nyckel`, `svenska`, `english`. Use anywhere as `{nyckel}`. |
 | **Stipendier** | scholarship | `nyckel`, `svenska`, `english` |
+| **Dokumenttyper** (optional) | kind of document an applicant attaches | `nyckel` (used in `kräver`), `svenska`, `english`, `nyckelord` (keywords, `;`-separated; any of them in a PDF's text identifies the kind), `pdf` (checkbox; empty counts as ticked; unticked means any file format, never checked by the app) |
 | *one per form* | line on the form | `typ`, `nyckel` (field name: a–z, 0–9, _), `svenska`, `english`, `val_svenska`/`val_english` (choices, `;`-separated), `delnycklar` (sub-field names), `bredd`, `rader`, `kolumner`, `max_tecken`, `samma_rad` (same line as previous), `hjälp_svenska`/`hjälp_english` (help text) |
 
 Row types are listed in `app/src/kernel/build/validate.ts`. The workbook's own
@@ -336,8 +343,11 @@ Row types are listed in `app/src/kernel/build/validate.ts`. The workbook's own
 Keyed by `<id>-<lang>-<code>` (for example `ansokan-sv-848631`). Each entry holds the
 title, required witnesses and attachments, build time, every field's page and
 rectangle (`[left, bottom, right, top]` in PDF points from the bottom-left), the
-labels of choose-one groups, and, for versions with scan marks, every marker's
-corners. Types: `app/src/kernel/model/template.ts`.
+labels of choose-one groups, for versions with scan marks every marker's
+corners, and, when the definitions have a *Dokumenttyper* sheet, the document
+kinds (`documentKinds`). The version code depends only on the layout, so
+building again with new document kinds updates the entry of an unchanged
+version in place. Types: `app/src/kernel/model/template.ts`.
 
 ### Codes printed on the forms
 
@@ -531,8 +541,8 @@ cancels the older run, to save Actions minutes (issue #78).
 |---|---|
 | change texts, add a question, add a form | `blankettdefinitioner.xlsx` only, then *Bygg blanketter* |
 | add a new kind of row to the workbook | `kernel/build/validate.ts` (allow it) and `kernel/build/layoutEngine.ts` (lay it out). This changes no existing version code unless existing rows move. |
-| recognise a new kind of attachment | `DOC_TYPES` in `kernel/import/classify.ts` |
-| add a check on answers | `kernel/import/inspectFile.ts` (`typedValueWarnings`, `tickWarnings`) or `kernel/import/checks.ts` |
+| recognise a new kind of attachment | a row on the *Dokumenttyper* sheet of `blankettdefinitioner.xlsx`, then *Bygg blanketter* (`DOC_TYPES` in `kernel/import/classify.ts` is only the fallback for older indexes) |
+| add a check on answers | `kernel/import/inspectFile.ts` (`typedValueWarnings`, `tickWarnings`) or `kernel/import/checks.ts`; give its warning a row in `kernel/selfcheck/warningResults.ts` (*problem* only if it is certain) and an applicant text `selfcheck-page-warning-*` |
 | change the review workbook's columns or colours | `kernel/import/reviewBook.ts`; colours in the ExcelJS adapter |
 | change the scan marks | `kernel/model/scanMarks.ts`; run `test/kernel/scanMarks.test.ts` and the paper end-to-end test |
 | change the app window | `app/index.html`, `src/ui/main.ts`, `src/ui/style.css` |

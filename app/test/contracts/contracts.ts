@@ -62,6 +62,9 @@ export function spreadsheetReaderContract(name: string, make: () => SpreadsheetR
       expect(ansokan[head.indexOf("etikettbredd")]).toBe("150");
       expect(ansokan[head.indexOf("vittnen")]).toBe("2");
       expect(ansokan[head.indexOf("titel_svenska")]).toBe("Ansökan nationsstipendium");
+      // an Excel checkbox (a yes/no cell) reads as text the kernel understands
+      const kinds = sheets.find((s) => s.name === "Dokumenttyper")!;
+      expect(kinds.rows[1][kinds.rows[0].indexOf("pdf")]).toBe("True");
       for (const s of sheets) for (const r of s.rows) for (const c of r) expect(typeof c).toBe("string");
     });
   });
