@@ -14,17 +14,23 @@ import { checkRoles, personnummerProblem, samePerson } from "../../src/kernel/im
 import { signatureStatus } from "../../src/kernel/import/signatures";
 import { msg, translator } from "../../src/kernel/i18n/messages";
 import { CATALOGS } from "../../src/locales/catalogs";
-import { classifyPdfText, KIND_SCANNED } from "../../src/kernel/import/classify";
+import {
+  attachmentKeywords,
+  classifyPdfText,
+  DOC_TYPES,
+  KIND_OTHER,
+  KIND_SCANNED,
+} from "../../src/kernel/import/classify";
 import { inkRatio, readLiveValues, textInRect } from "../../src/kernel/import/readFields";
 import { geometryHash, roundCoordinate } from "../../src/kernel/build/versionHash";
 import { wrapText } from "../../src/kernel/build/wrap";
 import { fillText, safeFileName, split } from "../../src/kernel/build/texts";
-import { parseDefinitions } from "../../src/kernel/build/definitions";
+import { parseDefinitions, parseDocumentKinds } from "../../src/kernel/build/definitions";
 import { validateForm } from "../../src/kernel/build/validate";
 import { buildForms } from "../../src/kernel/build/buildForms";
 import { joinPath, parentPath, baseName } from "../../src/kernel/util/path";
 import { parseQrPayload, qrPayload } from "../../src/kernel/model/scanMarks";
-import type { TemplateEntry } from "../../src/kernel/model/template";
+import type { DocumentKind, TemplateEntry } from "../../src/kernel/model/template";
 import { FixedClock } from "../../src/adapters/system/SystemClock";
 import { WebCryptoHasher } from "../../src/adapters/webcrypto/WebCryptoHasher";
 import { ArucoQrMarkerEncoder } from "../../src/adapters/aruco-qrcode/ArucoQrMarkerEncoder";
@@ -108,6 +114,40 @@ describe("reading values", () => {
     expect(classifyPdfText("GH-blankett ansokan-sv-123456", "", index).note?.key).toBe("import-log-warning-unknownFormVersion");
     expect(classifyPdfText("", "Utdrag ur Ladok Resultatintyg", index).kind).toBe("ladok_intyg");
     expect(classifyPdfText("", "   ", index).kind).toBe(KIND_SCANNED);
+  });
+  it("recognises attachments by the document kinds of the newest form version (ADR 0012)", () => {
+    const kind = (key: string, keywords: string[], pdf = true): DocumentKind => ({
+      key,
+      sv: key,
+      en: key,
+      keywords,
+      pdf,
+    });
+    const old = entry({ byggd: "2026-01-01 10:00" });
+    const before = entry({ hash: "111111", byggd: "2026-02-01 10:00", documentKinds: [kind("ladok_intyg", ["Ladok"])] });
+    const newest = entry({
+      hash: "222222",
+      byggd: "2026-03-01 10:00",
+      documentKinds: [
+        kind("ladok_intyg", ["Ladok"]),
+        kind("medlemsintyg", ["Medlemsbevis"]),
+        kind("app_screenshot", ["Medlem"], false),
+      ],
+    });
+    const index = { "ansokan-sv-111111": before, "ansokan-sv-222222": newest, "ansokan-sv-abcdef": old };
+    expect(attachmentKeywords(index)).toEqual([["ladok_intyg", ["Ladok"]], ["medlemsintyg", ["Medlemsbevis"]]]);
+    expect(classifyPdfText("", "Medlemsbevis Gästrike-Hälsinge nation", index).kind).toBe("medlemsintyg");
+    // a kind that need not be a PDF is never recognised by keywords
+    expect(classifyPdfText("", "Medlem sedan 2024", index).kind).toBe(KIND_OTHER);
+    // kinds no longer on the sheet are not recognised
+    expect(classifyPdfText("", "Skatteverket Personbevis", index).kind).toBe(KIND_OTHER);
+    // old paper versions of our forms stay in code
+    expect(classifyPdfText("", "BEVAKNINGSBLANKETT", index).note?.key).toBe("import-log-warning-oldForm");
+  });
+  it("falls back to the list in code when no form version lists document kinds", () => {
+    const index = { "ansokan-sv-abcdef": entry() };
+    expect(attachmentKeywords(index)).toBe(DOC_TYPES);
+    expect(classifyPdfText("", "Skatteverket Personbevis", index).kind).toBe("personbevis");
   });
   it("maps live button states to labels", () => {
     const e = entry({ radio_labels: { termin: { ht: "HT", vt: "VT" } } });
@@ -247,6 +287,65 @@ describe("definitions", () => {
       ],
     },
   ];
+  it("reads document kinds from the Dokumenttyper sheet", () => {
+    const kinds = parseDocumentKinds({
+      name: "Dokumenttyper",
+      rows: [
+        [
+          "nyckel",
+          "svenska",
+          "english",
+          "nyckelord",
+          "pdf",
+        ],
+        [
+          "personbevis",
+          "Personbevis",
+          "Personal certificate",
+          "Personbevis; Skatteverket;",
+          "True",
+        ],
+        [
+          "medlemskap",
+          "Medlemskap",
+          "",
+          "",
+          "False",
+        ],
+        [
+          "betyg",
+          "",
+          "",
+          "Slutbetyg",
+          "",
+        ],
+      ],
+    });
+    expect(kinds).toEqual([
+      {
+        key: "personbevis",
+        sv: "Personbevis",
+        en: "Personal certificate",
+        keywords: ["Personbevis", "Skatteverket"],
+        pdf: true,
+      },
+      {
+        key: "medlemskap",
+        sv: "Medlemskap",
+        en: "Medlemskap",
+        keywords: [],
+        pdf: false,
+      },
+      {
+        key: "betyg",
+        sv: "betyg",
+        en: "betyg",
+        keywords: ["Slutbetyg"],
+        pdf: true,
+      },
+    ]);
+    expect(parseDefinitions(sheets([])).kinds).toBeUndefined();
+  });
   it("reports every problem with sheet and row", () => {
     const defs = parseDefinitions(sheets([
       [
@@ -318,9 +417,39 @@ describe("definitions", () => {
     expect(Object.keys(index)).toHaveLength(2);
     expect(index[`test-sv-${report.built[0].hash}`].fields.map((f: { name: string }) => f.name)).toEqual(["namn", "ok"]);
     expect(fs.files.has(`/p/blanketter/test_sv.pdf`)).toBe(true);
+    expect(index[`test-sv-${report.built[0].hash}`].documentKinds).toBeUndefined();
 
     // building again without changes keeps the version codes
     const again = await buildForms(ports, "/p");
     expect(again.built.map((b) => b.hash)).toEqual(report.built.map((b) => b.hash));
+
+    // with a Dokumenttyper sheet, each version records the kinds; the version code stays the same
+    const withKinds = sheets([
+      [
+        "fält",
+        "namn",
+        "Namn",
+        "Name",
+      ],
+      [
+        "kryss",
+        "ok",
+        "OK",
+        "",
+      ],
+    ]);
+    withKinds.push({ name: "Dokumenttyper", rows: [["nyckel", "nyckelord"], ["personbevis", "Skatteverket"]] });
+    const third = await buildForms({ ...ports, spreadsheet: { readSheets: async () => withKinds } }, "/p");
+    expect(third.built.map((b) => b.hash)).toEqual(report.built.map((b) => b.hash));
+    const updated = JSON.parse(await fs.readTextFile("/p/mallar/index.json"));
+    expect(updated[`test-en-${report.built[1].hash}`].documentKinds).toEqual([
+      {
+        key: "personbevis",
+        sv: "personbevis",
+        en: "personbevis",
+        keywords: ["Skatteverket"],
+        pdf: true,
+      },
+    ]);
   });
 });

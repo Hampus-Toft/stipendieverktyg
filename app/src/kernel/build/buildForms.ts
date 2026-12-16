@@ -162,6 +162,7 @@ export async function buildForms(ports: BuildPorts, projectDir: string, opts: Bu
         fields: final.fields,
         radio_labels: final.radioLabels,
       };
+      if (defs.kinds) entry.documentKinds = defs.kinds;
       if (scanMarks) {
         entry.scan = {
           dictionary: MARKER_DICTIONARY,
