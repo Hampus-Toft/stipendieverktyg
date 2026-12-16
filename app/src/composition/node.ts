@@ -22,8 +22,8 @@ import type { AllPorts, BuildPorts, ImportPorts } from "../kernel/ports";
 import { NodeFileSystem } from "../adapters/node/NodeFileSystem";
 import { NodeImageDecoder } from "../adapters/node/NodeImageDecoder";
 import { ReadExcelFileSpreadsheetReader } from "../adapters/read-excel-file/ReadExcelFileSpreadsheetReader";
-import { StandardFontMetrics } from "../adapters/standard-fonts/StandardFontMetrics";
-import { PdfLibFormRenderer } from "../adapters/pdf-lib/PdfLibFormRenderer";
+import { PdfKitTextMetrics } from "../adapters/pdfkit/PdfKitTextMetrics";
+import { PdfKitFormRenderer } from "../adapters/pdfkit/PdfKitFormRenderer";
 import { PdfLibFieldReader } from "../adapters/pdf-lib/PdfLibFieldReader";
 import {
   PdfJsRasterizer,
@@ -41,13 +41,14 @@ import { loadOpenCvWithRequire } from "../adapters/opencv/nodeLoader";
 import { ZxingQrReader } from "../adapters/zxing/ZxingQrReader";
 import { FORM_FONT_FILES, type FormFontFiles } from "../adapters/shared/formFonts";
 
-/** The ports for building forms. Quick to create (no large libraries are loaded). */
-export function createNodeBuildPorts(): BuildPorts {
+/** The ports for building forms. Quick to create: reads the form fonts, loads no large libraries. */
+export async function createNodeBuildPorts(): Promise<BuildPorts> {
+  const fonts = await loadNodeFormFonts();
   return {
     fs: new NodeFileSystem(),
     spreadsheet: new ReadExcelFileSpreadsheetReader(),
-    metrics: new StandardFontMetrics(),
-    renderer: new PdfLibFormRenderer(),
+    metrics: new PdfKitTextMetrics(fonts),
+    renderer: new PdfKitFormRenderer(fonts),
     hasher: new WebCryptoHasher(),
     clock: new SystemClock(),
     markers: new ArucoQrMarkerEncoder(),
@@ -82,13 +83,12 @@ export async function createNodeImportPorts(): Promise<ImportPorts> {
 
 /** Every port. */
 export async function createNodePorts(): Promise<AllPorts> {
-  return { ...createNodeBuildPorts(), ...(await createNodeImportPorts()) };
+  return { ...(await createNodeBuildPorts()), ...(await createNodeImportPorts()) };
 }
 
 /**
  * Reads the font files the forms are drawn with (Noto Sans) from `node_modules`.
  * @returns One TrueType file per style, for the text measurer and the PDF drawer.
- * @remarks Not used yet: the PDFKit renderer that draws with them comes in #98.
  */
 export async function loadNodeFormFonts(): Promise<FormFontFiles> {
   const require = createRequire(import.meta.url);

@@ -11,7 +11,8 @@
  *
  * **What you will find here:** the {@link PdfFormRenderer} interface.
  *
- * **Implemented by:** `adapters/pdf-lib/PdfLibFormRenderer.ts` (pdf-lib).
+ * **Implemented by:** `adapters/pdfkit/PdfKitFormRenderer.ts` (PDFKit), which
+ * writes tagged PDF/UA-1 files (ADR 0013).
  *
  * @packageDocumentation
  */

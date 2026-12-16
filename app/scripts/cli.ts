@@ -47,10 +47,10 @@ async function main() {
   const [cmd, target, ...rest] = process.argv.slice(2);
   if (cmd === "create" && target) {
     const template = new Uint8Array(await readFile(join(import.meta.dirname, "..", "resources", "blankettdefinitioner.xlsx")));
-    console.log(t(msg("project-cli-text-created", { file: await createProject(createNodeBuildPorts().fs, target, template) })));
+    console.log(t(msg("project-cli-text-created", { file: await createProject((await createNodeBuildPorts()).fs, target, template) })));
   } else if (cmd === "build" && target) {
     console.log(t(msg("build-cli-heading-builtForms")));
-    await buildForms(createNodeBuildPorts(), target, { reporter, scanMarks: !rest.includes("--no-scan-marks") });
+    await buildForms(await createNodeBuildPorts(), target, { reporter, scanMarks: !rest.includes("--no-scan-marks") });
   } else if (cmd === "import" && target) {
     const { importTerm } = await import("../src/kernel/import/importTerm");
     const i = rest.indexOf("--templates");

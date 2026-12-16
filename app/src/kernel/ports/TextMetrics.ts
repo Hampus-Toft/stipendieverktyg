@@ -11,8 +11,8 @@
  *
  * **What you will find here:** the {@link TextMetrics} interface.
  *
- * **Implemented by:** `adapters/standard-fonts/StandardFontMetrics.ts`
- * (the Helvetica font family that every PDF reader has built in).
+ * **Implemented by:** `adapters/pdfkit/PdfKitTextMetrics.ts` (the embedded
+ * Noto Sans font, measured with PDFKit).
  *
  * @packageDocumentation
  */
@@ -23,9 +23,9 @@ import type { FontStyle } from "../model/layout";
  *
  * @remarks
  * Must agree exactly with the font that `PdfFormRenderer` draws with, otherwise
- * boxes and labels end up overlapping. Widths are measured *without kerning*
- * (small spacing adjustments between letter pairs), because the renderer does
- * not apply kerning either.
+ * boxes and labels end up overlapping. That includes kerning (small spacing
+ * adjustments between letter pairs): measure it if and only if the renderer
+ * applies it. The contract test draws sample texts and compares.
  */
 export interface TextMetrics {
   /**
@@ -36,7 +36,7 @@ export interface TextMetrics {
    * @returns The width in points.
    * @example
    * ```ts
-   * metrics.widthOf("Namn", "regular", 10); // 26.67
+   * metrics.widthOf("Namn", "regular", 10); // 28.74 in Noto Sans
    * ```
    */
   widthOf(text: string, font: FontStyle, size: number): number;
