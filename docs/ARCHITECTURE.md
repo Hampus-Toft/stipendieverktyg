@@ -182,6 +182,7 @@ stipendieverktyg/                   the repository
 │  │  │  ├─ project/                folder/file names; the "create project" use case
 │  │  │  ├─ build/                  the "build forms" use case and its rules
 │  │  │  ├─ import/                 the "import applications" use case and its rules
+│  │  │  ├─ selfcheck/              what the applicant self-check page makes of each import warning (ADR 0011)
 │  │  │  ├─ i18n/                   messages (key + values) and translate(); no texts of its own (ADR 0004)
 │  │  │  └─ util/                   small path and picture helpers
 │  │  ├─ adapters/<library>/        one folder per library (+ shared/ for helpers several adapters share)
@@ -523,7 +524,7 @@ cancels the older run, to save Actions minutes (issue #78).
 | change texts, add a question, add a form | `blankettdefinitioner.xlsx` only, then *Bygg blanketter* |
 | add a new kind of row to the workbook | `kernel/build/validate.ts` (allow it) and `kernel/build/layoutEngine.ts` (lay it out). This changes no existing version code unless existing rows move. |
 | recognise a new kind of attachment | `DOC_TYPES` in `kernel/import/classify.ts` |
-| add a check on answers | `kernel/import/inspectFile.ts` (`typedValueWarnings`, `tickWarnings`) or `kernel/import/checks.ts` |
+| add a check on answers | `kernel/import/inspectFile.ts` (`typedValueWarnings`, `tickWarnings`) or `kernel/import/checks.ts`; give its warning a row in `kernel/selfcheck/warningResults.ts` (*problem* only if it is certain) and an applicant text `selfcheck-page-warning-*` |
 | change the review workbook's columns or colours | `kernel/import/reviewBook.ts`; colours in the ExcelJS adapter |
 | change the scan marks | `kernel/model/scanMarks.ts`; run `test/kernel/scanMarks.test.ts` and the paper end-to-end test |
 | change the app window | `app/index.html`, `src/ui/main.ts`, `src/ui/style.css` |
