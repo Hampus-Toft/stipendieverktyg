@@ -31,6 +31,7 @@ const PROCEDURES = [
   "import",
   "scan",
   "settings",
+  "selfcheck",
   "common",
 ];
 const WINDOWS = [
@@ -40,6 +41,7 @@ const WINDOWS = [
   "workbook",
   "pdf",
   "cli",
+  "page",
 ];
 const ELEMENTS = [
   "heading",

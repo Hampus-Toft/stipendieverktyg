@@ -18,6 +18,10 @@
  * margin, a new page starts. Fields that share a line (`samma_rad`) are placed
  * left to right on the current "row".
  *
+ * **Text roles:** every text it places also says what it is (title, section
+ * heading, label, help text, running text or footer decoration) and where its
+ * links are, so a renderer can write an accessible PDF without guessing.
+ *
  * **What you will find here:** page constants, {@link FormLayout} (the engine),
  * and the {@link LayoutResult} it returns.
  *
@@ -32,7 +36,9 @@ import {
   type LayoutDocument,
   type LayoutItem,
   type LayoutPage,
+  type LayoutText,
   type Rgb,
+  type TextRole,
 } from "../model/layout";
 import {
   A4_HEIGHT,
@@ -45,6 +51,7 @@ import {
 import type { Definitions, FormDef, Row } from "./definitions";
 import {
   fillText,
+  findLinks,
   num,
   rowRef,
   split,
@@ -85,6 +92,31 @@ const GREY = hexColor("#5A6270");
 const LINE = hexColor("#B0B8C8");
 const SIGN_BG = hexColor("#F4F4F4");
 const FIELD_STYLE: FieldStyle = { border: BORDER, background: FIELD_BG, borderWidth: 0.6 };
+
+/** The text roles the engine uses. */
+const TITLE: TextRole = { type: "heading", level: 1 };
+const HEADING: TextRole = { type: "heading", level: 2 };
+const PARAGRAPH: TextRole = { type: "paragraph" };
+const LABEL: TextRole = { type: "label" };
+const HELP: TextRole = { type: "help" };
+const DECORATION: TextRole = { type: "decoration" };
+
+/** How a text looks and whether it goes on with the text before it. Every part has a default. */
+interface TextStyle {
+  /** Font size in points. Default 9. */
+  size?: number;
+  /** Default `"regular"`. */
+  font?: FontStyle;
+  /** Default black. */
+  color?: Rgb;
+  /** Default `"left"`. */
+  align?: LayoutText["align"];
+  /** Next line of the same wrapped text (see {@link LayoutText.continues}). Default `false`. */
+  continues?: boolean;
+}
+
+/** The style of the grey help texts. */
+const HELP_STYLE = { size: 7.5, color: GREY } as const;
 
 /** Workbook columns per language: main text, choices, help text. */
 const LANG_COLS = {
@@ -222,27 +254,38 @@ export class FormLayout {
     return this.pages[this.page].items;
   }
 
-  /** Places a text (empty texts are skipped). */
-  private label(x: number, y: number, text: string, size = 9, font: FontStyle = "regular", color: Rgb = BLACK, align: "left" | "center" | "right" = "left") {
+  /** Places a text with its role, and marks the e-mail and web addresses in it as links (empty texts are skipped). */
+  private label(x: number, y: number, text: string, role: TextRole, style: TextStyle = {}) {
     if (!text) return;
-    this.items.push({
+    const item: LayoutText = {
       kind: "text",
       x,
       y,
       text,
-      font,
-      size,
-      color,
-      align,
-    });
+      font: style.font ?? "regular",
+      size: style.size ?? 9,
+      color: style.color ?? BLACK,
+      align: style.align ?? "left",
+      role,
+    };
+    if (style.continues) item.continues = true;
+    const links = findLinks(text);
+    if (links.length) item.links = links;
+    this.items.push(item);
+  }
+
+  /** Places the lines of one wrapped text, `lineHeight` apart from `y` down, as one text for screen readers. */
+  private lines(x: number, y: number, lines: string[], lineHeight: number, role: TextRole, style: TextStyle = {}) {
+    lines.forEach((line, i) => this.label(x, y - i * lineHeight, line, role, { ...style, continues: i > 0 }));
   }
 
   /** Footer: shared footer text, the version code (which the importer looks for), page number, and the scan marks. */
   private footer() {
-    this.label(PAGE_W / 2, 40, this.fill(this.sharedText("sidfot")), 7, "regular", GREY, "center");
-    this.label(FOOTER_INSET, 28, footerTag(this.form.id, this.lang, this.hash), 6.5, "regular", GREY);
+    // The contact line is real content (it holds the e-mail address); the rest is decoration.
+    this.label(PAGE_W / 2, 40, this.fill(this.sharedText("sidfot")), PARAGRAPH, { size: 7, color: GREY, align: "center" });
+    this.label(FOOTER_INSET, 28, footerTag(this.form.id, this.lang, this.hash), DECORATION, { size: 6.5, color: GREY });
     const pageTxt = this.fill(this.shared.sida ?? "{n}/{total}", { n: String(this.page + 1), total: String(this.totalPages ?? "?") });
-    this.label(PAGE_W - FOOTER_INSET, 28, pageTxt, 6.5, "regular", GREY, "right");
+    this.label(PAGE_W - FOOTER_INSET, 28, pageTxt, DECORATION, { size: 6.5, color: GREY, align: "right" });
     if (this.scanMarks) this.drawScanMarks();
   }
 
@@ -415,7 +458,7 @@ export class FormLayout {
       x = this.line.x + 12;
       top = this.line.top;
       if (labelText) {
-        this.label(x, top - 11.5, labelText);
+        this.label(x, top - 11.5, labelText, LABEL);
         x += this.width(labelText) + 6;
       }
       labelBottom = top - BOX_HEIGHT;
@@ -425,7 +468,7 @@ export class FormLayout {
       const estimatedHeight = Math.max(BOX_HEIGHT, labelLines.length * 10.5) + (hint ? 11 : 0);
       this.ensureSpace(estimatedHeight + ROW_GAP);
       top = this.y;
-      labelLines.forEach((line, i) => this.label(MARGIN, top - 11.5 - i * 10.5, line));
+      this.lines(MARGIN, top - 11.5, labelLines, 10.5, LABEL);
       labelBottom = top - Math.max(BOX_HEIGHT, labelLines.length * 10.5 + 2);
       x = rowType === "kryss" ? MARGIN : MARGIN + this.labelWidth;
       this.line = { top, x, bottom: labelBottom };
@@ -442,7 +485,7 @@ export class FormLayout {
     if (rowType === "kryss") {
       this.checkbox(key, x, boxY + 2.5, tooltip);
       const lines = this.wrap(labelText, right - x - 16, 9);
-      lines.forEach((line, i) => this.label(x + 16, top - 11 - i * 10.5, line));
+      this.lines(x + 16, top - 11, lines, 10.5, LABEL);
       endX = x + 16 + Math.max(...lines.map((l) => this.width(l)));
       bottom = top - Math.max(BOX_HEIGHT, lines.length * 10.5 + 3);
     } else if (rowType === "val") {
@@ -456,7 +499,7 @@ export class FormLayout {
       for (let i = 0; i < count; i++) {
         const option = options[i];
         this.radio(key, keys[i], x, boxY + 2.5, `${labelText}: ${option}`);
-        this.label(x + 15, boxY + 4.5, option);
+        this.label(x + 15, boxY + 4.5, option, LABEL);
         x += 15 + this.width(option) + 14;
       }
       endX = x - 14;
@@ -475,7 +518,7 @@ export class FormLayout {
       this.textbox(key, x, boxY, boxWidth, BOX_HEIGHT, tooltip, { maxLength, comb: rowType === "siffror" });
       endX = x + boxWidth;
       if (unit) {
-        this.label(endX + 4, boxY + 4.5, unit);
+        this.label(endX + 4, boxY + 4.5, unit, LABEL);
         endX += unitWidth;
       }
       bottom = boxY;
@@ -485,13 +528,13 @@ export class FormLayout {
     if (hint && rowType !== "kryss") {
       const hintWidth = this.width(hint, 7.5);
       if (lastInLine && endX + 8 + hintWidth <= right) {
-        this.label(endX + 8, boxY + 4.5, hint, 7.5, "regular", GREY);
+        this.label(endX + 8, boxY + 4.5, hint, HELP, HELP_STYLE);
         endX += 8 + hintWidth;
       } else {
         const start = boxX;
         const width = lastInLine ? right - start : Math.max(endX - start, 60);
         const lines = this.wrap(hint, width, 7.5);
-        lines.forEach((line, i) => this.label(start, boxY - 9 - i * 9, line, 7.5, "regular", GREY));
+        this.lines(start, boxY - 9, lines, 9, HELP, HELP_STYLE);
         bottom = Math.min(bottom, boxY - 4 - lines.length * 9);
       }
     }
@@ -515,19 +558,26 @@ export class FormLayout {
       width: 0.5,
     });
     this.y -= 15;
-    this.label(MARGIN, this.y, this.rowText(row), 10.5, "bold");
+    this.label(MARGIN, this.y, this.rowText(row), HEADING, { size: 10.5, font: "bold" });
     this.y -= 11;
   }
 
-  /** Running text across the full width. */
-  private paragraph(text: string, size = 9, font: FontStyle = "regular", color: Rgb = BLACK, lineSpacing?: number) {
+  /** Running text across the full width (`role` says whether it is a paragraph, a label or a help text). */
+  private paragraph(text: string, role: TextRole = PARAGRAPH, size = 9, font: FontStyle = "regular", color: Rgb = BLACK) {
     this.closeLine();
-    const lineHeight = lineSpacing || size * 1.3;
-    for (const line of this.wrap(text, CONTENT_WIDTH, size, font)) {
+    const lineHeight = size * 1.3;
+    const startPage = this.page;
+    this.wrap(text, CONTENT_WIDTH, size, font).forEach((line, i) => {
       this.ensureSpace(lineHeight);
-      this.label(MARGIN, this.y - size, line, size, font, color);
+      // a line that a page break moved to the next page starts a new text there
+      this.label(MARGIN, this.y - size, line, role, {
+        size,
+        font,
+        color,
+        continues: i > 0 && this.page === startPage,
+      });
       this.y -= lineHeight;
-    }
+    });
     this.y -= 5;
   }
 
@@ -541,14 +591,14 @@ export class FormLayout {
     const height = lineCount * 11 + 6;
     const labelLines = this.wrap(labelText, CONTENT_WIDTH);
     this.ensureSpace(labelLines.length * 10.5 + height + 4);
-    for (const line of labelLines) {
-      this.label(MARGIN, this.y - 9, line);
+    labelLines.forEach((line, i) => {
+      this.label(MARGIN, this.y - 9, line, LABEL, { continues: i > 0 });
       this.y -= 10.5;
-    }
+    });
     this.y -= 3;
     this.textbox(key, MARGIN, this.y - height, CONTENT_WIDTH, height, `${labelText} ${hint}`.trim(), { multiline: true, size: 9 });
     this.y -= height + 3;
-    if (hint) this.paragraph(hint, 7.5, "regular", GREY);
+    if (hint) this.paragraph(hint, HELP, 7.5, "regular", GREY);
     else this.y -= ROW_GAP;
   }
 
@@ -556,7 +606,7 @@ export class FormLayout {
   private checklist(row: Row, items: [string, string][]) {
     this.closeLine();
     const labelText = this.rowText(row);
-    if (labelText) this.paragraph(labelText);
+    if (labelText) this.paragraph(labelText, LABEL);
     const columns = Math.max(1, Math.trunc(num(row.kolumner, 2, rowRef(this.form.id, row._rad))));
     const perColumn = Math.ceil(items.length / columns);
     const columnWidth = CONTENT_WIDTH / columns;
@@ -576,7 +626,7 @@ export class FormLayout {
       this.checkbox(name, x, y - 12, text);
       let size = 8.5;
       while (this.width(text, size) > columnWidth - 22 && size > 6.5) size -= 0.5;
-      this.label(x + 16, y - 10, text, size);
+      this.label(x + 16, y - 10, text, LABEL, { size });
     });
     this.y = startY - perColumn * pitch - 4;
   }
@@ -591,7 +641,7 @@ export class FormLayout {
     const columnWidths = widths.length ? widths : headings.map(() => 100 / Math.max(headings.length, 1));
     const count = Math.min(headings.length, columnWidths.length);
     for (let i = 0; i < count; i++) {
-      this.label(x, this.y - 9, headings[i], 8.5, "bold");
+      this.label(x, this.y - 9, headings[i], LABEL, { size: 8.5, font: "bold" });
       x += (columnWidths[i] / 100) * (CONTENT_WIDTH - this.labelWidth) + 12;
     }
     this.y -= 14;
@@ -608,13 +658,13 @@ export class FormLayout {
     const given = split(row.bredd).map((b) => num(b, undefined, where));
     const widths = given.length ? given : subKeys.map(() => 100 / subKeys.length);
     const rowCount = Math.trunc(num(row.rader, 3, where));
-    if (labelText) this.paragraph(labelText);
+    if (labelText) this.paragraph(labelText, LABEL);
     const gap = 6;
     const usable = CONTENT_WIDTH - gap * (subKeys.length - 1);
     this.ensureSpace(14 + rowCount * 21);
     let x = MARGIN;
     for (let i = 0; i < Math.min(headings.length, widths.length); i++) {
-      this.label(x, this.y - 9, headings[i], 8);
+      this.label(x, this.y - 9, headings[i], LABEL, { size: 8 });
       x += (widths[i] / 100) * usable + gap;
     }
     this.y -= 14;
@@ -656,13 +706,13 @@ export class FormLayout {
       lineWidth: 0.5,
     });
     let y = this.y - 14;
-    this.label(MARGIN + 10, y, this.fill(this.sharedText("signatur_rubrik")), 9.5, "bold");
-    for (const line of body) {
+    this.label(MARGIN + 10, y, this.fill(this.sharedText("signatur_rubrik")), HEADING, { size: 9.5, font: "bold" });
+    body.forEach((line, i) => {
       y -= 11;
-      this.label(MARGIN + 10, y, line, 8.5);
-    }
+      this.label(MARGIN + 10, y, line, PARAGRAPH, { size: 8.5, continues: i > 0 });
+    });
     y -= 14;
-    this.label(MARGIN + 10, y, who, 8.5, "bold");
+    this.label(MARGIN + 10, y, who, PARAGRAPH, { size: 8.5, font: "bold" });
     this.y -= height + 10;
   }
 
@@ -674,10 +724,10 @@ export class FormLayout {
     const instructions = this.wrap(this.fill(this.sharedText("vittnesinstruktion")), CONTENT_WIDTH, 7.5);
     const height = lines.length * 11.7 + 6 + this.nWitness * (BOX_HEIGHT + ROW_GAP) + instructions.length * 9.5 + 6;
     this.ensureSpace(height);
-    for (const line of lines) {
-      this.label(MARGIN, this.y - 9, line, 9);
+    lines.forEach((line, i) => {
+      this.label(MARGIN, this.y - 9, line, PARAGRAPH, { continues: i > 0 });
       this.y -= 11.7;
-    }
+    });
     this.y -= 6;
     const nameLabel = this.fill(this.sharedText("vittne_namn"));
     const contactLabel = this.fill(this.sharedText("vittne_kontakt"));
@@ -685,22 +735,22 @@ export class FormLayout {
     for (let i = 1; i <= this.nWitness; i++) {
       const who = this.fill(this.sharedText("vittne"), { n: String(i) });
       const top = this.y;
-      this.label(MARGIN, top - 11.5, who, 9, "bold");
+      this.label(MARGIN, top - 11.5, who, LABEL, { font: "bold" });
       let x = MARGIN + witnessLabelWidth;
-      this.label(x, top - 11.5, nameLabel);
+      this.label(x, top - 11.5, nameLabel, LABEL);
       x += this.width(nameLabel) + 6;
       const nameWidth = (CONTENT_WIDTH - witnessLabelWidth) * 0.55 - this.width(nameLabel) - 6;
       this.textbox(`vittne${i}_namn`, x, top - BOX_HEIGHT, nameWidth, BOX_HEIGHT, `${who}: ${nameLabel}`);
       x += nameWidth + 12;
-      this.label(x, top - 11.5, contactLabel);
+      this.label(x, top - 11.5, contactLabel, LABEL);
       x += this.width(contactLabel) + 6;
       this.textbox(`vittne${i}_kontakt`, x, top - BOX_HEIGHT, MARGIN + CONTENT_WIDTH - x, BOX_HEIGHT, `${who}: ${contactLabel}`);
       this.y -= BOX_HEIGHT + ROW_GAP;
     }
-    for (const line of instructions) {
-      this.label(MARGIN, this.y - 7.5, line, 7.5, "regular", GREY);
+    instructions.forEach((line, i) => {
+      this.label(MARGIN, this.y - 7.5, line, HELP, { ...HELP_STYLE, continues: i > 0 });
       this.y -= 9.5;
-    }
+    });
     this.y -= 6;
   }
 
@@ -713,9 +763,9 @@ export class FormLayout {
 
   /** Title and subtitle at the top of the first page. */
   private title() {
-    this.label(MARGIN, this.y - 16, this.fill(this.titleText()), 16, "bold");
+    this.label(MARGIN, this.y - 16, this.fill(this.titleText()), TITLE, { size: 16, font: "bold" });
     this.y -= 31;
-    this.label(MARGIN, this.y, this.fill(this.sharedText("undertitel")), 8.5, "regular", GREY);
+    this.label(MARGIN, this.y, this.fill(this.sharedText("undertitel")), PARAGRAPH, { size: 8.5, color: GREY });
     this.y -= 14;
   }
 
@@ -735,8 +785,8 @@ export class FormLayout {
       if (ROW_TYPES.has(rowType)) this.rowElement(row, sameLine, lastInLine);
       else if (rowType === "rubrik") this.heading(row);
       else if (rowType === "text") this.paragraph(this.rowText(row));
-      else if (rowType === "fet text") this.paragraph(this.rowText(row), 9, "bold");
-      else if (rowType === "liten text") this.paragraph(this.rowText(row), 7.5, "regular", GREY);
+      else if (rowType === "fet text") this.paragraph(this.rowText(row), PARAGRAPH, 9, "bold");
+      else if (rowType === "liten text") this.paragraph(this.rowText(row), PARAGRAPH, 7.5, "regular", GREY);
       else if (rowType === "flerrad") this.multiline(row);
       else if (rowType === "krysslista") {
         const keys = split(row.delnycklar);
@@ -764,6 +814,7 @@ export class FormLayout {
     return {
       document: {
         title: this.fill(this.titleText()),
+        lang: this.lang,
         width: PAGE_W,
         height: PAGE_H,
         pages: this.pages,

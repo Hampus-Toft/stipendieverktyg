@@ -9,8 +9,9 @@
  * review workbook lists every file with its kind, and the importer warns when a
  * required attachment is missing.
  *
- * **What you will find here:** the attachment keyword list {@link DOC_TYPES},
- * the kind names (`KIND_...`), {@link kindText}, {@link runsToText} and {@link classifyPdfText}.
+ * **What you will find here:** the fallback attachment keyword list {@link DOC_TYPES},
+ * the old paper forms {@link OLD_FORM_TYPES}, the kind names (`KIND_...`),
+ * {@link kindText}, {@link runsToText}, {@link attachmentKeywords} and {@link classifyPdfText}.
  *
  * @packageDocumentation
  */
@@ -25,12 +26,15 @@ import {
 
 /**
  * Attachments recognised by words in their text: kind -> words, any of which
- * identifies it. The first match wins, so order matters. To recognise a new kind
- * of attachment, add a line here (and, if forms should require it, use the
- * kind's name in the `kräver` column of the definitions).
+ * identifies it. The first match wins, so order matters.
+ *
+ * Since ADR 0012 the committee describes these kinds on the *Dokumenttyper*
+ * sheet of the definitions, and the build stores them with each form version
+ * ({@link TemplateEntry.documentKinds}). This list is only the fallback for a
+ * template index built before that sheet existed.
  *
  * The words are matched against the documents' own text, so they are data, not
- * user-interface text, and they stay in the code.
+ * user-interface text.
  */
 export const DOC_TYPES: [string, string[]][] = [
   [
@@ -46,13 +50,20 @@ export const DOC_TYPES: [string, string[]][] = [
   ],
   ["personbevis", ["Personbevis", "personbevis", "Skatteverket"]],
   ["gymnasiebetyg", ["Slutbetyg", "Gymnasieexamen", "Examensbevis från gymnasie"]],
-  // old paper forms (scanned with text, or filled in by hand)
+];
+
+/**
+ * Old (pre-digital) paper versions of our own forms, scanned with text or filled
+ * in by hand: kind -> words. Checked after the attachment kinds. They describe
+ * the app's own forms, not the applicant's documents, so they stay in code.
+ */
+export const OLD_FORM_TYPES: [string, string[]][] = [
   ["sjalvdeklaration", ["SJÄLVDEKLARATION", "FINACIAL DECLARATION", "FINANCIAL DECLARATION"]],
   ["ansokan", ["Ansökan nationsstipendium", "Scholarship Application"]],
   ["bevakning", ["BEVAKNINGSBLANKETT", "MONITORING FORM"]],
 ];
 /** Kinds that are old (pre-digital) versions of our forms: flagged for manual review. */
-export const OLD_FORMS = new Set(["sjalvdeklaration", "ansokan", "bevakning"]);
+export const OLD_FORMS = new Set(OLD_FORM_TYPES.map(([kind]) => kind));
 /** File endings treated as pictures (possibly photos of paper forms). */
 export const IMAGE_EXTENSIONS = new Set([
   ".jpg",
@@ -117,10 +128,30 @@ export interface Classification {
 }
 
 /**
+ * The attachment kinds to recognise, as kind -> words, in order.
+ * @param index - Every known form version.
+ * @returns The PDF kinds of the most recently built form version that lists
+ *   document kinds (the definitions as the committee last built them), or
+ *   {@link DOC_TYPES} when no version does. Kinds that need not be a PDF are left
+ *   out: the app never tries to recognise them (ADR 0012, rule 7).
+ * @remarks An attachment carries no version code, so it cannot be tied to one
+ *   form version before the applicant's folder is put together; the newest
+ *   definitions are the committee's best description of every kind.
+ */
+export function attachmentKeywords(index: TemplateIndex): [string, string[]][] {
+  let newest: TemplateEntry | null = null;
+  for (const e of Object.values(index)) {
+    if (e.documentKinds && (!newest || e.byggd > newest.byggd)) newest = e;
+  }
+  if (!newest) return DOC_TYPES;
+  return newest.documentKinds!.filter((k) => k.pdf && k.keywords.length).map((k) => [k.key, k.keywords]);
+}
+
+/**
  * Classifies a PDF by its text.
  * @param page1 - Text of the first page (the footer code is looked for here first).
  * @param firstPages - Text of the first three pages (for keywords and the footer code).
- * @param index - Every known form version.
+ * @param index - Every known form version; also tells which attachment kinds exist (see {@link attachmentKeywords}).
  */
 export function classifyPdfText(page1: string, firstPages: string, index: TemplateIndex): Classification {
   const m = FOOTER_RE.exec(page1) ?? FOOTER_RE.exec(firstPages);
@@ -129,7 +160,7 @@ export function classifyPdfText(page1: string, firstPages: string, index: Templa
     if (index[tid]) return { kind: m[1], entry: index[tid], note: null };
     return { kind: m[1], entry: null, note: msg("import-log-warning-unknownFormVersion") };
   }
-  for (const [kind, words] of DOC_TYPES) {
+  for (const [kind, words] of [...attachmentKeywords(index), ...OLD_FORM_TYPES]) {
     if (words.some((w) => firstPages.includes(w))) {
       return { kind, entry: null, note: OLD_FORMS.has(kind) ? msg("import-log-warning-oldForm") : null };
     }
