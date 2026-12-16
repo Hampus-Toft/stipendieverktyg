@@ -55,7 +55,7 @@ async function encodePng(img: GrayImage): Promise<Uint8Array> {
   return new Uint8Array(await c.encode("png"));
 }
 
-textMetricsContract("standard-fonts", () => new StandardFontMetrics());
+textMetricsContract("standard-fonts", () => new StandardFontMetrics(), { renderer: new PdfLibFormRenderer(), text: node.textInspector });
 spreadsheetReaderContract("read-excel-file", () => new ReadExcelFileSpreadsheetReader());
 pdfFormRendererContract("pdf-lib", () => new PdfLibFormRenderer(), { fields: new PdfLibFieldReader(), text: node.textInspector });
 pdfFormFieldReaderContract("pdf-lib", () => new PdfLibFieldReader());

@@ -9,7 +9,8 @@
  * and OpenCV are loaded the Node way. The core of the program is identical.
  *
  * **What you will find here:** {@link createNodeBuildPorts},
- * {@link createNodeImportPorts} and {@link createNodePorts}.
+ * {@link createNodeImportPorts}, {@link createNodePorts} and
+ * {@link loadNodeFormFonts}.
  *
  * @packageDocumentation
  */
@@ -38,6 +39,7 @@ import { ArucoQrMarkerEncoder } from "../adapters/aruco-qrcode/ArucoQrMarkerEnco
 import { OpenCvScanRectifier } from "../adapters/opencv/OpenCvScanRectifier";
 import { loadOpenCvWithRequire } from "../adapters/opencv/nodeLoader";
 import { ZxingQrReader } from "../adapters/zxing/ZxingQrReader";
+import { FORM_FONT_FILES, type FormFontFiles } from "../adapters/shared/formFonts";
 
 /** The ports for building forms. Quick to create (no large libraries are loaded). */
 export function createNodeBuildPorts(): BuildPorts {
@@ -81,4 +83,19 @@ export async function createNodeImportPorts(): Promise<ImportPorts> {
 /** Every port. */
 export async function createNodePorts(): Promise<AllPorts> {
   return { ...createNodeBuildPorts(), ...(await createNodeImportPorts()) };
+}
+
+/**
+ * Reads the font files the forms are drawn with (Noto Sans) from `node_modules`.
+ * @returns One TrueType file per style, for the text measurer and the PDF drawer.
+ * @remarks Not used yet: the PDFKit renderer that draws with them comes in #98.
+ */
+export async function loadNodeFormFonts(): Promise<FormFontFiles> {
+  const require = createRequire(import.meta.url);
+  const read = async (path: string) => new Uint8Array(await readFile(require.resolve(path)));
+  return {
+    regular: await read(FORM_FONT_FILES.regular),
+    bold: await read(FORM_FONT_FILES.bold),
+    italic: await read(FORM_FONT_FILES.italic),
+  };
 }
