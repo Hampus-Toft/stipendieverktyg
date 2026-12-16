@@ -18,8 +18,15 @@ import { classifyPdfText, KIND_SCANNED } from "../../src/kernel/import/classify"
 import { inkRatio, readLiveValues, textInRect } from "../../src/kernel/import/readFields";
 import { geometryHash, roundCoordinate } from "../../src/kernel/build/versionHash";
 import { wrapText } from "../../src/kernel/build/wrap";
-import { fillText, safeFileName, split } from "../../src/kernel/build/texts";
+import {
+  fillText,
+  findLinks,
+  safeFileName,
+  split,
+} from "../../src/kernel/build/texts";
 import { parseDefinitions } from "../../src/kernel/build/definitions";
+import { FormLayout } from "../../src/kernel/build/layoutEngine";
+import type { LayoutText } from "../../src/kernel/model/layout";
 import { validateForm } from "../../src/kernel/build/validate";
 import { buildForms } from "../../src/kernel/build/buildForms";
 import { joinPath, parentPath, baseName } from "../../src/kernel/util/path";
@@ -199,6 +206,20 @@ describe("build helpers", () => {
     expect(split(" a; b ;c ")).toEqual(["a", "b", "c"]);
     expect(safeFileName("Ansökan Göransson/2026?")).toBe("Ansokan Goransson2026");
   });
+  it("finds e-mail and web addresses, without the full stop after them", () => {
+    expect(findLinks("Frågor? Mejla stipendier@ghnation.se.")).toEqual([
+      {
+        start: 14,
+        end: 36,
+        target: "mailto:stipendier@ghnation.se",
+      },
+    ]);
+    expect(findLinks("Se www.ghnation.se eller https://ghnation.se/stipendier, tack").map((l) => l.target)).toEqual([
+      "https://www.ghnation.se",
+      "https://ghnation.se/stipendier",
+    ]);
+    expect(findLinks("Inga länkar här, bara 2 @ 3")).toEqual([]);
+  });
   it("round-trips the QR payload", () => {
     expect(parseQrPayload(qrPayload("a1b2c3", 1))).toEqual({ hash: "a1b2c3", page: 1 });
     expect(parseQrPayload("https://example.com")).toBeNull();
@@ -322,5 +343,90 @@ describe("definitions", () => {
     // building again without changes keeps the version codes
     const again = await buildForms(ports, "/p");
     expect(again.built.map((b) => b.hash)).toEqual(report.built.map((b) => b.hash));
+  });
+  it("says what each text is: title, headings, labels, help texts, footer", () => {
+    const defs = parseDefinitions([
+      {
+        name: "Blanketter",
+        rows: [
+          [
+            "id",
+            "med",
+            "titel_svenska",
+            "vittnen",
+          ],
+          [
+            "test",
+            "ja",
+            "Testblankett",
+            "0",
+          ],
+        ],
+      },
+      {
+        name: "Gemensamt",
+        rows: [
+          ["nyckel", "svenska", "english"],
+          ["sidfot", "Frågor? stipendier@ghnation.se", ""],
+          ["sida", "Sida {n} av {total}", ""],
+        ],
+      },
+      { name: "Stipendier", rows: [["nyckel", "svenska", "english"]] },
+      {
+        name: "test",
+        rows: [
+          [
+            "typ",
+            "nyckel",
+            "svenska",
+            "hjälp_svenska",
+          ],
+          [
+            "rubrik",
+            "",
+            "Personuppgifter",
+            "",
+          ],
+          [
+            "fält",
+            "namn",
+            "Namn",
+            "Som i passet",
+          ],
+          [
+            "text",
+            "",
+            "ord ".repeat(60).trim(),
+            "",
+          ],
+        ],
+      },
+    ]);
+    const { document } = new FormLayout(defs, defs.forms[0], "sv", fixedWidthMetrics, null, { totalPages: 1 }).build();
+    expect(document.lang).toBe("sv");
+    const texts = document.pages[0].items.filter((item): item is LayoutText => item.kind === "text");
+    const roleOf = (text: string) => texts.find((t) => t.text === text)?.role;
+    expect(roleOf("Testblankett")).toEqual({ type: "heading", level: 1 });
+    expect(roleOf("Personuppgifter")).toEqual({ type: "heading", level: 2 });
+    expect(roleOf("Namn")).toEqual({ type: "label" });
+    expect(roleOf("Som i passet")).toEqual({ type: "help" });
+    expect(roleOf("Sida 1 av 1")).toEqual({ type: "decoration" });
+    expect(texts.find((t) => t.text.startsWith("GH-blankett test-sv-"))?.role).toEqual({ type: "decoration" });
+
+    // the footer's contact line is content, with the e-mail address as a link
+    const footer = texts.find((t) => t.text.startsWith("Frågor?"))!;
+    expect(footer.role).toEqual({ type: "paragraph" });
+    expect(footer.links).toEqual([
+      {
+        start: 8,
+        end: 30,
+        target: "mailto:stipendier@ghnation.se",
+      },
+    ]);
+
+    // a wrapped paragraph: the first line starts the text, the next lines go on with it
+    const paragraph = texts.filter((t) => t.role.type === "paragraph" && t !== footer && t.size === 9);
+    expect(paragraph.length).toBeGreaterThan(1);
+    expect(paragraph.map((t) => !!t.continues)).toEqual(paragraph.map((_, i) => i > 0));
   });
 });

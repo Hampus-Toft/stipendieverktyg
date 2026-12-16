@@ -221,6 +221,11 @@ documentation cannot quietly fall behind the code.
    pages, and draws the footer and the scan marks. The result is plain data
    (`model/layout.ts`), not a PDF. Each form is laid out twice: the first pass
    finds the page count and the version code, the second prints them.
+   Every text also says what it is (title, section heading, label, help text,
+   running text or footer decoration), where its e-mail and web addresses are,
+   and whether it goes on from the line before; the layout carries the form's
+   language. A renderer that writes an accessible PDF reads these instead of
+   guessing from font size (#96, ADR 0013).
 4. **Version code** (`versionHash.ts`): the SHA-1 fingerprint of the field list
    (names, pages and positions rounded to 2 decimals) written as plain JSON, so a
    form that is rebuilt unchanged keeps its code.
@@ -409,6 +414,10 @@ corners. Types: `app/src/kernel/model/template.ts`.
 - **UTF-8 text files with LF line endings** (ADR 0007). Å, ä and ö may be written
   as themselves; `.editorconfig` and `.gitattributes` set the encoding and line
   endings, and `test/encoding.test.ts` fails on a file saved in another encoding.
+- **The layout says what each text is** (ADR 0013, #96). The layout engine gives
+  every text a role (heading, paragraph, label, help text, decoration) and marks
+  its links, so a renderer only has to draw. The pdf-lib renderer ignores the
+  roles; they exist for the tagged PDF/UA renderer that replaces it (#94).
 - **The kernel decides, adapters only report.** For example, the signature
   adapter reports facts (intact? covers the whole file?) and the kernel decides
   what is "OK". A new library therefore cannot silently change the rules.

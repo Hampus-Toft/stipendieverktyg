@@ -3,18 +3,20 @@
  *
  * **What it does:** small rules for reading cells of the definitions workbook:
  * lists separated by `;`, numbers written with a comma or a point, `{key}`
- * placeholders, and safe file names.
+ * placeholders, safe file names, and finding e-mail addresses and web
+ * addresses in a text (they become links in the form).
  *
  * **Why it exists:** the same rules are needed by the validator and the layout
  * engine. Keeping them in one place guarantees both read the workbook the same way.
  *
  * **What you will find here:** {@link split}, {@link num},
- * {@link isNumberText}, {@link fillText} and {@link safeFileName}.
+ * {@link isNumberText}, {@link fillText}, {@link safeFileName} and {@link findLinks}.
  *
  * @packageDocumentation
  */
 import { msg, type Message, type ParamValue } from "../i18n/messages";
 import { DefinitionError } from "../model/errors";
+import type { TextLink } from "../model/layout";
 
 /**
  * Splits a `;`-separated cell into trimmed parts.
@@ -110,4 +112,35 @@ export function safeFileName(name: string): string {
     .replace(/[åä]/g, "a").replace(/ö/g, "o")
     .replace(/[ÅÄ]/g, "A").replace(/Ö/g, "O");
   return mapped.replace(/[^A-Za-z0-9 ._-]/g, "").trim() || "blankett";
+}
+
+/** An e-mail address, or a web address starting with `http://`, `https://` or `www.`. */
+const LINK_PATTERN = /(?<web>(?:https?:\/\/|www\.)[^\s<>"]+)|(?<mail>[\p{L}\p{N}._%+-]+@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+)/gu;
+
+/** Punctuation that ends a sentence rather than an address, such as the full stop in "Write to a@b.se." */
+const TRAILING_PUNCTUATION = /[.,;:!?)]+$/;
+
+/**
+ * Finds the e-mail addresses and web addresses in a text, so the form can make
+ * them links a reader can tab to.
+ * @param text - One line of printed text.
+ * @returns The links in order, each with where it starts and ends and where it goes.
+ * @example
+ * ```ts
+ * findLinks("Mail stipendier@ghnation.se.");
+ * // [{ start: 5, end: 27, target: "mailto:stipendier@ghnation.se" }]
+ * findLinks("See www.ghnation.se");
+ * // [{ start: 4, end: 19, target: "https://www.ghnation.se" }]
+ * ```
+ */
+export function findLinks(text: string): TextLink[] {
+  const links: TextLink[] = [];
+  for (const match of text.matchAll(LINK_PATTERN)) {
+    const found = match[0].replace(TRAILING_PUNCTUATION, "");
+    const start = match.index;
+    const end = start + found.length;
+    if (match.groups?.mail) links.push({ start, end, target: `mailto:${found}` });
+    else links.push({ start, end, target: found.startsWith("www.") ? `https://${found}` : found });
+  }
+  return links;
 }
