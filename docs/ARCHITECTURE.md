@@ -472,6 +472,7 @@ Run from `app/`:
 | `test/kernel/kernel.test.ts` | The kernel's rules, with in-memory fake ports (proves no library is needed) |
 | `test/kernel/scanMarks.test.ts` | Scan marks are printer-safe and never overlap content, on every real page |
 | `test/contracts/contracts.ts` + `test/adapters/contracts.test.ts` | Every adapter keeps its port's promise. **A replacement library must pass the same contract.** |
+| `test/adapters/taggedForm.test.ts` | A built form has the PDF/UA essentials: language, tab order by structure, every field in a `Form` element with a tooltip, the footer address as a tagged link |
 | `test/adapters/scan.e2e.test.ts` | Print → tick with a pen → photograph badly (tilted, upside down, thumb over a corner) → import |
 | `test/architecture.test.ts` | The dependency rules of [section 5](#5-how-the-code-is-organised) |
 | `test/documentation.test.ts` | Every source file has a banner; every export has hover documentation |
