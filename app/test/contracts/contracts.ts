@@ -73,6 +73,7 @@ export function spreadsheetReaderContract(name: string, make: () => SpreadsheetR
 // ---------------------------------------------------------------- PdfFormRenderer (+ readers, round trip)
 export const tinyLayout: LayoutDocument = {
   title: "Kontrakt - test",
+  lang: "sv",
   width: 595.28,
   height: 841.89,
   pages: [
@@ -87,6 +88,7 @@ export const tinyLayout: LayoutDocument = {
           size: 14,
           color: { r: 0, g: 0, b: 0 },
           align: "left",
+          role: { type: "heading", level: 1 },
         },
         {
           kind: "text",
@@ -97,6 +99,7 @@ export const tinyLayout: LayoutDocument = {
           size: 6.5,
           color: { r: 0, g: 0, b: 0 },
           align: "left",
+          role: { type: "decoration" },
         },
         {
           kind: "rect",
@@ -176,6 +179,7 @@ export const tinyLayout: LayoutDocument = {
           size: 9,
           color: { r: 0, g: 0, b: 0 },
           align: "left",
+          role: { type: "paragraph" },
         },
       ],
     },
