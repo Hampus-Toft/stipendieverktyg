@@ -9,6 +9,8 @@
  * - the warnings behind the items are exactly the desktop import's warnings for
  *   the same folder (with the paper-form reader), so the page and the committee
  *   cannot disagree
+ * - the answer is the same when the files are read as dropped browser files
+ *   (`BrowserFileListFileSystem`), as on the page
  *
  * A complete application is tested with made-up reports in
  * `test/kernel/checkApplication.test.ts`.
@@ -22,6 +24,7 @@ import {
   it,
 } from "vitest";
 import { createNodePorts } from "../../src/composition/node";
+import { BrowserFileListFileSystem } from "../../src/adapters/browser/BrowserFileListFileSystem";
 import { summariseApplicant } from "../../src/kernel/import/applicant";
 import { inspectFile, type FileRef } from "../../src/kernel/import/inspectFile";
 import type { TemplateIndex } from "../../src/kernel/model/template";
@@ -84,6 +87,17 @@ describe("self-check over the sample applications", () => {
       const page = reports[folder].items.filter((i) => i.warning);
       const key = (i: { about: string | null; warning: unknown }) => JSON.stringify([i.about, i.warning]);
       expect(page.map(key).sort(), folder).toEqual(desktop.map(key).sort());
+    }
+  });
+
+  it("gives the same answer for files dropped in a browser", async () => {
+    for (const folder of Object.keys(DEFECTS)) {
+      const dropped = [];
+      for (const f of await filesIn(folder)) dropped.push(new File([await readFile(f.path)], f.name));
+      const fs = new BrowserFileListFileSystem(dropped);
+      const r = await checkApplication({ ...ports, fs, scans: undefined }, index, fs.list());
+      expect(r.complete, folder).toBe(reports[folder].complete);
+      expect(r.items.map((i) => i.warning), folder).toEqual(reports[folder].items.map((i) => i.warning));
     }
   });
 });

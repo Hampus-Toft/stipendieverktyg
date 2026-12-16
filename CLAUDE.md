@@ -34,9 +34,11 @@ replaced by rewriting one adapter.
   `src/kernel/ports/` (**one port per file**, re-exported from `ports/index.ts`).
 - Adapters import only `kernel/ports`, `kernel/model`, their own library, and
   `adapters/shared/`. Never another adapter.
-- Only `src/composition/tauri.ts` (app) and `src/composition/node.ts` (Node: CLI,
-  tests) instantiate adapters. Swapping a library = new adapter + contract test
-  line + one line in each composition root.
+- Only the three composition roots instantiate adapters: `src/composition/tauri.ts`
+  (app), `src/composition/node.ts` (Node: CLI, tests) and `src/composition/selfcheck.ts`
+  (applicant self-check page, ADR 0011: only the ports that read files, no OpenCV,
+  zxing or ExcelJS). Swapping a library = new adapter + contract test line + one
+  line in each composition root that uses it.
 - Adapters **report facts**; the kernel **decides** (e.g. `PkijsSignatureInspector`
   reports `intact`/`coversWholeFile`; `kernel/import/signatures.ts` decides "OK").
 - Library quirks are fixed **inside the adapter**, never leaked to the kernel.
@@ -46,7 +48,7 @@ replaced by rewriting one adapter.
 1. Implement the port in `src/adapters/<library>/`.
 2. Add a line to `test/adapters/contracts.test.ts` calling the port's
    `…Contract` from `test/contracts/contracts.ts`. New port? Write its contract there too.
-3. Wire it in **both** composition roots. Run `npm test` and `npm run test:ui`.
+3. Wire it in **every** composition root that uses the port. Run `npm test` and `npm run test:ui`.
 
 ## Invariants: do not break
 

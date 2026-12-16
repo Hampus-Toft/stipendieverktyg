@@ -158,17 +158,20 @@ flowchart TB
 - Each **adapter** in `src/adapters/<library>` keeps one port's promise with one
   library.
 - The **composition roots** (`src/composition/tauri.ts` for the app,
-  `src/composition/node.ts` for the command line and tests) are the *only* places
-  that name concrete adapters.
+  `src/composition/node.ts` for the command line and tests, and
+  `src/composition/selfcheck.ts` for the applicant self-check page) are the *only*
+  places that name concrete adapters.
 
 **What this buys:** replacing a library means writing one adapter, running that
-port's contract test, and changing one line in each composition root. Nothing in
+port's contract test, and changing one line in each composition root that uses it. Nothing in
 the kernel changes. This has already happened twice during development (see
 [section 10](#10-decisions-and-the-reasons-behind-them)).
 
 **Enforced, not just intended:** `test/architecture.test.ts` fails if the kernel
 imports a library, if an adapter imports another adapter, or if anything other
-than a composition root picks an adapter.
+than a composition root picks an adapter. It also checks that there are exactly
+three composition roots, and that the self-check page leaves out OpenCV, zxing
+and ExcelJS.
 
 ### Folder map
 
@@ -186,7 +189,7 @@ stipendieverktyg/                   the repository
 │  │  │  ├─ i18n/                   messages (key + values) and translate(); no texts of its own (ADR 0004)
 │  │  │  └─ util/                   small path and picture helpers
 │  │  ├─ adapters/<library>/        one folder per library (+ shared/ for helpers several adapters share)
-│  │  ├─ composition/               tauri.ts (app) and node.ts (command line, tests)
+│  │  ├─ composition/               tauri.ts (app), node.ts (command line, tests), selfcheck.ts (self-check page)
 │  │  ├─ locales/                   en.json (source language) and sv.json: every text the user sees
 │  │  └─ ui/                        the app window's code (index.html is in app/)
 │  ├─ src-tauri/                    the native shell (Rust): opens the window; file, folder-dialog and folder-memory plugins
@@ -376,7 +379,7 @@ version in place. Types: `app/src/kernel/model/template.ts`.
 
 | Port (`src/kernel/ports`) | What it promises | Adapter (`src/adapters`) | Library |
 |---|---|---|---|
-| `FileSystem` | read/write files and folders | `tauri/TauriFileSystem` (app), `node/NodeFileSystem` (Node) | Tauri fs plugin; Node |
+| `FileSystem` | read/write files and folders | `tauri/TauriFileSystem` (app), `node/NodeFileSystem` (Node), `browser/BrowserFileListFileSystem` (self-check page; read-only, over the dropped files) | Tauri fs plugin; Node; the browser's `File` |
 | `SpreadsheetReader` | read every sheet of an .xlsx as text | `read-excel-file/ReadExcelFileSpreadsheetReader` | read-excel-file |
 | `TextMetrics` | width of text in the form font | `pdfkit/PdfKitTextMetrics` | PDFKit (fontkit), Noto Sans |
 | `PdfFormRenderer` | draw a layout as a fillable, tagged PDF/UA-1 file | `pdfkit/PdfKitFormRenderer` | PDFKit (fontkit), Noto Sans |
@@ -402,7 +405,7 @@ version in place. Types: `app/src/kernel/model/template.ts`.
 | **Tauri** (`tauri`, `@tauri-apps/api`, `plugin-fs`, `plugin-dialog`, `plugin-persisted-scope`) | 2.x | MIT/Apache-2.0 | A small desktop app (≈ 7 MB) for Windows, Mac and Linux built from a web page; file access and folder dialogs; remembering which folders the user granted | Electron (larger download). Only `src-tauri/`, `adapters/tauri/`, `composition/tauri.ts` and the folder dialog in `ui/main.ts` would change |
 | **pdfkit** (with **fontkit**) | 0.21 | MIT | Drawing the forms as tagged PDF/UA-1 files with fillable fields and an embedded font (ADR 0013); measuring text in that font | The adapter writes field dictionaries and appearances itself, so a successor needs only structure tags and TrueType embedding. No drop-in alternative in JavaScript; the pdf-lib renderer it replaced could not tag |
 | **pdf-lib** | 1.17.1 | MIT | Reading field values; the enlarged-page copy for pdf.js | The project is no longer actively developed but stable. Drop-in successors: `@cantoo/pdf-lib`, `@libpdf/core` |
-| **@expo-google-fonts/noto-sans** (Noto Sans) | 0.4 | OFL-1.1 (font), MIT (package) | The font the forms embed (#94, ADR 0013): regular, bold and italic TrueType files that cover every Latin letter, Vietnamese included (ễ, ł, ș). Bundled with `?url`, loaded by both composition roots (`adapters/shared/formFonts.ts`) | Any OFL sans-serif TrueType font with the same coverage, such as DejaVu Sans (wider, a little larger) or Noto Sans straight from Google |
+| **@expo-google-fonts/noto-sans** (Noto Sans) | 0.4 | OFL-1.1 (font), MIT (package) | The font the forms embed (#94, ADR 0013): regular, bold and italic TrueType files that cover every Latin letter, Vietnamese included (ễ, ł, ș). Bundled with `?url`, loaded by the app's and Node's composition roots (`adapters/shared/formFonts.ts`) | Any OFL sans-serif TrueType font with the same coverage, such as DejaVu Sans (wider, a little larger) or Noto Sans straight from Google |
 | **pdfjs-dist** (pdf.js) | 6.5 | Apache-2.0 | Reading text with positions; drawing pages as pictures | Mozilla maintains it actively; alternative: PDFium compiled to WebAssembly |
 | **pkijs**, **asn1js** | 4.x | BSD-3-Clause | Checking PDF digital signatures (CMS/PKCS #7) | Maintained by PeculiarVentures; alternative: a Rust signature crate via Tauri |
 | **exceljs** | 4.4.0 | MIT | Writing the review workbook with colours, frozen headings and drop-down lists | Maintenance is slow but the library is stable. Alternative: SheetJS Pro, xlsx-populate |
@@ -449,6 +452,11 @@ version in place. Types: `app/src/kernel/model/template.ts`.
   forms. The forms embed Noto Sans, and the whole regular font is embedded for
   typed text, so a reader can show any Latin letter an applicant types (about
   200 KB more per PDF). The switch gave every form a new version code once.
+- **A third composition root for the self-check page** (ADR 0011, #89). The page
+  is a plain web page, so `composition/selfcheck.ts` wires only the ports that
+  read one file (`InspectPorts`): a read-only file system over the dropped files,
+  pdf-lib, pdf.js and PKI.js (which uses the browser's Web Crypto). OpenCV and
+  zxing (paper forms) and ExcelJS (the workbook) are left out to keep the page small.
 - **The kernel decides, adapters only report.** For example, the signature
   adapter reports facts (intact? covers the whole file?) and the kernel decides
   what is "OK". A new library therefore cannot silently change the rules.

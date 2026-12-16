@@ -13,6 +13,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type {
+  FileSystem,
   GrayImage,
   ImageDecoder,
   MarkerEncoder,
@@ -28,6 +29,7 @@ import type {
   TextMetrics,
 } from "../../src/kernel/ports";
 import type { FontStyle, LayoutDocument } from "../../src/kernel/model/layout";
+import { joinPath } from "../../src/kernel/util/path";
 
 export const FIX = join(__dirname, "..", "fixtures");
 export const sample = (rel: string) => readFile(join(FIX, "exempel", "HT26", "inkommet", rel)).then((b) => new Uint8Array(b));
@@ -482,6 +484,55 @@ export function imageDecoderContract(name: string, make: () => ImageDecoder, enc
       expect(out.pixels[1]).toBeGreaterThan(250);
       expect(Math.abs(out.pixels[4] - 128)).toBeLessThan(3);
       expect(await make().decode(new Uint8Array([1, 2, 3]), ".heic")).toBeNull();
+    });
+  });
+}
+
+// ---------------------------------------------------------------- FileSystem (reading)
+/**
+ * Files to give a file system before the reading checks: path below the root
+ * (always written with `/`) to bytes.
+ */
+export type FileSeed = Record<string, Uint8Array>;
+
+export function fileSystemReadContract(name: string, make: (files: FileSeed) => Promise<{ fs: FileSystem; root: string }>) {
+  describe(`FileSystem contract (reading): ${name}`, () => {
+    const pdf = new Uint8Array([
+      0x25,
+      0x50,
+      0x44,
+      0x46,
+    ]);
+    const seed: FileSeed = {
+      "ansokan.pdf": pdf,
+      "notes.txt": new TextEncoder().encode("Ansökan, Gästrike-Hälsinge"),
+      "bilagor/intyg.pdf": pdf,
+    };
+
+    it("reads files and UTF-8 text", async () => {
+      const { fs, root } = await make(seed);
+      expect(await fs.readFile(joinPath(root, "ansokan.pdf"))).toEqual(pdf);
+      expect(await fs.readTextFile(joinPath(root, "notes.txt"))).toBe("Ansökan, Gästrike-Hälsinge");
+      expect(await fs.readFile(joinPath(root, "bilagor", "intyg.pdf"))).toEqual(pdf);
+    });
+
+    it("lists a folder's files and sub-folders, but not what is inside the sub-folders", async () => {
+      const { fs, root } = await make(seed);
+      const entries = (await fs.readDir(root)).sort((a, b) => a.name.localeCompare(b.name));
+      expect(entries).toEqual([
+        { name: "ansokan.pdf", isDirectory: false, isFile: true },
+        { name: "bilagor", isDirectory: true, isFile: false },
+        { name: "notes.txt", isDirectory: false, isFile: true },
+      ]);
+      expect((await fs.readDir(joinPath(root, "bilagor"))).map((e) => e.name)).toEqual(["intyg.pdf"]);
+    });
+
+    it("knows what exists, and fails to read a missing file", async () => {
+      const { fs, root } = await make(seed);
+      expect(await fs.exists(joinPath(root, "ansokan.pdf"))).toBe(true);
+      expect(await fs.exists(joinPath(root, "bilagor"))).toBe(true);
+      expect(await fs.exists(joinPath(root, "missing.pdf"))).toBe(false);
+      await expect(fs.readFile(joinPath(root, "missing.pdf"))).rejects.toThrow();
     });
   });
 }
