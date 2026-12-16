@@ -225,13 +225,14 @@ documentation cannot quietly fall behind the code.
    Every text also says what it is (title, section heading, label, help text,
    running text or footer decoration), where its e-mail and web addresses are,
    and whether it goes on from the line before; the layout carries the form's
-   language. A renderer that writes an accessible PDF reads these instead of
-   guessing from font size (#96, ADR 0013).
+   language. The renderer turns these into a tagged PDF instead of guessing from
+   font size (#96, ADR 0013).
 4. **Version code** (`versionHash.ts`): the SHA-1 fingerprint of the field list
    (names, pages and positions rounded to 2 decimals) written as plain JSON, so a
    form that is rebuilt unchanged keeps its code.
-5. **Draw** the PDF (`PdfFormRenderer` port, pdf-lib) and save it in `blanketter/`
-   (to publish) and in `mallar/` (the archive).
+5. **Draw** the PDF (`PdfFormRenderer` port, PDFKit) as a tagged PDF/UA-1 file with
+   the embedded Noto Sans font, and save it in `blanketter/` (to publish) and in
+   `mallar/` (the archive).
 6. **Record** the version in `mallar/index.json`. Old versions are never removed, so
    forms already handed out stay readable.
 
@@ -363,8 +364,8 @@ version in place. Types: `app/src/kernel/model/template.ts`.
 |---|---|---|---|
 | `FileSystem` | read/write files and folders | `tauri/TauriFileSystem` (app), `node/NodeFileSystem` (Node) | Tauri fs plugin; Node |
 | `SpreadsheetReader` | read every sheet of an .xlsx as text | `read-excel-file/ReadExcelFileSpreadsheetReader` | read-excel-file |
-| `TextMetrics` | width of text in the form font | `standard-fonts/StandardFontMetrics` | @pdf-lib/standard-fonts |
-| `PdfFormRenderer` | draw a layout as a fillable PDF | `pdf-lib/PdfLibFormRenderer` | pdf-lib |
+| `TextMetrics` | width of text in the form font | `pdfkit/PdfKitTextMetrics` | PDFKit (fontkit), Noto Sans |
+| `PdfFormRenderer` | draw a layout as a fillable, tagged PDF/UA-1 file | `pdfkit/PdfKitFormRenderer` | PDFKit (fontkit), Noto Sans |
 | `PdfFormFieldReader` | read answers of fillable fields | `pdf-lib/PdfLibFieldReader` | pdf-lib |
 | `PdfTextInspector` | all text of a page, with positions | `pdfjs/PdfJs.ts` (`PdfJsTextInspector`) | pdf.js (+ pdf-lib, see §10) |
 | `PdfPageRasterizer` | draw a page as a picture | `pdfjs/PdfJs.ts` (`PdfJsRasterizer`) | pdf.js + a canvas |
@@ -385,9 +386,9 @@ version in place. Types: `app/src/kernel/model/template.ts`.
 | Package | Version | Licence | Problem it solves | If it ever has to go |
 |---|---|---|---|---|
 | **Tauri** (`tauri`, `@tauri-apps/api`, `plugin-fs`, `plugin-dialog`, `plugin-persisted-scope`) | 2.x | MIT/Apache-2.0 | A small desktop app (≈ 7 MB) for Windows, Mac and Linux built from a web page; file access and folder dialogs; remembering which folders the user granted | Electron (larger download). Only `src-tauri/`, `adapters/tauri/`, `composition/tauri.ts` and the folder dialog in `ui/main.ts` would change |
-| **pdf-lib** | 1.17.1 | MIT | Creating PDFs with fillable fields; reading field values | The project is no longer actively developed but stable. Drop-in successors: `@cantoo/pdf-lib`, `@libpdf/core` |
-| **@pdf-lib/standard-fonts** | 1.0.0 | MIT | Exact character widths of the built-in PDF fonts | Any source of Adobe's standard font widths |
-| **@expo-google-fonts/noto-sans** (Noto Sans) | 0.4 | OFL-1.1 (font), MIT (package) | The font the forms will embed (#94, ADR 0013): regular, bold and italic TrueType files that cover every Latin letter, Vietnamese included (ễ, ł, ș). Bundled with `?url`, loaded by both composition roots (`adapters/shared/formFonts.ts`); not drawn with until the PDFKit renderer (#98) | Any OFL sans-serif TrueType font with the same coverage, such as DejaVu Sans (wider, a little larger) or Noto Sans straight from Google |
+| **pdfkit** (with **fontkit**) | 0.21 | MIT | Drawing the forms as tagged PDF/UA-1 files with fillable fields and an embedded font (ADR 0013); measuring text in that font | The adapter writes field dictionaries and appearances itself, so a successor needs only structure tags and TrueType embedding. No drop-in alternative in JavaScript; the pdf-lib renderer it replaced could not tag |
+| **pdf-lib** | 1.17.1 | MIT | Reading field values; the enlarged-page copy for pdf.js | The project is no longer actively developed but stable. Drop-in successors: `@cantoo/pdf-lib`, `@libpdf/core` |
+| **@expo-google-fonts/noto-sans** (Noto Sans) | 0.4 | OFL-1.1 (font), MIT (package) | The font the forms embed (#94, ADR 0013): regular, bold and italic TrueType files that cover every Latin letter, Vietnamese included (ễ, ł, ș). Bundled with `?url`, loaded by both composition roots (`adapters/shared/formFonts.ts`) | Any OFL sans-serif TrueType font with the same coverage, such as DejaVu Sans (wider, a little larger) or Noto Sans straight from Google |
 | **pdfjs-dist** (pdf.js) | 6.5 | Apache-2.0 | Reading text with positions; drawing pages as pictures | Mozilla maintains it actively; alternative: PDFium compiled to WebAssembly |
 | **pkijs**, **asn1js** | 4.x | BSD-3-Clause | Checking PDF digital signatures (CMS/PKCS #7) | Maintained by PeculiarVentures; alternative: a Rust signature crate via Tauri |
 | **exceljs** | 4.4.0 | MIT | Writing the review workbook with colours, frozen headings and drop-down lists | Maintenance is slow but the library is stable. Alternative: SheetJS Pro, xlsx-populate |
@@ -427,8 +428,13 @@ version in place. Types: `app/src/kernel/model/template.ts`.
   endings, and `test/encoding.test.ts` fails on a file saved in another encoding.
 - **The layout says what each text is** (ADR 0013, #96). The layout engine gives
   every text a role (heading, paragraph, label, help text, decoration) and marks
-  its links, so a renderer only has to draw. The pdf-lib renderer ignores the
-  roles; they exist for the tagged PDF/UA renderer that replaces it (#94).
+  its links, so the renderer only has to draw.
+- **Forms are tagged PDF/UA-1 files** (ADR 0013, #98). PDFKit writes the
+  structure tree (headings, paragraphs, links, one `Form` element per field),
+  the language and tab order by structure, so screen readers can fill in the
+  forms. The forms embed Noto Sans, and the whole regular font is embedded for
+  typed text, so a reader can show any Latin letter an applicant types (about
+  200 KB more per PDF). The switch gave every form a new version code once.
 - **The kernel decides, adapters only report.** For example, the signature
   adapter reports facts (intact? covers the whole file?) and the kernel decides
   what is "OK". A new library therefore cannot silently change the rules.
@@ -444,8 +450,11 @@ version in place. Types: `app/src/kernel/model/template.ts`.
   - pdf.js ignores text outside the page. On flattened forms, text that
     overflows a box can run past the paper edge, so the pdf.js adapter reads text
     from a copy with enlarged page boxes (made with pdf-lib). Positions are unaffected.
-  - pdf-lib's width function applies kerning that its drawing does not, so text is
-    measured from the raw font data instead.
+  - PDFKit's form helpers write no appearance streams and cannot set a maximum
+    length, so the PDFKit adapter writes the field dictionaries and draws each
+    field's look itself. It also turns off PDFKit's default Helvetica (missing
+    in the browser build) and stops PDFKit from writing a PDF/A-1 `CIDSet`,
+    which PDF/UA validators reject.
   - zxing-wasm downloads its WebAssembly from the internet by default; the app
     always passes the bundled copy, so it works offline.
   - OpenCV's module looks like a promise to JavaScript, so it is loaded through a
@@ -473,6 +482,7 @@ Run from `app/`:
 | `test/kernel/kernel.test.ts` | The kernel's rules, with in-memory fake ports (proves no library is needed) |
 | `test/kernel/scanMarks.test.ts` | Scan marks are printer-safe and never overlap content, on every real page |
 | `test/contracts/contracts.ts` + `test/adapters/contracts.test.ts` | Every adapter keeps its port's promise. **A replacement library must pass the same contract.** |
+| `test/adapters/taggedForm.test.ts` | A built form has the PDF/UA essentials: language, tab order by structure, every field in a `Form` element with a tooltip, the footer address as a tagged link |
 | `test/adapters/scan.e2e.test.ts` | Print → tick with a pen → photograph badly (tilted, upside down, thumb over a corner) → import |
 | `test/architecture.test.ts` | The dependency rules of [section 5](#5-how-the-code-is-organised) |
 | `test/documentation.test.ts` | Every source file has a banner; every export has hover documentation |
@@ -575,7 +585,11 @@ cancels the older run, to save Actions minutes (issue #78).
   strengthened later.
 - **Handwriting** on paper copies is not read; those fields are listed for manual
   entry, and signatures on paper must be checked by a person.
-- **Fonts:** forms use the PDF standard fonts, which cover Western European
-  letters (å, ä, ö, é, ü, …). Other characters appear as `?`.
+- **Fonts:** forms embed Noto Sans, which covers Latin, Greek and Cyrillic
+  letters. Letters of other scripts (such as Chinese or Arabic) cannot be
+  printed on the form or shown in typed text.
+- **Signed forms are not accessible any more:** eduSign adds untagged content
+  when it signs, so the signed copy is no longer PDF/UA. The tags matter while
+  the applicant fills in the form.
 - **iPhone photos in HEIC format** cannot be opened; ask for JPEG or a PDF scan.
 - **Builds are not code-signed** (see [section 12](#12-building-and-releasing)).

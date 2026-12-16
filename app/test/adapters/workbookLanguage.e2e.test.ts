@@ -53,7 +53,7 @@ describe("review workbook language", () => {
     await mkdir(join(project, "mallar"), { recursive: true });
     await copyFile(join(FIX, "mallar", "index.json"), join(project, "mallar", "index.json"));
     await copyFile(join(FIX, "blankettdefinitioner.xlsx"), join(project, "blankettdefinitioner.xlsx"));
-    await buildForms(createNodeBuildPorts(), project);
+    await buildForms(await createNodeBuildPorts(), project);
     termDir = join(dir, "exempel", "HT26");
   });
 
