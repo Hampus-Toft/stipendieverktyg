@@ -156,6 +156,7 @@
   "selfcheck-page-text-intro": "Innan du skickar din ansökan kan du kontrollera att den är komplett. Sidan gör samma kontroller som stipendiekommitténs program.",
   "selfcheck-page-text-notADecision": "\"Komplett\" betyder att ett program inte hittade något som saknas. Det är inget beslut om du kan få stipendium, eller hur mycket.",
   "selfcheck-page-text-privacy": "Dina filer lämnar aldrig din dator. De kontrolleras i det här webbläsarfönstret; ingenting laddas upp eller sparas.",
+  "selfcheck-page-text-scholarshipAttachmentFound": "Hittade bilagan '{kind}', som krävs för stipendiet '{scholarship}'.",
   "selfcheck-page-warning-applicantNotSigned": "Sidan hittade ingen signatur från dig ({name}). Signera blanketten via eduSign med samma namn som du skrev på den och kontrollera igen. Se riktlinjerna och exempelansökan.",
   "selfcheck-page-warning-attachmentNotChecked": "Sidan kan inte kontrollera '{kind}'. Se till att det är bifogat och visar det som riktlinjerna kräver. Se riktlinjerna och exempelansökan.",
   "selfcheck-page-warning-certifierNotSigned": "Sidan hittade ingen signatur från intygaren ({name}). Skicka blanketten till hen via eduSign och kontrollera att namnet på blanketten är stavat som i signaturen. Se riktlinjerna och exempelansökan.",
