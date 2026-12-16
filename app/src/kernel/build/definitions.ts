@@ -10,18 +10,21 @@
  * - sheet **Blanketter**: one row per form (id, titles, file names, number of witnesses, ...)
  * - sheet **Gemensamt**: shared texts, usable anywhere as `{key}`
  * - sheet **Stipendier**: the scholarships applicants can tick
+ * - sheet **Dokumenttyper** (optional): the kinds of document applicants attach (ADR 0012)
  * - one sheet **per form**, named by the form's id: one row per line on the form
  *
  * **What you will find here:** the {@link Row}, {@link FormDef} and
- * {@link Definitions} types, {@link rowsOf} and {@link parseDefinitions}.
+ * {@link Definitions} types, {@link rowsOf}, {@link parseDocumentKinds} and
+ * {@link parseDefinitions}.
  *
  * @packageDocumentation
  */
 import type { SheetData } from "../ports";
+import type { DocumentKind } from "../model/template";
 import { DefinitionError } from "../model/errors";
 import { DEFINITIONS_FILE } from "../project/projectFiles";
 import { msg } from "../i18n/messages";
-import { rowRef } from "./texts";
+import { rowRef, split } from "./texts";
 
 /**
  * One spreadsheet row: column heading (in lower case) -> cell text.
@@ -47,6 +50,12 @@ export interface Definitions {
   stip: Row[];
   /** The forms marked for inclusion, in the order of the "Blanketter" sheet. */
   forms: FormDef[];
+  /**
+   * Kinds of document, from the "Dokumenttyper" sheet, in sheet order.
+   * `undefined` when the sheet is missing or has no kinds: the importer then
+   * keeps using the list in code.
+   */
+  kinds?: DocumentKind[];
 }
 
 /**
@@ -106,5 +115,43 @@ export function parseDefinitions(sheets: SheetData[]): Definitions {
     if (!sheet) throw new DefinitionError(msg("build-dialog-error-formSheetMissing", { where: rowRef("Blanketter", r._rad), sheet: r.id }));
     forms.push({ meta: r, id: r.id, rows: rowsOf(sheet) });
   }
-  return { gem, stip, forms };
+  const kindSheet = byName.get("Dokumenttyper");
+  const kinds = kindSheet ? parseDocumentKinds(kindSheet) : [];
+  return {
+    gem,
+    stip,
+    forms,
+    kinds: kinds.length ? kinds : undefined,
+  };
+}
+
+/** Cell values that untick the `pdf` checkbox. Excel stores a checkbox as `TRUE`/`FALSE`. */
+const NOT_PDF = new Set([
+  "false",
+  "falskt",
+  "nej",
+  "no",
+  "0",
+]);
+
+/**
+ * Reads the "Dokumenttyper" sheet: columns `nyckel`, `svenska`, `english`,
+ * `nyckelord` (words separated by `;`) and `pdf` (a checkbox; empty counts as ticked).
+ * @param sheet - The sheet.
+ * @returns One kind per row with a key, in sheet order. Empty keywords are dropped,
+ *   because an empty word would match every document.
+ * @example
+ * ```ts
+ * // nyckel: personbevis | svenska: Personbevis | nyckelord: Personbevis; Skatteverket | pdf: TRUE
+ * parseDocumentKinds(sheet)[0].keywords; // ["Personbevis", "Skatteverket"]
+ * ```
+ */
+export function parseDocumentKinds(sheet: SheetData): DocumentKind[] {
+  return rowsOf(sheet).filter((r) => r.nyckel).map((r) => ({
+    key: r.nyckel,
+    sv: r.svenska || r.nyckel,
+    en: r.english || r.svenska || r.nyckel,
+    keywords: split(r.nyckelord).filter((w) => w),
+    pdf: !NOT_PDF.has((r.pdf ?? "").trim().toLowerCase()),
+  }));
 }

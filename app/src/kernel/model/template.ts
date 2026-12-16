@@ -12,7 +12,7 @@
  * still be read. Add only optional keys, so older entries still load.
  *
  * **What you will find here:** {@link TemplateEntry}, {@link TemplateIndex},
- * {@link FieldPlacement}, {@link ScanMarkInfo}, and the footer code helpers
+ * {@link FieldPlacement}, {@link ScanMarkInfo}, {@link DocumentKind}, and the footer code helpers
  * {@link footerTag} and {@link FOOTER_RE}.
  *
  * @packageDocumentation
@@ -67,6 +67,31 @@ export interface TemplateEntry {
    * cannot be read.
    */
   scan?: ScanMarkInfo;
+  /**
+   * The kinds of document an applicant can attach, from the *Dokumenttyper*
+   * sheet of the definitions when this version was built. Absent when the
+   * definitions had no such sheet (or it was empty); the importer then uses the
+   * list in code (`DOC_TYPES` in `kernel/import/classify.ts`).
+   */
+  documentKinds?: DocumentKind[];
+}
+
+/** One kind of document an applicant can attach, from the *Dokumenttyper* sheet (ADR 0012). */
+export interface DocumentKind {
+  /** Key used in the `kräver` columns, e.g. `"personbevis"`. */
+  key: string;
+  /** Swedish name shown to people. */
+  sv: string;
+  /** English name shown to people (falls back to the Swedish one). */
+  en: string;
+  /** Words, any of which in a document's text identifies the kind. */
+  keywords: string[];
+  /**
+   * `true`: the proof must be a PDF and is recognised by its keywords.
+   * `false`: any file format is accepted (e.g. a screenshot), and the app never
+   * tries to recognise it.
+   */
+  pdf: boolean;
 }
 
 /** Where the scan alignment markers of a form version are printed. */
