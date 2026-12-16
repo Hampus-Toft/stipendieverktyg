@@ -1,6 +1,7 @@
 # Runs the Rust format check, the type checker and all tests for every pull
 # request and every push to the default branch. The tests include the port
 # contract tests, the architecture rules and the paper-scan end-to-end test.
+# Last, veraPDF checks that the built forms are accessible (PDF/UA-1).
 #
 # Kept small on purpose (issue #78): GitHub counts every job as at least one
 # whole minute, so the checks share one job, a push to a pull request branch
@@ -59,3 +60,21 @@ jobs:
       # runs the built desktop front end in Chrome (preinstalled on GitHub's Ubuntu runners)
       - run: npm run build
       - run: npm run test:ui
+      # Accessibility (ADR 0013, #99): every form built from the test definitions
+      # must pass veraPDF's PDF/UA-1 check. veraPDF comes from Maven Central as
+      # one jar, pinned by version and SHA-256, so a changed download fails the
+      # job. Java is preinstalled on GitHub's Ubuntu runners. veraPDF exits with
+      # an error when a file fails a rule, and lists the failed rules.
+      - name: Check the built forms with veraPDF (PDF/UA-1)
+        env:
+          VERAPDF_VERSION: 1.28.2
+          VERAPDF_SHA256: 687d4d8bcfec48c9f7e931cf78ed061f1eeccfba55d4cdc000ba9b4d8aa46ce6
+        run: |
+          jar="$RUNNER_TEMP/verapdf.jar"
+          curl -fsSL -o "$jar" "https://repo1.maven.org/maven2/org/verapdf/apps/greenfield-apps/$VERAPDF_VERSION/greenfield-apps-$VERAPDF_VERSION.jar"
+          echo "$VERAPDF_SHA256  $jar" | sha256sum --check
+          project="$RUNNER_TEMP/forms"
+          mkdir -p "$project"
+          cp test/fixtures/blankettdefinitioner.xlsx "$project/"
+          npm run cli -- build "$project"
+          java -cp "$jar" org.verapdf.apps.GreenfieldCliWrapper --flavour ua1 --format text "$project"/blanketter/*.pdf
