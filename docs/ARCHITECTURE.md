@@ -387,6 +387,7 @@ version in place. Types: `app/src/kernel/model/template.ts`.
 | **Tauri** (`tauri`, `@tauri-apps/api`, `plugin-fs`, `plugin-dialog`, `plugin-persisted-scope`) | 2.x | MIT/Apache-2.0 | A small desktop app (≈ 7 MB) for Windows, Mac and Linux built from a web page; file access and folder dialogs; remembering which folders the user granted | Electron (larger download). Only `src-tauri/`, `adapters/tauri/`, `composition/tauri.ts` and the folder dialog in `ui/main.ts` would change |
 | **pdf-lib** | 1.17.1 | MIT | Creating PDFs with fillable fields; reading field values | The project is no longer actively developed but stable. Drop-in successors: `@cantoo/pdf-lib`, `@libpdf/core` |
 | **@pdf-lib/standard-fonts** | 1.0.0 | MIT | Exact character widths of the built-in PDF fonts | Any source of Adobe's standard font widths |
+| **@expo-google-fonts/noto-sans** (Noto Sans) | 0.4 | OFL-1.1 (font), MIT (package) | The font the forms will embed (#94, ADR 0013): regular, bold and italic TrueType files that cover every Latin letter, Vietnamese included (ễ, ł, ș). Bundled with `?url`, loaded by both composition roots (`adapters/shared/formFonts.ts`); not drawn with until the PDFKit renderer (#98) | Any OFL sans-serif TrueType font with the same coverage, such as DejaVu Sans (wider, a little larger) or Noto Sans straight from Google |
 | **pdfjs-dist** (pdf.js) | 6.5 | Apache-2.0 | Reading text with positions; drawing pages as pictures | Mozilla maintains it actively; alternative: PDFium compiled to WebAssembly |
 | **pkijs**, **asn1js** | 4.x | BSD-3-Clause | Checking PDF digital signatures (CMS/PKCS #7) | Maintained by PeculiarVentures; alternative: a Rust signature crate via Tauri |
 | **exceljs** | 4.4.0 | MIT | Writing the review workbook with colours, frozen headings and drop-down lists | Maintenance is slow but the library is stable. Alternative: SheetJS Pro, xlsx-populate |
@@ -401,7 +402,7 @@ version in place. Types: `app/src/kernel/model/template.ts`.
 |---|---|
 | `typescript` | Type checking (the code is TypeScript; version 7) |
 | `typescript5` (alias of `typescript@5`) | Only for `test/documentation.test.ts` and `test/listLayout.test.ts`: TypeScript 7 has no programming interface yet |
-| `vite` | Bundles the app's web page; copies pdf.js's worker and zxing's WebAssembly into the app so it works offline |
+| `vite` | Bundles the app's web page; copies pdf.js's worker, zxing's WebAssembly and the form fonts into the app so it works offline |
 | `vitest` | Runs the tests |
 | `tsx` | Runs TypeScript scripts (command line, UI smoke test) |
 | `@napi-rs/canvas` | Drawing and picture decoding in Node (tests and command line only) |
@@ -545,6 +546,7 @@ cancels the older run, to save Actions minutes (issue #78).
 | add a check on answers | `kernel/import/inspectFile.ts` (`typedValueWarnings`, `tickWarnings`) or `kernel/import/checks.ts`; give its warning a row in `kernel/selfcheck/warningResults.ts` (*problem* only if it is certain) and an applicant text `selfcheck-page-warning-*` |
 | change the review workbook's columns or colours | `kernel/import/reviewBook.ts`; colours in the ExcelJS adapter |
 | change the scan marks | `kernel/model/scanMarks.ts`; run `test/kernel/scanMarks.test.ts` and the paper end-to-end test |
+| change the font of the forms | `FORM_FONT_FILES` in `adapters/shared/formFonts.ts` and the three font `?url` imports in `composition/tauri.ts`. Keep one open-licence font that covers Vietnamese. Once the forms are drawn with it (#98), a new font changes every version code. |
 | change the app window | `app/index.html`, `src/ui/main.ts`, `src/ui/style.css` |
 | change or add a text the user sees | `src/locales/en.json` first, then the same key in `sv.json`; use the key in the code (`msg("...")` or `data-i18n` in `index.html`). Keep the keys in sorted order. `test/locales.test.ts` checks both files. |
 

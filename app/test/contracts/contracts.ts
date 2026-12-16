@@ -27,22 +27,52 @@ import type {
   SpreadsheetReader,
   TextMetrics,
 } from "../../src/kernel/ports";
-import type { LayoutDocument } from "../../src/kernel/model/layout";
+import type { FontStyle, LayoutDocument } from "../../src/kernel/model/layout";
 
 export const FIX = join(__dirname, "..", "fixtures");
 export const sample = (rel: string) => readFile(join(FIX, "exempel", "HT26", "inkommet", rel)).then((b) => new Uint8Array(b));
 
 // ---------------------------------------------------------------- TextMetrics
-export function textMetricsContract(name: string, make: () => TextMetrics) {
+export function textMetricsContract(name: string, make: () => TextMetrics, drawnWith: { renderer: PdfFormRenderer; text: PdfTextInspector }) {
   describe(`TextMetrics contract: ${name}`, () => {
     const m = make();
-    it("matches the standard Helvetica metrics (Adobe's published widths)", () => {
-      expect(m.widthOf("Namn", "regular", 10)).toBeCloseTo(26.67, 2);
-      expect(m.widthOf("Åäö Göransson", "bold", 10)).toBeCloseTo(74.46, 2);
-      expect(m.widthOf("Hello – world", "italic", 10)).toBeCloseTo(57.79, 2);
+    const samples: [string, FontStyle][] = [
+      ["Namn", "regular"],
+      ["Åäö Göransson", "bold"],
+      ["Hello – world", "italic"],
+      ["AVATAR Tower, Wave", "regular"],
+    ];
+    it("measures text exactly as wide as the renderer draws it, kerning included", async () => {
+      const items = samples.map(([text, font], i) => ({
+        kind: "text" as const,
+        x: 50,
+        y: 800 - i * 30,
+        text,
+        font,
+        size: 10,
+        color: { r: 0, g: 0, b: 0 },
+        align: "left" as const,
+        role: { type: "paragraph" as const },
+      }));
+      const layout = {
+        title: "Metrics",
+        lang: "en",
+        width: 595.28,
+        height: 841.89,
+        pages: [{ items }],
+      };
+      const doc = await drawnWith.text.open(await drawnWith.renderer.render(layout));
+      const runs = await doc.textRuns(0);
+      await doc.close();
+      for (const [text, font] of samples) {
+        const run = runs.find((r) => r.text === text);
+        expect(run, text).toBeDefined();
+        expect(m.widthOf(text, font, 10), text).toBeCloseTo(run!.width, 1);
+      }
     });
-    it("does not apply kerning", () => {
-      expect(m.widthOf("AV", "regular", 10)).toBeCloseTo(m.widthOf("A", "regular", 10) + m.widthOf("V", "regular", 10), 6);
+    it("gives a positive width to every letter, and none to an empty text", () => {
+      for (const [text, font] of samples) expect(m.widthOf(text, font, 10)).toBeGreaterThan(0);
+      expect(m.widthOf("", "regular", 10)).toBe(0);
     });
     it("scales linearly with size", () => {
       expect(m.widthOf("Stipendium", "regular", 18)).toBeCloseTo(2 * m.widthOf("Stipendium", "regular", 9), 6);
