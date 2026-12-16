@@ -14,7 +14,7 @@
  *
  * @packageDocumentation
  */
-import type { GrayImage, ImportPorts, PdfTextDocument } from "../ports";
+import type { GrayImage, InspectPorts, PdfTextDocument } from "../ports";
 import type { TemplateEntry, TemplateIndex } from "../model/template";
 import { msg, type Message } from "../i18n/messages";
 import { extension } from "../util/path";
@@ -87,7 +87,7 @@ export const NOTE_PAPER_FORM: Message = msg("import-workbook-text-paperForm");
  * @returns What the file is and what it contains. Never throws for a bad file;
  *   problems are reported in the result instead.
  */
-export async function inspectFile(ports: ImportPorts, index: TemplateIndex, file: FileRef): Promise<FileReport> {
+export async function inspectFile(ports: InspectPorts, index: TemplateIndex, file: FileRef): Promise<FileReport> {
   const ext = extension(file.name);
   const report: FileReport = {
     name: file.name,
@@ -151,7 +151,7 @@ async function classify(doc: PdfTextDocument, index: TemplateIndex): Promise<Cla
 }
 
 /** The file's signatures; one `error` entry if the file could not be checked. */
-async function readSignatures(ports: ImportPorts, bytes: Uint8Array): Promise<SignatureSummary[]> {
+async function readSignatures(ports: InspectPorts, bytes: Uint8Array): Promise<SignatureSummary[]> {
   try {
     return summarise(await ports.signatures.inspect(bytes));
   } catch (e) {
@@ -168,7 +168,7 @@ async function readSignatures(ports: ImportPorts, bytes: Uint8Array): Promise<Si
 }
 
 /** Draws every page as a picture (for scanned PDFs). */
-async function rasterizeAll(ports: ImportPorts, bytes: Uint8Array): Promise<GrayImage[]> {
+async function rasterizeAll(ports: InspectPorts, bytes: Uint8Array): Promise<GrayImage[]> {
   const doc = await ports.rasterizer.open(bytes);
   try {
     const out: GrayImage[] = [];
@@ -180,7 +180,7 @@ async function rasterizeAll(ports: ImportPorts, bytes: Uint8Array): Promise<Gray
 }
 
 /** Reads pictures of paper forms into the report. Pages that look like ours but cannot be read are explained in the note. */
-async function readPaper(ports: ImportPorts, index: TemplateIndex, pages: GrayImage[], report: FileReport): Promise<void> {
+async function readPaper(ports: InspectPorts, index: TemplateIndex, pages: GrayImage[], report: FileReport): Promise<void> {
   const problems: Message[] = [];
   for (const img of pages) {
     const page = await readScannedPage(ports.scans!, img, index);
@@ -198,7 +198,7 @@ async function readPaper(ports: ImportPorts, index: TemplateIndex, pages: GrayIm
 
 /** Reads the answers of one of our forms (fillable or flattened) and checks them. */
 async function readDigitalForm(
-  ports: ImportPorts, entry: TemplateEntry, bytes: Uint8Array, doc: PdfTextDocument, sigs: SignatureSummary[],
+  ports: InspectPorts, entry: TemplateEntry, bytes: Uint8Array, doc: PdfTextDocument, sigs: SignatureSummary[],
 ): Promise<DigitalForm> {
   const live = await ports.fieldReader.readFields(bytes);
   let values: Values;

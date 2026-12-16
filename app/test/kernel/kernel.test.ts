@@ -33,7 +33,7 @@ import {
 import { parseDefinitions, parseDocumentKinds } from "../../src/kernel/build/definitions";
 import { FormLayout } from "../../src/kernel/build/layoutEngine";
 import type { LayoutText } from "../../src/kernel/model/layout";
-import { validateForm } from "../../src/kernel/build/validate";
+import { validateForm, validateRequirements } from "../../src/kernel/build/validate";
 import { buildForms } from "../../src/kernel/build/buildForms";
 import { joinPath, parentPath, baseName } from "../../src/kernel/util/path";
 import { parseQrPayload, qrPayload } from "../../src/kernel/model/scanMarks";
@@ -401,6 +401,24 @@ describe("definitions", () => {
       "test row 3: 2 choices in val_svenska but 1 sub-keys (delnycklar)",
       "test row 4: unknown type 'unknown'",
     ]);
+  });
+  it("stops on a kräver column that names an unknown kind of document", () => {
+    const withRequirement = (kraver: string) => {
+      const sh = sheets([]);
+      sh[0].rows[0].push("kräver");
+      sh[0].rows[1].push(kraver);
+      return sh;
+    };
+    // without a Dokumenttyper sheet, the kinds in code are known
+    expect(validateRequirements(parseDefinitions(withRequirement("test; ladok_intyg")))).toEqual([]);
+    const typo = withRequirement("ladok_intg");
+    expect(validateRequirements(parseDefinitions(typo)).map(translator(CATALOGS.en))).toEqual([
+      "Blanketter row 2: kräver names 'ladok_intg', which is neither on the sheet Dokumenttyper nor a form. Check the spelling, or add the kind to Dokumenttyper.",
+    ]);
+    // with the sheet, only its kinds are known
+    const withSheet = withRequirement("medlemskap; ladok_intyg");
+    withSheet.push({ name: "Dokumenttyper", rows: [["nyckel", "pdf"], ["medlemskap", "False"]] });
+    expect(validateRequirements(parseDefinitions(withSheet)).map((e) => e.params?.kind)).toEqual(["ladok_intyg"]);
   });
   it("builds forms with fake ports (no PDF library involved)", async () => {
     const fs = new MemoryFileSystem();

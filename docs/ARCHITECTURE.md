@@ -182,7 +182,7 @@ stipendieverktyg/                   the repository
 │  │  │  ├─ project/                folder/file names; the "create project" use case
 │  │  │  ├─ build/                  the "build forms" use case and its rules
 │  │  │  ├─ import/                 the "import applications" use case and its rules
-│  │  │  ├─ selfcheck/              what the applicant self-check page makes of each import warning (ADR 0011)
+│  │  │  ├─ selfcheck/              the applicant self-check (ADR 0011): is one applicant's set of files complete?
 │  │  │  ├─ i18n/                   messages (key + values) and translate(); no texts of its own (ADR 0004)
 │  │  │  └─ util/                   small path and picture helpers
 │  │  ├─ adapters/<library>/        one folder per library (+ shared/ for helpers several adapters share)
@@ -216,7 +216,10 @@ documentation cannot quietly fall behind the code.
    form definitions (`definitions.ts`).
 2. **Check every row** (`validate.ts`). All mistakes are listed together with
    sheet and row number, such as *"ansokan rad 14: okänd typ 'fätl'"*, and
-   nothing is written until the workbook is correct.
+   nothing is written until the workbook is correct. Every name in a `kräver`
+   column must be a kind on the *Dokumenttyper* sheet (or, without that sheet,
+   a kind in `DOC_TYPES`) or a form id, so a typo cannot silently drop a
+   requirement (ADR 0012, rule 4).
 3. **Lay out** each form in each language (`layoutEngine.ts`). This is our own code:
    it decides where every label, field and line goes, wraps long texts, starts new
    pages, and draws the footer and the scan marks. The result is plain data
@@ -275,6 +278,17 @@ flowchart LR
    own columns. Sheet names, headers and warnings are translated here, into the
    workbook's language (`workbookLanguage()` recognises it by the overview
    sheet's name). Until this step, warnings are messages (a key and values).
+
+### Checking one application (`kernel/selfcheck/checkApplication.ts`)
+
+The applicant self-check page ([ADR 0011](explanation/decisions/0011-applicant-self-check-page.md))
+runs steps 1 and 2 of the import on the files one applicant is about to send,
+with the same code, but without the paper-copy reader. Each warning becomes an
+item that is a *problem* or *could not confirm* (`warningResults.ts`); a form
+without warnings and each required attachment found are *confirmed*. The
+application is "complete, as far as this page can check" only when there is at
+least one digital form, no paper form and no warning at all. The ports it needs
+are `InspectPorts`, the part of `ImportPorts` that reads files.
 
 ### Paper copies (`kernel/import/scans.ts`)
 
