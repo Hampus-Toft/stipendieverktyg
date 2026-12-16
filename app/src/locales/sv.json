@@ -136,6 +136,8 @@
   "project-main-text-noFolderChosen": "Ingen mapp vald",
   "project-main-text-projectCreated": "Skapade `{file}`. Öppna den i Excel, anpassa texterna, spara och tryck sedan ”{button}”.",
   "project-main-text-projectFolderHelp": "Mappen där `blankettdefinitioner.xlsx` finns. Där skapas också mapparna `blanketter` (PDF:erna att lägga ut) och `mallar` (behövs vid inläsningen, radera inte).",
+  "selfcheck-page-text-attachmentFound": "Bilagan '{kind}' hittades.",
+  "selfcheck-page-text-formChecked": "Blanketten '{form}' är ifylld och signerad, så långt sidan kan kontrollera.",
   "selfcheck-page-warning-applicantNotSigned": "Sidan hittade ingen signatur från dig ({name}). Signera blanketten via eduSign med samma namn som du skrev på den och kontrollera igen. Se riktlinjerna och exempelansökan.",
   "selfcheck-page-warning-certifierNotSigned": "Sidan hittade ingen signatur från intygaren ({name}). Skicka blanketten till hen via eduSign och kontrollera att namnet på blanketten är stavat som i signaturen. Se riktlinjerna och exempelansökan.",
   "selfcheck-page-warning-checkGoranssonSandvikenThesis": "Du söker Göransson-Sandvikens studerandestipendium. Sidan kan inte kontrollera din kandidatuppsats och dina studiemål: se till att de är bifogade. Se riktlinjerna och exempelansökan.",
