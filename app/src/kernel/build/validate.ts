@@ -147,7 +147,7 @@ export function validateForm(form: FormDef, stip: Row[]): Message[] {
 }
 
 /**
- * Checks that every `kräver` column names something an applicant can send: a
+ * Checks that every `kräver` column (sheets "Blanketter" and "Stipendier") names something an applicant can send: a
  * kind on the "Dokumenttyper" sheet, or one of the forms being built. A typo
  * must stop the build, or the requirement would silently be lost (ADR 0012, rule 4).
  *
@@ -159,11 +159,13 @@ export function validateForm(form: FormDef, stip: Row[]): Message[] {
 export function validateRequirements(defs: Definitions): Message[] {
   const known = new Set([...(defs.kinds?.map((k) => k.key) ?? DOC_TYPES.map(([key]) => key)), ...defs.forms.map((f) => f.id)]);
   const errs: Message[] = [];
-  for (const f of defs.forms) {
-    for (const kind of split(f.meta["kräver"])) {
-      if (!known.has(kind)) errs.push(msg("build-dialog-error-unknownDocumentKind", { where: rowRef("Blanketter", f.meta._rad), kind }));
+  const check = (sheet: string, r: Row) => {
+    for (const kind of split(r["kräver"])) {
+      if (kind && !known.has(kind)) errs.push(msg("build-dialog-error-unknownDocumentKind", { where: rowRef(sheet, r._rad), kind }));
     }
-  }
+  };
+  defs.forms.forEach((f) => check("Blanketter", f.meta));
+  defs.stip.forEach((s) => check("Stipendier", s));
   return errs;
 }
 

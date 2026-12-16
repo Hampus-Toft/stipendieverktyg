@@ -12,7 +12,7 @@
  * still be read. Add only optional keys, so older entries still load.
  *
  * **What you will find here:** {@link TemplateEntry}, {@link TemplateIndex},
- * {@link FieldPlacement}, {@link ScanMarkInfo}, {@link DocumentKind}, and the footer code helpers
+ * {@link FieldPlacement}, {@link ScanMarkInfo}, {@link DocumentKind}, {@link ScholarshipRule}, and the footer code helpers
  * {@link footerTag} and {@link FOOTER_RE}.
  *
  * @packageDocumentation
@@ -74,6 +74,25 @@ export interface TemplateEntry {
    * list in code (`DOC_TYPES` in `kernel/import/classify.ts`).
    */
   documentKinds?: DocumentKind[];
+  /**
+   * What the scholarships an applicant can tick on this version ask for, from
+   * the *Stipendier* sheet's `kräver` and `påminnelse_*` columns when this
+   * version was last built (ADR 0012). Only scholarships with a requirement or a
+   * reminder are listed; absent when there are none.
+   */
+  scholarshipRules?: ScholarshipRule[];
+}
+
+/** What one scholarship asks of the applicant who ticks it (ADR 0012, rules 2 and 3). */
+export interface ScholarshipRule {
+  /** The scholarship's key; its tick box on the form is the field `stip_<key>`. */
+  key: string;
+  /** Document kinds the applicant must attach when ticking it, e.g. `["personbevis"]`. */
+  requires: string[];
+  /** Reminder for the applicant, in Swedish (may be empty). */
+  reminderSv: string;
+  /** Reminder for the applicant, in English (falls back to the Swedish one; may be empty). */
+  reminderEn: string;
 }
 
 /** One kind of document an applicant can attach, from the *Dokumenttyper* sheet (ADR 0012). */

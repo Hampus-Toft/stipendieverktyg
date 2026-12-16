@@ -18,14 +18,19 @@
  *    forms already handed out can still be read.
  *
  * **What you will find here:** {@link buildForms}, {@link loadDefinitions},
- * {@link formatTimestamp}, and the {@link BuildReport} / {@link BuiltForm} result types.
+ * {@link formatTimestamp}, {@link scholarshipRules}, and the {@link BuildReport} / {@link BuiltForm} result types.
  *
  * @packageDocumentation
  */
 import type { BuildPorts, Reporter } from "../ports";
 import { DefinitionError, FileBusyError } from "../model/errors";
 import { MARKER_DICTIONARY, markerCorners } from "../model/scanMarks";
-import { templateId, type TemplateEntry } from "../model/template";
+import {
+  templateId,
+  type FieldPlacement,
+  type ScholarshipRule,
+  type TemplateEntry,
+} from "../model/template";
 import { baseName, joinPath } from "../util/path";
 import {
   DEFINITIONS_FILE,
@@ -33,7 +38,7 @@ import {
   readTemplateIndex,
   writeTemplateIndex,
 } from "../project/projectFiles";
-import { parseDefinitions, type Definitions } from "./definitions";
+import { parseDefinitions, type Definitions, type Row } from "./definitions";
 import {
   FormLayout,
   PAGE_H,
@@ -163,6 +168,8 @@ export async function buildForms(ports: BuildPorts, projectDir: string, opts: Bu
         radio_labels: final.radioLabels,
       };
       if (defs.kinds) entry.documentKinds = defs.kinds;
+      const rules = scholarshipRules(defs.stip, final.fields);
+      if (rules.length) entry.scholarshipRules = rules;
       if (scanMarks) {
         entry.scan = {
           dictionary: MARKER_DICTIONARY,
@@ -186,4 +193,23 @@ export async function buildForms(ports: BuildPorts, projectDir: string, opts: Bu
   await writeTemplateIndex(ports.fs, projectDir, index);
   for (const w of warnings) opts.reporter?.warn(w);
   return { built, warnings };
+}
+
+/**
+ * The requirements and reminders of the scholarships an applicant can tick on one form version.
+ * @param stip - The rows of the "Stipendier" sheet.
+ * @param fields - The version's fields; a scholarship is on the form when its tick box `stip_<key>` is.
+ * @returns One rule per scholarship on the form that has a `kräver` or a reminder, in sheet order.
+ */
+export function scholarshipRules(stip: Row[], fields: FieldPlacement[]): ScholarshipRule[] {
+  const names = new Set(fields.map((f) => f.name));
+  return stip
+    .filter((s) => names.has(`stip_${s.nyckel}`))
+    .map((s) => ({
+      key: s.nyckel,
+      requires: split(s["kräver"]).filter((k) => k),
+      reminderSv: s["påminnelse_svenska"] ?? "",
+      reminderEn: s["påminnelse_english"] || s["påminnelse_svenska"] || "",
+    }))
+    .filter((r) => r.requires.length || r.reminderSv || r.reminderEn);
 }
