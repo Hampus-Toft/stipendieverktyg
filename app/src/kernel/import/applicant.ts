@@ -11,7 +11,7 @@
  * paper forms, then folder-level checks.
  *
  * **What you will find here:** {@link summariseApplicant}, its result
- * {@link ApplicantReport}, and {@link requirementWarnings}.
+ * {@link ApplicantReport}, {@link requiredDocuments} and {@link requirementWarnings}.
  *
  * @packageDocumentation
  */
@@ -56,7 +56,7 @@ export function summariseApplicant(folder: string, files: FileReport[]): Applica
   const warnings: Message[] = [];
   const forms: Message[] = [];
   const types = new Map<string, number>();
-  const found: { entry: TemplateEntry; values: Values }[] = [];
+  const found: FilledForm[] = [];
 
   for (const f of files) {
     types.set(f.kind, (types.get(f.kind) ?? 0) + 1);
@@ -92,10 +92,62 @@ export function summariseApplicant(folder: string, files: FileReport[]): Applica
   };
 }
 
+/** The documents an applicant's forms require (see {@link requiredDocuments}). */
+export interface RequiredDocuments {
+  /** Kinds the forms' own `kräver` columns require. */
+  formKinds: Set<string>;
+  /** Per ticked scholarship key: the kinds it requires that the forms do not already require. */
+  byScholarship: Map<string, Set<string>>;
+  /** Kinds whose `pdf` box is unticked: never recognised, so they must be checked by hand. */
+  notPdf: Set<string>;
+  /** The reminders of the ticked scholarships, in each form's language, without repeats. */
+  reminders: Message[];
+}
+
+/** One of the applicant's forms with its answers. */
+export interface FilledForm {
+  /** The form version. */
+  entry: TemplateEntry;
+  /** The answers; a ticked scholarship is `stip_<key>` = `X`. */
+  values: Values;
+}
+
+/**
+ * The documents an applicant's forms require: the union of each form's `kräver`
+ * and the requirements of every scholarship ticked on it (ADR 0012, rule 3),
+ * using the rules stored with each form version.
+ * @param forms - The applicant's forms (digital and paper) with their answers.
+ */
+export function requiredDocuments(forms: FilledForm[]): RequiredDocuments {
+  const notPdf = new Set(forms.flatMap(({ entry }) => entry.documentKinds ?? []).filter((k) => !k.pdf).map((k) => k.key));
+  const formKinds = new Set(forms.flatMap(({ entry }) => entry.kraver ?? []));
+  const byScholarship = new Map<string, Set<string>>();
+  const reminders: Message[] = [];
+  const seen = new Set<string>();
+  for (const { entry, values } of forms) {
+    for (const rule of entry.scholarshipRules ?? []) {
+      if (values[`stip_${rule.key}`] !== "X") continue;
+      const need = byScholarship.get(rule.key) ?? new Set<string>();
+      rule.requires.filter((k) => !formKinds.has(k)).forEach((k) => need.add(k));
+      byScholarship.set(rule.key, need);
+      const reminder = entry.lang === "en" ? rule.reminderEn : rule.reminderSv;
+      const m = msg("import-log-warning-scholarshipReminder", { scholarship: rule.key, reminder });
+      if (reminder && !seen.has(JSON.stringify(m))) reminders.push(m);
+      seen.add(JSON.stringify(m));
+    }
+  }
+  const sorted = new Map([...byScholarship].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
+  return {
+    formKinds,
+    byScholarship: sorted,
+    notPdf,
+    reminders,
+  };
+}
+
 /**
  * What is missing, or must be checked by hand, among the documents the applicant's
- * forms require: the union of each form's `kräver` and the requirements of every
- * scholarship ticked on it (`stip_<key>` = `X`), plus the reminders of the
+ * forms require (see {@link requiredDocuments}), plus the reminders of the
  * ticked scholarships for the reviewer (ADR 0012, rules 3 and 7).
  *
  * @param forms - The applicant's forms (digital and paper) with their answers.
@@ -105,32 +157,23 @@ export function summariseApplicant(folder: string, files: FileReport[]): Applica
  *   scholarships (a kind the form already requires is not repeated); and the
  *   reminders, in the form's language.
  */
-export function requirementWarnings(forms: { entry: TemplateEntry; values: Values }[], kinds: Set<string>): Message[] {
-  const notPdf = new Set(forms.flatMap(({ entry }) => entry.documentKinds ?? []).filter((k) => !k.pdf).map((k) => k.key));
-  const formKinds = new Set(forms.flatMap(({ entry }) => entry.kraver ?? []));
-  const byScholarship = new Map<string, Set<string>>();
-  const reminders: Message[] = [];
-  for (const { entry, values } of forms) {
-    for (const rule of entry.scholarshipRules ?? []) {
-      if (values[`stip_${rule.key}`] !== "X") continue;
-      const need = byScholarship.get(rule.key) ?? new Set<string>();
-      rule.requires.filter((k) => !formKinds.has(k)).forEach((k) => need.add(k));
-      byScholarship.set(rule.key, need);
-      const reminder = entry.lang === "en" ? rule.reminderEn : rule.reminderSv;
-      if (reminder) reminders.push(msg("import-log-warning-scholarshipReminder", { scholarship: rule.key, reminder }));
-    }
-  }
+export function requirementWarnings(forms: FilledForm[], kinds: Set<string>): Message[] {
+  const {
+    formKinds,
+    byScholarship,
+    notPdf,
+    reminders,
+  } = requiredDocuments(forms);
   const out: Message[] = [];
   for (const kind of [...formKinds].sort()) {
     if (notPdf.has(kind)) out.push(msg("import-log-warning-attachmentNotChecked", { kind }));
     else if (!kinds.has(kind)) out.push(msg("import-log-warning-missingAttachment", { kind }));
   }
-  for (const [scholarship, need] of [...byScholarship].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) {
+  for (const [scholarship, need] of byScholarship) {
     for (const kind of [...need].sort()) {
       if (notPdf.has(kind)) out.push(msg("import-log-warning-scholarshipAttachmentNotChecked", { kind, scholarship }));
       else if (!kinds.has(kind)) out.push(msg("import-log-warning-missingScholarshipAttachment", { kind, scholarship }));
     }
   }
-  const seen = new Set<string>();
-  return [...out, ...reminders.filter((r) => !seen.has(JSON.stringify(r)) && seen.add(JSON.stringify(r)))];
+  return [...out, ...reminders];
 }

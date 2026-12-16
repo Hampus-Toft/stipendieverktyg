@@ -156,6 +156,7 @@
   "selfcheck-page-text-intro": "Before you send your application, check that it is complete. This page runs the same checks as the scholarship committee's program.",
   "selfcheck-page-text-notADecision": "\"Complete\" means that a program found nothing missing. It is not a decision on whether you can get a scholarship, or how much.",
   "selfcheck-page-text-privacy": "Your files never leave your computer. They are checked in this browser window; nothing is uploaded or saved.",
+  "selfcheck-page-text-scholarshipAttachmentFound": "Found the attachment '{kind}', required for the scholarship '{scholarship}'.",
   "selfcheck-page-warning-applicantNotSigned": "This page found no signature by you ({name}). Sign the form through eduSign with the same name as you wrote on it, then check again. See the guidelines and the example application.",
   "selfcheck-page-warning-attachmentNotChecked": "This page cannot check '{kind}'. Make sure it is attached and shows what the guidelines ask for. See the guidelines and the example application.",
   "selfcheck-page-warning-certifierNotSigned": "This page found no signature by the certifier ({name}). Send the form to them through eduSign, and check that their name on the form is spelled as in their signature. See the guidelines and the example application.",

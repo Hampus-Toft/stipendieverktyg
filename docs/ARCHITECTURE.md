@@ -295,7 +295,11 @@ The applicant self-check page ([ADR 0011](explanation/decisions/0011-applicant-s
 runs steps 1 and 2 of the import on the files one applicant is about to send,
 with the same code, but without the paper-copy reader. Each warning becomes an
 item that is a *problem* or *could not confirm* (`warningResults.ts`); a form
-without warnings and each required attachment found are *confirmed*. The
+without warnings and each required attachment found, for the form and for every
+ticked scholarship (`requiredDocuments` in `applicant.ts`), are *confirmed*. A
+kind whose `pdf` box is unticked is never confirmed: the applicant gets a hint to
+check it by hand. A ticked scholarship's reminder is always shown, as *could not
+confirm*, so it keeps the application from being complete (ADR 0012). The
 application is "complete, as far as this page can check" only when there is at
 least one digital form, no paper form and no warning at all. The ports it needs
 are `InspectPorts`, the part of `ImportPorts` that reads files.

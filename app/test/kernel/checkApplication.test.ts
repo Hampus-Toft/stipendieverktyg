@@ -107,6 +107,83 @@ describe("judgeApplication", () => {
     expect(judgeApplication(applicant).complete).toBe(false);
   });
 
+  describe("ticked scholarships (ADR 0012)", () => {
+    const withRules = {
+      ...ENTRY,
+      documentKinds: [
+        {
+          key: "ladok_intyg",
+          sv: "Ladok",
+          en: "Ladok",
+          keywords: ["Ladok"],
+          pdf: true,
+        },
+        {
+          key: "personbevis",
+          sv: "Personbevis",
+          en: "Personal certificate",
+          keywords: ["Skatteverket"],
+          pdf: true,
+        },
+        {
+          key: "medlemskap",
+          sv: "Medlemskap",
+          en: "Membership",
+          keywords: [],
+          pdf: false,
+        },
+      ],
+      scholarshipRules: [
+        {
+          key: "fodd",
+          requires: ["personbevis"],
+          reminderSv: "Bifoga personbevis som visar födelseort.",
+          reminderEn: "",
+        },
+        {
+          key: "nation",
+          requires: ["medlemskap"],
+          reminderSv: "",
+          reminderEn: "",
+        },
+      ],
+    } as TemplateEntry;
+    const formTicking = (values: Record<string, string>) => file("ansokan.pdf", "ansokan", {
+      form: { entry: withRules, values, warnings: [] },
+    });
+    const certificate = file("personbevis.pdf", "personbevis");
+    const results = (files: FileReport[]) => judge(files).items.map((i) => [i.result, i.text?.key]);
+
+    it("confirms a PDF kind found by its keywords, and always shows the reminder", () => {
+      const r = judge([formTicking({ stip_fodd: "X" }), transcript, certificate]);
+      expect(r.items.map((i) => [i.result, i.text?.key])).toEqual([
+        ["couldNotConfirm", "selfcheck-page-warning-scholarshipReminder"],
+        ["confirmed", "selfcheck-page-text-formChecked"],
+        ["confirmed", "selfcheck-page-text-attachmentFound"],
+        ["confirmed", "selfcheck-page-text-scholarshipAttachmentFound"],
+      ]);
+      expect(r.items[3].text?.params).toEqual({ kind: "personbevis", scholarship: "fodd" });
+      expect(r.complete).toBe(false);
+    });
+    it("asks for a PDF kind that was not found as a PDF", () => {
+      expect(results([formTicking({ stip_fodd: "X" }), transcript])).toContainEqual([
+        "couldNotConfirm",
+        "selfcheck-page-warning-missingScholarshipAttachment",
+      ]);
+    });
+    it("never confirms a kind that need not be a PDF, and says to check it by hand", () => {
+      const r = results([formTicking({ stip_nation: "X" }), transcript, file("medlem.png", "#image")]);
+      expect(r).toContainEqual(["couldNotConfirm", "selfcheck-page-warning-scholarshipAttachmentNotChecked"]);
+      expect(r.filter(([result]) => result === "confirmed").map(([, key]) => key)).toEqual([
+        "selfcheck-page-text-formChecked",
+        "selfcheck-page-text-attachmentFound",
+      ]);
+    });
+    it("ignores the rules of scholarships that are not ticked", () => {
+      expect(judge([formTicking({ stip_fodd: "", stip_nation: "" }), transcript]).complete).toBe(true);
+    });
+  });
+
   it("counts a warning missing from the table as could not confirm", () => {
     const r = judge([signedForm([msg("import-log-warning-somethingNew")]), transcript]);
     expect(r.complete).toBe(false);

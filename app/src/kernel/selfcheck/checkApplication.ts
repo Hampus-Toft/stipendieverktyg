@@ -27,7 +27,7 @@ import {
 } from "../i18n/messages";
 import type { TemplateIndex } from "../model/template";
 import type { InspectPorts } from "../ports";
-import { summariseApplicant, type ApplicantReport } from "../import/applicant";
+import { requiredDocuments, summariseApplicant, type ApplicantReport } from "../import/applicant";
 import { inspectFile, type FileRef } from "../import/inspectFile";
 import { WARNING_RESULTS, WRAPPER_WARNINGS, type WarningResult } from "./warningResults";
 
@@ -89,7 +89,12 @@ export async function checkApplication(ports: InspectPorts, index: TemplateIndex
  * @remarks
  * Every import warning becomes an item, with its result from `WARNING_RESULTS`;
  * a warning missing from the table counts as `couldNotConfirm`. A digital form
- * without warnings and every required attachment found are `confirmed`. The
+ * without warnings and every required attachment found (for the form, and for
+ * each ticked scholarship) are `confirmed`; a kind that need not be a PDF never
+ * is. A ticked scholarship's reminder comes from the import as a warning, so it
+ * is shown as `couldNotConfirm` whenever the scholarship is ticked and keeps the
+ * application from being complete: the page cannot tell whether the applicant
+ * has done what the reminder asks (ADR 0011, rule 8; ADR 0012, rules 3 and 7). The
  * application is complete only when at least one digital form was found, no
  * paper form was found, and there is no warning at all: every warning is either
  * a problem or something the page could not confirm.
@@ -103,9 +108,18 @@ export function judgeApplication(applicant: ApplicantReport): SelfCheckReport {
       items.push(confirmed(msg("selfcheck-page-text-formChecked", { form: f.form.entry.id }), f.form.entry.id));
     }
   }
-  const required = new Set(applicant.files.flatMap((f) => f.form?.entry.kraver ?? []));
-  for (const kind of [...required].sort()) {
-    if (kind in applicant.fileKinds) items.push(confirmed(msg("selfcheck-page-text-attachmentFound", { kind }), null));
+  // paper forms are never complete on this page, so only digital forms confirm attachments
+  const forms = applicant.files.flatMap((f) => (f.form ? [f.form] : []));
+  const { formKinds, byScholarship, notPdf } = requiredDocuments(forms);
+  // a kind that need not be a PDF is never recognised, so it is never confirmed (ADR 0012, rule 7)
+  const found = (kind: string) => !notPdf.has(kind) && kind in applicant.fileKinds;
+  for (const kind of [...formKinds].sort()) {
+    if (found(kind)) items.push(confirmed(msg("selfcheck-page-text-attachmentFound", { kind }), null));
+  }
+  for (const [scholarship, need] of byScholarship) {
+    for (const kind of [...need].sort()) {
+      if (found(kind)) items.push(confirmed(msg("selfcheck-page-text-scholarshipAttachmentFound", { kind, scholarship }), null));
+    }
   }
   items.sort((a, b) => ORDER[a.result] - ORDER[b.result]);
   const digitalForms = applicant.files.filter((f) => f.form).length;
