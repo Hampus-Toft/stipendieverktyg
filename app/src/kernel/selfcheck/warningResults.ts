@@ -67,6 +67,7 @@ const PAPER_FORM = "selfcheck-page-warning-paperForm";
  */
 export const WARNING_RESULTS: Readonly<Record<string, WarningForApplicant>> = {
   "import-log-warning-applicantNotSigned": { result: "couldNotConfirm", text: "selfcheck-page-warning-applicantNotSigned" },
+  "import-log-warning-attachmentNotChecked": { result: "couldNotConfirm", text: "selfcheck-page-warning-attachmentNotChecked" },
   "import-log-warning-cannotStraighten": { result: "couldNotConfirm", text: PAPER_FORM },
   "import-log-warning-certifierNotSigned": { result: "couldNotConfirm", text: "selfcheck-page-warning-certifierNotSigned" },
   "import-log-warning-checkGoranssonSandvikenThesis": { result: "couldNotConfirm", text: "selfcheck-page-warning-checkGoranssonSandvikenThesis" },
@@ -75,6 +76,7 @@ export const WARNING_RESULTS: Readonly<Record<string, WarningForApplicant>> = {
   "import-log-warning-handwrittenFields": { result: "couldNotConfirm", text: PAPER_FORM },
   "import-log-warning-invalidCheckDigit": { result: "problem", text: "selfcheck-page-warning-invalidCheckDigit" },
   "import-log-warning-missingAttachment": { result: "couldNotConfirm", text: "selfcheck-page-warning-missingAttachment" },
+  "import-log-warning-missingScholarshipAttachment": { result: "couldNotConfirm", text: "selfcheck-page-warning-missingScholarshipAttachment" },
   "import-log-warning-noCornerMarks": { result: "couldNotConfirm", text: PAPER_FORM },
   "import-log-warning-noFormFound": { result: "couldNotConfirm", text: "selfcheck-page-warning-noFormFound" },
   "import-log-warning-noPersonalNumberOrBirthDate": { result: "problem", text: "selfcheck-page-warning-noPersonalNumberOrBirthDate" },
@@ -87,6 +89,8 @@ export const WARNING_RESULTS: Readonly<Record<string, WarningForApplicant>> = {
   "import-log-warning-personalNumberLength": { result: "couldNotConfirm", text: "selfcheck-page-warning-personalNumberLength" },
   "import-log-warning-qrPageMismatch": { result: "couldNotConfirm", text: PAPER_FORM },
   "import-log-warning-qrUnreadable": { result: "couldNotConfirm", text: PAPER_FORM },
+  "import-log-warning-scholarshipAttachmentNotChecked": { result: "couldNotConfirm", text: "selfcheck-page-warning-scholarshipAttachmentNotChecked" },
+  "import-log-warning-scholarshipReminder": { result: "couldNotConfirm", text: "selfcheck-page-warning-scholarshipReminder" },
   "import-log-warning-signatureProblem": { result: "couldNotConfirm", text: "selfcheck-page-warning-signatureProblem" },
   "import-log-warning-signedTwice": { result: "problem", text: "selfcheck-page-warning-signedTwice" },
   "import-log-warning-textContinuesInAttachment": { result: "couldNotConfirm", text: "selfcheck-page-warning-textContinuesInAttachment" },

@@ -276,7 +276,13 @@ flowchart LR
      - *paper copy*: see below
    - **Checks** (`checks.ts`): personal number; who has signed.
 2. **Summarise each applicant** (`applicant.ts`): forms found, required attachments
-   missing, files to review, all warnings.
+   missing, files to review, all warnings. The required kinds are the union of
+   each form's `kräver` and the `kräver` of every scholarship ticked on it, from
+   the form version's entry (ADR 0012, rule 3); a kind missing only for a
+   scholarship gets a warning naming the scholarship. A kind whose `pdf` box is
+   unticked is never checked: the reviewer gets a note to check it by hand. The
+   reminder of every ticked scholarship is listed with the warnings, in the
+   language of the applicant's form.
 3. **Write the workbook** (`reviewBook.ts`, `ReviewWorkbookStore` port, ExcelJS),
    adding only rows that are not there yet and never touching the committee's
    own columns. Sheet names, headers and warnings are translated here, into the
