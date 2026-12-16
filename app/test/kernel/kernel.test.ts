@@ -22,6 +22,7 @@ import {
   KIND_SCANNED,
 } from "../../src/kernel/import/classify";
 import { inkRatio, readLiveValues, textInRect } from "../../src/kernel/import/readFields";
+import { requirementWarnings } from "../../src/kernel/import/applicant";
 import { geometryHash, roundCoordinate } from "../../src/kernel/build/versionHash";
 import { wrapText } from "../../src/kernel/build/wrap";
 import {
@@ -210,6 +211,83 @@ describe("reading values", () => {
       3,
       10,
     ], 10, 3)).toBe(0);
+  });
+});
+
+describe("required documents", () => {
+  const kind = (key: string, pdf: boolean): DocumentKind => ({
+    key,
+    sv: key,
+    en: key,
+    keywords: [key],
+    pdf,
+  });
+  const form = entry({
+    kraver: ["ladok_intyg"],
+    documentKinds: [
+      kind("ladok_intyg", true),
+      kind("personbevis", true),
+      kind("medlemskap", false),
+    ],
+    scholarshipRules: [
+      {
+        key: "resa",
+        requires: ["personbevis", "medlemskap"],
+        reminderSv: "Bifoga personbevis.",
+        reminderEn: "Attach a personal certificate.",
+      },
+      {
+        key: "flit",
+        requires: ["ladok_intyg"],
+        reminderSv: "",
+        reminderEn: "",
+      },
+    ],
+  });
+  const keys = (w: ReturnType<typeof requirementWarnings>) => w.map((m) => [
+    m.key,
+    m.params?.kind ?? m.params?.reminder,
+    m.params?.scholarship ?? "",
+  ]);
+
+  it("adds the requirements and reminders of each ticked scholarship to the form's", () => {
+    const warnings = requirementWarnings([{ entry: form, values: { stip_resa: "X", stip_flit: "X" } }], new Set(["ansokan"]));
+    expect(keys(warnings)).toEqual([
+      [
+        "import-log-warning-missingAttachment",
+        "ladok_intyg",
+        "",
+      ],
+      [
+        "import-log-warning-scholarshipAttachmentNotChecked",
+        "medlemskap",
+        "resa",
+      ],
+      [
+        "import-log-warning-missingScholarshipAttachment",
+        "personbevis",
+        "resa",
+      ],
+      [
+        "import-log-warning-scholarshipReminder",
+        "Bifoga personbevis.",
+        "resa",
+      ],
+    ]);
+    expect(translator(CATALOGS.en)(warnings[2])).toBe("missing personbevis, required for the scholarship resa");
+  });
+  it("is quiet about unticked scholarships and documents that were found", () => {
+    expect(requirementWarnings([{ entry: form, values: { stip_resa: "" } }], new Set(["ladok_intyg"]))).toEqual([]);
+    const enForm = { ...form, lang: "en" as const };
+    const found = requirementWarnings([{ entry: enForm, values: { stip_resa: "X" } }], new Set(["ladok_intyg", "personbevis"]));
+    expect(keys(found).map(([k, v]) => [k, v])).toEqual([
+      ["import-log-warning-scholarshipAttachmentNotChecked", "medlemskap"],
+      ["import-log-warning-scholarshipReminder", "Attach a personal certificate."],
+    ]);
+  });
+  it("keeps today's warnings for a version built before scholarship rules existed", () => {
+    const old = requirementWarnings([{ entry: entry({ kraver: ["ladok_intyg"] }), values: { stip_resa: "X" } }], new Set());
+    expect(keys(old)).toEqual([["import-log-warning-missingAttachment", "ladok_intyg", ""]]);
   });
 });
 
