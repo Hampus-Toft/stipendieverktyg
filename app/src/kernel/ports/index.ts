@@ -14,7 +14,7 @@
  * replacement.
  *
  * **What you will find here:** re-exports of every port type, plus
- * {@link BuildPorts}, {@link ScanPorts}, {@link ImportPorts} and {@link AllPorts}.
+ * {@link BuildPorts}, {@link ScanPorts}, {@link InspectPorts}, {@link ImportPorts} and {@link AllPorts}.
  * Which adapter fills which port is decided in `src/composition`.
  *
  * @packageDocumentation
@@ -88,9 +88,12 @@ export interface ScanPorts {
   images: ImageDecoder;
 }
 
-/** Everything the "import applications" use case (`kernel/import/importTerm.ts`) needs. */
-export interface ImportPorts {
-  /** Lists applicant folders, reads their files, saves the review workbook. */
+/**
+ * Everything needed to look at one submitted file (`kernel/import/inspectFile.ts`):
+ * shared by the import and the applicant self-check page.
+ */
+export interface InspectPorts {
+  /** Reads the submitted files. */
   fs: FileSystem;
   /** Reads answers from forms that are still fillable. */
   fieldReader: PdfFormFieldReader;
@@ -100,6 +103,14 @@ export interface ImportPorts {
   rasterizer: PdfPageRasterizer;
   /** Checks digital signatures. */
   signatures: SignatureInspector;
+  /** Paper copies. Optional: without it, scans and photos are only listed for manual review. */
+  scans?: ScanPorts;
+}
+
+/** Everything the "import applications" use case (`kernel/import/importTerm.ts`) needs. */
+export interface ImportPorts extends InspectPorts {
+  /** Lists applicant folders, reads their files, saves the review workbook. */
+  fs: FileSystem;
   /** Opens and saves the review workbook. */
   workbooks: ReviewWorkbookStore;
   /**
@@ -107,8 +118,6 @@ export interface ImportPorts {
    * Not an adapter: plain data that the composition root loads from `src/locales`.
    */
   texts: Catalogs;
-  /** Paper copies. Optional: without it, scans and photos are only listed for manual review. */
-  scans?: ScanPorts;
 }
 
 /** Every port; what the desktop app and the command line wire up. */
