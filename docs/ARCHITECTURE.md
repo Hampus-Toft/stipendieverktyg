@@ -478,6 +478,7 @@ Run from `app/`:
 | `test/documentation.test.ts` | Every source file has a banner; every export has hover documentation |
 | `test/listLayout.test.ts` | Every list written over several lines ends with a comma, and data lists with more than three items have one item per line, so adding an item changes one line ([ADR 0009](explanation/decisions/0009-list-layout.md)); Rust is checked by `cargo fmt --check` in CI |
 | `scripts/ui-smoke.ts` | The real app window: create project, build, import samples plus a photographed paper form |
+| veraPDF in CI (`.github/workflows/ci.yml`) | Every form built from the test definitions passes the PDF/UA-1 check ([ADR 0013](explanation/decisions/0013-tagged-forms-with-pdfkit.md)). To run it locally, download `greenfield-apps-<version>.jar` from Maven Central and run `java -cp greenfield-apps.jar org.verapdf.apps.GreenfieldCliWrapper --flavour ua1 <pdf files>` |
 
 The sample applications in `test/fixtures/exempel` cover: signed and flattened
 forms, a witness who has not signed, a misspelled witness name, overflowing
