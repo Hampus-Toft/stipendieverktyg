@@ -66,7 +66,12 @@ function files(dir: string, ext: string[]): string[] {
 
 /** Every key the code names, with the files that name it. */
 function keysInCode(): Map<string, string[]> {
-  const sources = [...files(join(ROOT, "src"), [".ts"]), ...files(join(ROOT, "scripts"), [".ts"]), join(ROOT, "index.html")];
+  const sources = [
+    ...files(join(ROOT, "src"), [".ts"]),
+    ...files(join(ROOT, "scripts"), [".ts"]),
+    join(ROOT, "index.html"),
+    join(ROOT, "selfcheck.html"),
+  ];
   const re = new RegExp(`["']((?:${PROCEDURES.join("|")})(?:-${KEY_PART}){3})["']`, "g");
   const found = new Map<string, string[]>();
   for (const f of sources) {

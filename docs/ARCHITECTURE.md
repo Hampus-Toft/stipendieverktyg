@@ -190,6 +190,7 @@ stipendieverktyg/                   the repository
 │  │  │  └─ util/                   small path and picture helpers
 │  │  ├─ adapters/<library>/        one folder per library (+ shared/ for helpers several adapters share)
 │  │  ├─ composition/               tauri.ts (app), node.ts (command line, tests), selfcheck.ts (self-check page)
+│  │  ├─ selfcheck/                 the applicant self-check page's code (the page is app/selfcheck.html)
 │  │  ├─ locales/                   en.json (source language) and sv.json: every text the user sees
 │  │  └─ ui/                        the app window's code (index.html is in app/)
 │  ├─ src-tauri/                    the native shell (Rust): opens the window; file, folder-dialog and folder-memory plugins
@@ -458,6 +459,10 @@ every applicant at once, and a form still looks and reads the same. Types: `app/
   forms. The forms embed Noto Sans, and the whole regular font is embedded for
   typed text, so a reader can show any Latin letter an applicant types (about
   200 KB more per PDF). The switch gave every form a new version code once.
+- **The self-check page is a folder of static files, not one HTML file** (#90).
+  Inlining everything into one file would need a new Vite plugin (ADR 0005) and
+  makes the page about a third larger (the pdf.js worker as base64), and it still
+  could not start the worker from `file://`. Measured: 2.67 MB as four files.
 - **A third composition root for the self-check page** (ADR 0011, #89). The page
   is a plain web page, so `composition/selfcheck.ts` wires only the ports that
   read one file (`InspectPorts`): a read-only file system over the dropped files,
@@ -516,6 +521,7 @@ Run from `app/`:
 | `test/documentation.test.ts` | Every source file has a banner; every export has hover documentation |
 | `test/listLayout.test.ts` | Every list written over several lines ends with a comma, and data lists with more than three items have one item per line, so adding an item changes one line ([ADR 0009](explanation/decisions/0009-list-layout.md)); Rust is checked by `cargo fmt --check` in CI |
 | `scripts/ui-smoke.ts` | The real app window: create project, build, import samples plus a photographed paper form |
+| `scripts/selfcheck-smoke.ts` | The built self-check page: size budget, every sample checked and none called complete, no request outside the page's own files, English switch (ADR 0011, rules 2, 4 and 10) |
 | veraPDF in CI (`.github/workflows/ci.yml`) | Every form built from the test definitions passes the PDF/UA-1 check ([ADR 0013](explanation/decisions/0013-tagged-forms-with-pdfkit.md)). To run it locally, download `greenfield-apps-<version>.jar` from Maven Central and run `java -cp greenfield-apps.jar org.verapdf.apps.GreenfieldCliWrapper --flavour ua1 <pdf files>` |
 
 The sample applications in `test/fixtures/exempel` cover: signed and flattened
@@ -529,6 +535,14 @@ building, which also checks that a rebuild keeps older versions readable.
 
 **Develop:** in `app/`, `npm install`, then `npm run app:dev` opens the app with live reload
 (needs Rust; on Linux also the WebKitGTK packages listed in `.github/workflows/release.yml`).
+
+**Self-check page:** `npm run build:selfcheck` writes the applicant self-check
+page (ADR 0011) to `app/dist-selfcheck/`: `selfcheck.html`, one script, the pdf.js
+worker and a style sheet, about 2.7 MB, with the repository's `mallar/index.json`
+embedded (`SELFCHECK_INDEX=<path>` embeds another). Asset paths are relative, so
+the folder works from any folder of a web server. It does not work when opened as
+a file (`file://`): browsers block module scripts and workers there. `npm run build`
+builds it too, and `npm run test:ui` checks it.
 
 **Release:** push a version tag (`git tag v0.2.0 && git push origin v0.2.0`). The
 *Release* workflow builds installers for Windows (`.msi`, `.exe`), Mac (`.dmg`,
@@ -621,4 +635,7 @@ cancels the older run, to save Actions minutes (issue #78).
   when it signs, so the signed copy is no longer PDF/UA. The tags matter while
   the applicant fills in the form.
 - **iPhone photos in HEIC format** cannot be opened; ask for JPEG or a PDF scan.
+- **The self-check page needs a web server.** Opened straight from disk
+  (`file://`), browsers refuse its scripts. Any static host works, for example the
+  nation's website or GitHub Pages; no file is sent to it.
 - **Builds are not code-signed** (see [section 12](#12-building-and-releasing)).

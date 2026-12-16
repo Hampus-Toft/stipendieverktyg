@@ -19,7 +19,8 @@ to match the prototype's output any more (ADR 0006).
 ```bash
 npm test                          # all tests, ~15 s. Must pass before you finish.
 npm run typecheck                 # tsc (TypeScript 7)
-npm run build && npm run test:ui  # built UI end to end in Chrome (needs /usr/bin/google-chrome or CHROME_PATH)
+npm run build && npm run test:ui  # built UI and self-check page end to end in Chrome (needs /usr/bin/google-chrome or CHROME_PATH)
+npm run build:selfcheck           # only the applicant self-check page, into dist-selfcheck/
 npm run app:build                 # native installer (needs Rust; Linux: libwebkit2gtk-4.1-dev etc.)
 npm run cli -- build <project>    # same use cases from the terminal
 ```

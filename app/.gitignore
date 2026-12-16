@@ -1,5 +1,6 @@
 node_modules/
 dist/
+dist-selfcheck/
 src-tauri/target/
 src-tauri/gen/schemas/
 *.log
