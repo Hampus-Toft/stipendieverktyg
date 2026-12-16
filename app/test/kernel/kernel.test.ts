@@ -34,7 +34,7 @@ import { parseDefinitions, parseDocumentKinds } from "../../src/kernel/build/def
 import { FormLayout } from "../../src/kernel/build/layoutEngine";
 import type { LayoutText } from "../../src/kernel/model/layout";
 import { validateForm, validateRequirements } from "../../src/kernel/build/validate";
-import { buildForms } from "../../src/kernel/build/buildForms";
+import { buildForms, scholarshipRules } from "../../src/kernel/build/buildForms";
 import { joinPath, parentPath, baseName } from "../../src/kernel/util/path";
 import { parseQrPayload, qrPayload } from "../../src/kernel/model/scanMarks";
 import type { DocumentKind, TemplateEntry } from "../../src/kernel/model/template";
@@ -419,6 +419,62 @@ describe("definitions", () => {
     const withSheet = withRequirement("medlemskap; ladok_intyg");
     withSheet.push({ name: "Dokumenttyper", rows: [["nyckel", "pdf"], ["medlemskap", "False"]] });
     expect(validateRequirements(parseDefinitions(withSheet)).map((e) => e.params?.kind)).toEqual(["ladok_intyg"]);
+    // the Stipendier sheet's kräver is checked too
+    const onStip = withRequirement("");
+    onStip[2].rows = [["nyckel", "kräver"], ["resa", "personbevis; personbvis"]];
+    expect(validateRequirements(parseDefinitions(onStip)).map(translator(CATALOGS.en))).toEqual([
+      "Stipendier row 2: kräver names 'personbvis', which is neither on the sheet Dokumenttyper nor a form. Check the spelling, or add the kind to Dokumenttyper.",
+    ]);
+  });
+  it("stores the requirements and reminders of the scholarships on a form", () => {
+    const stip: Record<string, string>[] = [
+      {
+        nyckel: "resa",
+        "kräver": "personbevis; ",
+        "påminnelse_svenska": "Bifoga personbevis.",
+        "påminnelse_english": "",
+        _rad: "2",
+      },
+      {
+        nyckel: "flit",
+        "kräver": "",
+        "påminnelse_svenska": "",
+        "påminnelse_english": "",
+        _rad: "3",
+      },
+      {
+        nyckel: "annan",
+        "kräver": "ladok_intyg",
+        _rad: "4",
+      },
+    ];
+    const field = (name: string) => ({
+      name,
+      kind: "check" as const,
+      page: 0,
+      rect: [
+        0,
+        0,
+        1,
+        1,
+      ] as [number, number, number, number],
+    });
+    // "flit" has no rule, and "annan" is not on this form
+    const fields = [
+      field("namn"),
+      field("stip_resa"),
+      field("stip_flit"),
+      field("stip_okand"),
+    ];
+    expect(scholarshipRules(stip, fields)).toEqual([
+      {
+        key: "resa",
+        requires: ["personbevis"],
+        reminderSv: "Bifoga personbevis.",
+        reminderEn: "Bifoga personbevis.",
+      },
+    ]);
+    expect(scholarshipRules(stip, [field("namn")])).toEqual([]);
   });
   it("builds forms with fake ports (no PDF library involved)", async () => {
     const fs = new MemoryFileSystem();

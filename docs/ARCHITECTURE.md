@@ -349,7 +349,7 @@ Pages from several files (one photo per page) are merged per form.
 |---|---|---|
 | **Blanketter** | form | `id` (also the name of its sheet), `med` (include? ja/nej), `titel_svenska`, `titel_english`, `filnamn_svenska`, `filnamn_english`, `vittnen` (witnesses), `intygare` (certifiers), `kräver` (required attachments, `;`-separated), `etikettbredd` (label width) |
 | **Gemensamt** | shared text | `nyckel`, `svenska`, `english`. Use anywhere as `{nyckel}`. |
-| **Stipendier** | scholarship | `nyckel`, `svenska`, `english` |
+| **Stipendier** | scholarship | `nyckel`, `svenska`, `english`, and optionally `kräver` (document kinds required when the scholarship is ticked, `;`-separated), `påminnelse_svenska` and `påminnelse_english` (a reminder for the applicant) |
 | **Dokumenttyper** (optional) | kind of document an applicant attaches | `nyckel` (used in `kräver`), `svenska`, `english`, `nyckelord` (keywords, `;`-separated; any of them in a PDF's text identifies the kind), `pdf` (checkbox; empty counts as ticked; unticked means any file format, never checked by the app) |
 | *one per form* | line on the form | `typ`, `nyckel` (field name: a–z, 0–9, _), `svenska`, `english`, `val_svenska`/`val_english` (choices, `;`-separated), `delnycklar` (sub-field names), `bredd`, `rader`, `kolumner`, `max_tecken`, `samma_rad` (same line as previous), `hjälp_svenska`/`hjälp_english` (help text) |
 
@@ -362,10 +362,16 @@ Keyed by `<id>-<lang>-<code>` (for example `ansokan-sv-848631`). Each entry hold
 title, required witnesses and attachments, build time, every field's page and
 rectangle (`[left, bottom, right, top]` in PDF points from the bottom-left), the
 labels of choose-one groups, for versions with scan marks every marker's
-corners, and, when the definitions have a *Dokumenttyper* sheet, the document
-kinds (`documentKinds`). The version code depends only on the layout, so
-building again with new document kinds updates the entry of an unchanged
-version in place. Types: `app/src/kernel/model/template.ts`.
+corners, when the definitions have a *Dokumenttyper* sheet the document
+kinds (`documentKinds`), and the requirements and reminders of the
+scholarships on the form that have any (`scholarshipRules`).
+
+The version code depends only on the layout, so changing a document kind, a
+`kräver` or a reminder text does not create a new version. Building again
+**updates the entry of the unchanged version in place**: a form already handed
+out is then imported, and checked by the self-check page, with the newest
+rules. This is on purpose: the committee fixes a keyword or a reminder for
+every applicant at once, and a form still looks and reads the same. Types: `app/src/kernel/model/template.ts`.
 
 ### Codes printed on the forms
 
