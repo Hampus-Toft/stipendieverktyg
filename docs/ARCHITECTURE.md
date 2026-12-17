@@ -181,7 +181,7 @@ stipendieverktyg/                   the repository
 │  ├─ src/
 │  │  ├─ kernel/                    our own logic — no libraries
 │  │  │  ├─ ports/                  one interface per file + index.ts (bundles per use case)
-│  │  │  ├─ model/                  shared types and rules (layout, template index, scan marks, errors)
+│  │  │  ├─ model/                  shared types and rules (form definitions, layout, template index, scan marks, errors)
 │  │  │  ├─ project/                folder/file names; the "create project" use case
 │  │  │  ├─ build/                  the "build forms" use case and its rules
 │  │  │  ├─ import/                 the "import applications" use case and its rules
@@ -366,6 +366,19 @@ Pages from several files (one photo per page) are merged per form.
 
 Row types are listed in `app/src/kernel/build/validate.ts`. The workbook's own
 **Läs mig** sheet explains them for the people who edit it.
+
+### `blanketter.json` (being introduced, ADR 0015)
+
+The form designer keeps the same definitions in one JSON file in the project
+folder, described by `app/src/kernel/model/formDefinition.ts` and read and
+written by `app/src/kernel/build/definitionsFile.ts`. It starts with
+`schemaVersion` (1), then `forms` (each with its `rows`), `sharedTexts`,
+`scholarships` and `documentKinds`. Row types are English identifiers
+(`text`, `digits`, `choice`, `heading`, ...) and choices are lists of
+`{ key, sv, en }`. Reading rejects unknown properties and wrong values with the
+place in the file, such as `forms/ansokan/rows/6/type`; writing always gives
+the same text for the same definitions. Until the switch (#135) the build still
+reads the workbook.
 
 ### Template index (`mallar/index.json`)
 
