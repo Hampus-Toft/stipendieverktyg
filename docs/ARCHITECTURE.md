@@ -260,6 +260,17 @@ pictures 130 ms for three pages. In headless Chrome (the UI smoke test) a
 two-page form takes 350–450 ms. The *Forms* tab (`src/ui/designer/formsView.ts`)
 lists the forms and shows these pictures.
 
+### Editing rows (`src/ui/designer/rowEditor.ts`)
+
+The *Forms* tab lists the chosen form's rows with their kind, field name,
+Swedish text, problem count and a mark when an English text is missing. The
+panel for the chosen row shows only the properties its kind uses,
+`ROW_PROPERTIES` in `kernel/model/formDefinition.ts`; changing the kind drops
+the others. `test/kernel/rowProperties.test.ts` checks that the list names
+everything the layout reads. Every change goes into the definitions in
+memory; the view checks the form again at once and redraws the preview 400 ms
+after typing pauses. Changes are not saved yet; *Read again* throws them away.
+
 ### Importing applications (`kernel/import/importTerm.ts`)
 
 ```mermaid

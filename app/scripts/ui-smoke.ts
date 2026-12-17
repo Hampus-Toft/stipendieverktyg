@@ -7,8 +7,8 @@
  * the window reaches files) is replaced by a stand-in that uses a temporary folder.
  * Finally it checks that no untranslated key is shown, that switching the
  * language to English works, and that the experimental form designer's tab
- * appears only when its feature toggle is switched on, lists the forms and
- * previews them.
+ * appears only when its feature toggle is switched on, lists the forms,
+ * previews them, and redraws the preview when a row is changed.
  *
  * **Why it exists:** it is the only test of the app's own wiring
  * (`composition/tauri.ts`): the browser picture decoder, pdf.js with its
@@ -204,6 +204,15 @@ async function main() {
   await page.selectOption("#designer-language", "sv");
   await page.waitForFunction("document.querySelector('#designer-info').innerText.includes('2440ec')");
   const previewInfo = await page.locator("#designer-info").innerText();
+  // 7. a changed text shows in the row list; a changed row type moves the fields, so the preview gets a new version code
+  await page.click("#designer-rows button[data-row='0']");
+  await page.fill("#designer-row textarea[lang='sv']", "Ändrad rubrik");
+  await page.selectOption("#designer-row select[data-property='type']", "heading");
+  await page.waitForFunction("/[0-9a-f]{6}/.test(document.querySelector('#designer-info').innerText) && !document.querySelector('#designer-info').innerText.includes('2440ec')", undefined, { timeout: 30_000 });
+  if (!(await page.locator("#designer-unsaved").isVisible())) fail("the note about unsaved changes is missing after an edit");
+  const rowLabel = await page.locator("#designer-rows button[data-row='0'] .row-text").innerText();
+  if (rowLabel !== "Ändrad rubrik") fail(`the row list did not follow the edit: ${rowLabel}`);
+  const editedInfo = await page.locator("#designer-info").innerText();
   await page.click("#tab-main");
   if (!(await page.locator("#build-card").isVisible())) fail("the main tab did not switch back");
 
@@ -213,7 +222,7 @@ async function main() {
   await browser.close();
   server.close();
   console.log(`UI smoke test passed: 14 forms built, ${rows.length - 1} applicants imported (incl. a photographed paper form), English switch works, form designer toggle works.`);
-  console.log(`Form designer previews: ansokan (first): ${firstInfo}; bevakning (sv): ${previewInfo}`);
+  console.log(`Form designer previews: ansokan (first): ${firstInfo}; bevakning (sv): ${previewInfo}; after editing row 1: ${editedInfo}`);
 }
 
 main().catch((e) => fail(String(e?.stack ?? e)));
