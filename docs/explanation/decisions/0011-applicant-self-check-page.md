@@ -1,6 +1,6 @@
 # ADR 0011: An offline self-check page that never calls an incomplete application complete
 
-- **Status:** Accepted
+- **Status:** Accepted; rule 9 (the trial on the previous term's applications) superseded by [ADR 0014](0014-prove-self-check-on-generated-applications.md)
 - **Date:** 2026-12-15
 - **Decided by:** Hampus Toft
 - **Difficulty:** ●●●○○ 3/5 (the third composition root is the hard part; the three results of a check are 2/5)
