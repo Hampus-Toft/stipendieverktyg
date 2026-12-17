@@ -23,6 +23,7 @@ import {
 } from "../../src/kernel/import/classify";
 import { inkRatio, readLiveValues, textInRect } from "../../src/kernel/import/readFields";
 import { requirementWarnings } from "../../src/kernel/import/applicant";
+import { tickWarnings } from "../../src/kernel/import/inspectFile";
 import { geometryHash, roundCoordinate } from "../../src/kernel/build/versionHash";
 import { wrapText } from "../../src/kernel/build/wrap";
 import {
@@ -284,6 +285,9 @@ describe("required documents", () => {
       ["import-log-warning-scholarshipAttachmentNotChecked", "medlemskap"],
       ["import-log-warning-scholarshipReminder", "Attach a personal certificate."],
     ]);
+  });
+  it("has no scholarship rules written in code any more: they are reminders in the definitions", () => {
+    expect(tickWarnings({ stip_goransson_sandviken_stud: "X" })).toEqual([]);
   });
   it("keeps today's warnings for a version built before scholarship rules existed", () => {
     const old = requirementWarnings([{ entry: entry({ kraver: ["ladok_intyg"] }), values: { stip_resa: "X" } }], new Set());

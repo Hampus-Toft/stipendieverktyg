@@ -247,6 +247,5 @@ export function typedValueWarnings(values: Values): Message[] {
 export function tickWarnings(values: Values): Message[] {
   const w: Message[] = [];
   if (values.fortsattning_bilaga === "X") w.push(msg("import-log-warning-textContinuesInAttachment"));
-  if (values.stip_goransson_sandviken_stud === "X") w.push(msg("import-log-warning-checkGoranssonSandvikenThesis"));
   return w;
 }
