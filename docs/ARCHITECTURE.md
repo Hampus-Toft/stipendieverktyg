@@ -526,6 +526,7 @@ Run from `app/`:
 | `test/kernel/scanMarks.test.ts` | Scan marks are printer-safe and never overlap content, on every real page |
 | `test/contracts/contracts.ts` + `test/adapters/contracts.test.ts` | Every adapter keeps its port's promise. **A replacement library must pass the same contract.** |
 | `test/adapters/taggedForm.test.ts` | A built form has the PDF/UA essentials: language, tab order by structure, every field in a `Form` element with a tooltip, the footer address as a tagged link |
+| `test/adapters/generatedApplications.e2e.test.ts` | The self-check over generated applications ([ADR 0014](explanation/decisions/0014-prove-self-check-on-generated-applications.md)): a complete one in each language is complete, and each defective one shows exactly its expected warnings. The applications are made while the test runs (`test/support/`): forms built from the test definitions, filled in for invented people, signed with test certificates |
 | `test/adapters/scan.e2e.test.ts` | Print → tick with a pen → photograph badly (tilted, upside down, thumb over a corner) → import |
 | `test/architecture.test.ts` | The dependency rules of [section 5](#5-how-the-code-is-organised) |
 | `test/documentation.test.ts` | Every source file has a banner; every export has hover documentation |
@@ -540,6 +541,12 @@ text, an invalid personal number, an unsigned form, and attachments. They were
 filled in on older versions of the forms, so `test/fixtures/mallar/index.json`
 holds those versions' entries; the tests copy it into the project before
 building, which also checks that a rebuild keeps older versions readable.
+
+`npx tsx scripts/make-test-applications.ts <folder>` writes the generated
+applications to a folder, with `print-pack.pdf` and a shot list (`SHOTS.md`)
+for photographing printed forms. Nothing in them is real: the people are
+invented and the signatures come from test certificates, so real signatures
+(which carry personal details) never need to enter the repository.
 
 ## 12. Building and releasing
 
