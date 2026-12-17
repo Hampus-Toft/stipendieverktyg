@@ -275,6 +275,7 @@
   "project-main-heading-projectFolder": "Project folder",
   "project-main-text-noFolderChosen": "No folder chosen",
   "project-main-text-projectCreated": "Created `{file}`. Open it in Excel, adapt the texts, save, and then press “{button}”.",
+  "project-main-text-projectCreatedDesigner": "Created `{file}`. Adapt the forms on the Forms tab, save, and then press “{button}”.",
   "project-main-text-projectFolderHelp": "The folder that contains `blankettdefinitioner.xlsx`. The folders `blanketter` (the PDFs to publish) and `mallar` (needed when importing, do not delete) are also created there.",
   "selfcheck-page-button-chooseFiles": "Choose files",
   "selfcheck-page-heading-complete": "Complete, as far as this page can check",

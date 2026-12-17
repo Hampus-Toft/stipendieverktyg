@@ -3,7 +3,8 @@
  *
  * **What it does:** starts a new project folder by copying in a ready-made
  * `blankettdefinitioner.xlsx`. The nation then edits the texts in Excel and
- * builds its forms.
+ * builds its forms. With the form designer on (ADR 0015) it also writes the
+ * same definitions as `blanketter.json`, which the designer edits instead.
  *
  * **Why it is a separate use case:** a person who has just downloaded the app has
  * no definitions workbook yet. The app ships one (`resources/`), and this use
@@ -16,20 +17,29 @@
 import type { FileSystem } from "../ports";
 import { UserError } from "../model/errors";
 import { msg } from "../i18n/messages";
-import { DEFINITIONS_FILE, projectPaths } from "./projectFiles";
+import {
+  DEFINITIONS_FILE,
+  DEFINITIONS_JSON_FILE,
+  projectPaths,
+} from "./projectFiles";
 
 /**
- * Creates a project folder with a starting definitions workbook.
+ * Creates a project folder with starting definitions.
  * @param fs - File access.
  * @param dir - The folder to use (created if missing).
  * @param templateBytes - The starting `blankettdefinitioner.xlsx`.
- * @returns Full path of the new workbook.
- * @throws `UserError` if the folder already has a definitions workbook. It is never overwritten.
+ * @param definitionsText - The starting `blanketter.json`, written too when given (the form designer is on).
+ * @returns Full path of the file to edit: `blanketter.json` when it was written, otherwise the workbook.
+ * @throws `UserError` if the folder already has definitions. They are never overwritten.
  */
-export async function createProject(fs: FileSystem, dir: string, templateBytes: Uint8Array): Promise<string> {
-  const target = projectPaths(dir).definitions;
-  if (await fs.exists(target)) throw new UserError(msg("project-dialog-error-definitionsExist", { file: DEFINITIONS_FILE, folder: dir }));
+export async function createProject(fs: FileSystem, dir: string, templateBytes: Uint8Array, definitionsText?: string): Promise<string> {
+  const paths = projectPaths(dir);
+  for (const [path, file] of [[paths.definitions, DEFINITIONS_FILE], [paths.definitionsFile, DEFINITIONS_JSON_FILE]]) {
+    if (await fs.exists(path)) throw new UserError(msg("project-dialog-error-definitionsExist", { file, folder: dir }));
+  }
   await fs.mkdir(dir);
-  await fs.writeFile(target, templateBytes);
-  return target;
+  await fs.writeFile(paths.definitions, templateBytes);
+  if (definitionsText === undefined) return paths.definitions;
+  await fs.writeTextFile(paths.definitionsFile, definitionsText);
+  return paths.definitionsFile;
 }

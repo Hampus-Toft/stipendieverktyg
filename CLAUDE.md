@@ -6,9 +6,10 @@ forms from `blankettdefinitioner.xlsx` and **imports** submitted applications
 (digital, eduSign-signed, or scanned/photographed paper) into `ansokningar.xlsx`.
 Full explanation: `docs/ARCHITECTURE.md`. Read it before any non-trivial change.
 
-The app lives in `app/`. At the root, `blankettdefinitioner.xlsx`, `blanketter/`,
-`mallar/` and `exempel/` are the nation's form definitions, published forms,
-template archive and samples. Do not modify them by hand.
+The app lives in `app/`. At the root, `blankettdefinitioner.xlsx` (and the same
+definitions as `blanketter.json`, ADR 0015), `blanketter/`, `mallar/` and
+`exempel/` are the nation's form definitions, published forms, template archive
+and samples. Do not modify them by hand.
 
 The app was ported from a Python prototype, which has been removed (it is in git
 history at `1ea6255`). The app does **not** stay compatible with it: nothing has
@@ -23,6 +24,7 @@ npm run build && npm run test:ui  # built UI and self-check page end to end in C
 npm run build:selfcheck           # only the applicant self-check page, into dist-selfcheck/
 npm run app:build                 # native installer (needs Rust; Linux: libwebkit2gtk-4.1-dev etc.)
 npm run cli -- build <project>    # same use cases from the terminal
+npm run cli -- convert <project>  # write blanketter.json from the project's workbook
 ```
 
 ## Architecture rules (enforced by `test/architecture.test.ts`)
@@ -141,7 +143,7 @@ replaced by rewriting one adapter.
 
 ## Test data
 
-`app/test/fixtures/`: `blankettdefinitioner.xlsx`, sample applications in
+`app/test/fixtures/`: `blankettdefinitioner.xlsx` (and `blanketter.json`), sample applications in
 `exempel/HT26/inkommet/` (signed and flattened, unsigned, missing witness,
 misspelled witness, overflow, invalid personnummer). They were filled in on
 older form versions, whose entries are in `test/fixtures/mallar/index.json`;
