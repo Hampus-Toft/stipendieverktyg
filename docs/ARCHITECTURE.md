@@ -256,7 +256,9 @@ with the same `PdfFormRenderer`, and draws its pages as grey pictures with the
 `PdfPageRasterizer` the importer uses. Nothing is written. A form with problems
 gets its problems back and no pages. Measured on a slow 4-core test machine
 for the largest form: layout 17 ms, PDF 280 ms (mostly embedding the font),
-pictures 130 ms for three pages.
+pictures 130 ms for three pages. In headless Chrome (the UI smoke test) a
+two-page form takes 350–450 ms. The *Forms* tab (`src/ui/designer/formsView.ts`)
+lists the forms and shows these pictures.
 
 ### Importing applications (`kernel/import/importTerm.ts`)
 

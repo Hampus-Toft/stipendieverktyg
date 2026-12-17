@@ -75,9 +75,29 @@
     </main>
 
     <main id="forms-view" role="tabpanel" aria-labelledby="tab-forms" hidden>
-      <section class="card">
-        <h2 data-i18n="design-main-heading-forms"></h2>
-        <p class="help" data-i18n="design-main-text-comingSoon"></p>
+      <section class="card designer">
+        <div class="designer-head">
+          <h2 data-i18n="design-main-heading-forms"></h2>
+          <button type="button" id="designer-reload" class="secondary" data-i18n="design-main-button-reload"></button>
+        </div>
+        <p class="help" id="designer-status"></p>
+        <div class="designer-grid">
+          <ul class="designer-forms" id="designer-forms"></ul>
+          <div class="designer-preview" id="designer-preview" hidden>
+            <div class="preview-bar">
+              <label>
+                <span data-i18n="design-main-label-previewLanguage"></span>
+                <select id="designer-language">
+                  <option value="sv" data-i18n="settings-main-option-swedish"></option>
+                  <option value="en" data-i18n="settings-main-option-english"></option>
+                </select>
+              </label>
+              <span id="designer-info" aria-live="polite"></span>
+            </div>
+            <div class="result" id="designer-problems"></div>
+            <div class="designer-pages" id="designer-pages"></div>
+          </div>
+        </div>
       </section>
     </main>
     <script type="module" src="/src/ui/main.ts"></script>
