@@ -9,7 +9,8 @@
  * language to English works, and that the experimental form designer's tab
  * appears only when its feature toggle is switched on, lists the forms,
  * previews them, redraws the preview when a row is changed, and adds,
- * duplicates, moves and removes rows with undo and redo.
+ * duplicates, moves and removes rows with undo and redo, and edits a form's
+ * settings and the scholarship and shared-text lists.
  *
  * **Why it exists:** it is the only test of the app's own wiring
  * (`composition/tauri.ts`): the browser picture decoder, pdf.js with its
@@ -241,6 +242,24 @@ async function main() {
   await page.focus("#designer-rows button[data-row='3']");
   await page.keyboard.press("Alt+ArrowUp");
   if ((await keyOf(2)) !== "hemort") fail("Alt+Up did not move the row up");
+  // 9. a form's settings and the shared lists can be edited, with problems shown on the item
+  await page.click("#designer-settings summary");
+  await page.fill("#designer-settings-body input[data-property='title']", "Bevakning, ändrad");
+  if ((await page.locator("#designer-forms button[data-form='bevakning'] .form-title").innerText()) !== "Bevakning, ändrad") fail("the form list did not follow the new title");
+  await page.click("#designer-lists button[data-list='scholarships']");
+  if (!(await page.locator("#designer-list").isVisible()) || await page.locator("#designer-editor").isVisible()) fail("the scholarship list did not open");
+  const scholarships = await page.locator(".list-item").count();
+  await page.click("#designer-list-add");
+  if ((await page.locator(".list-item").count()) !== scholarships + 1) fail("adding a scholarship failed");
+  if (!(await page.locator(".list-item:last-child .item-problems li").count())) fail("a scholarship without a key shows no problem");
+  await page.fill(".list-item:last-child input[data-property='key']", "nytt_stipendium");
+  if (await page.locator(".list-item:last-child .item-problems li").count()) fail("the problem stayed after the key was written");
+  await page.click("#designer-undo");
+  await page.click("#designer-undo");
+  if ((await page.locator(".list-item").count()) !== scholarships) fail("undo did not remove the new scholarship");
+  await page.click("#designer-lists button[data-list='sharedTexts']");
+  if (!(await page.locator(".list-item").count())) fail("the shared texts are not listed");
+  await page.click("#designer-forms button[data-form='bevakning']");
   await page.click("#tab-main");
   if (!(await page.locator("#build-card").isVisible())) fail("the main tab did not switch back");
 

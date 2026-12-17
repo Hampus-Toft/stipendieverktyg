@@ -47,6 +47,16 @@ button:disabled { opacity: 0.45; cursor: default; }
 .designer-grid { display: grid; grid-template-columns: 220px minmax(320px, 1fr) minmax(320px, 1fr); gap: 16px; align-items: start; }
 .designer-editor h3 { margin: 0 0 6px; font-size: 14px; }
 .designer-actions { display: flex; gap: 8px; }
+.designer-side h3 { margin: 14px 0 6px; font-size: 13px; color: var(--muted); }
+.designer-settings { margin-bottom: 12px; border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; }
+.designer-settings summary { cursor: pointer; font-weight: 600; font-size: 13.5px; display: flex; gap: 8px; align-items: baseline; }
+.designer-settings .designer-row { border-top: none; }
+.designer-list-items { display: grid; gap: 10px; margin-bottom: 10px; }
+.list-item { border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px 10px; display: grid; gap: 6px; font-size: 13px; }
+.list-item .property { display: grid; gap: 3px; }
+.list-item textarea, .list-item input[type="text"] { width: 100%; box-sizing: border-box; font: inherit; }
+.list-item [aria-invalid="true"] { border-color: #9b1c1c; outline: 1px solid #9b1c1c; }
+.item-tools { display: flex; gap: 6px; }
 .row-tools { display: flex; flex-wrap: wrap; gap: 6px; align-items: end; margin-bottom: 4px; font-size: 12.5px; }
 .row-tools label { display: grid; gap: 2px; }
 .designer-rows li { display: flex; gap: 4px; align-items: stretch; }

@@ -86,10 +86,23 @@
         </div>
         <p class="help" id="designer-status"></p>
         <div class="designer-grid">
-          <ul class="designer-forms" id="designer-forms"></ul>
+          <div class="designer-side">
+            <ul class="designer-forms" id="designer-forms"></ul>
+            <h3 data-i18n="design-main-heading-lists"></h3>
+            <ul class="designer-forms" id="designer-lists"></ul>
+          </div>
           <div class="designer-editor" id="designer-editor" hidden>
-            <h3 data-i18n="design-main-heading-rows"></h3>
             <p class="help" id="designer-unsaved" data-i18n="design-main-text-unsaved" hidden></p>
+            <details class="designer-settings" id="designer-settings">
+              <summary>
+                <span data-i18n="design-main-heading-formSettings"></span>
+                <code id="designer-settings-id"></code>
+                <span class="row-flag warn" id="designer-settings-count"></span>
+              </summary>
+              <div class="result" id="designer-settings-problems" aria-live="polite"></div>
+              <div class="designer-row" id="designer-settings-body"></div>
+            </details>
+            <h3 data-i18n="design-main-heading-rows"></h3>
             <div class="row-tools">
               <label>
                 <span data-i18n="design-main-label-newRowType"></span>
@@ -104,6 +117,13 @@
             <p class="help" data-i18n="design-main-text-rowKeys"></p>
             <ol class="designer-rows" id="designer-rows"></ol>
             <div class="designer-row" id="designer-row"></div>
+          </div>
+          <div class="designer-editor" id="designer-list" hidden>
+            <p class="help" id="designer-unsaved-list" data-i18n="design-main-text-unsavedList"></p>
+            <h3 id="designer-list-heading"></h3>
+            <p class="help" id="designer-list-help"></p>
+            <div class="designer-list-items" id="designer-list-items"></div>
+            <button type="button" id="designer-list-add" class="secondary small" data-i18n="design-main-button-addItem"></button>
           </div>
           <div class="designer-preview" id="designer-preview" hidden>
             <div class="preview-bar">
