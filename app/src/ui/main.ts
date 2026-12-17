@@ -9,6 +9,10 @@
  * (`createProject`, `buildForms`, `importTerm`) with the app's ports and shows
  * the result. No business rules live here.
  *
+ * **Views:** with the experimental feature `formDesigner` switched on, tabs
+ * appear under the header to switch between building and importing and the
+ * form designer (still empty, ADR 0015). With it off, the window has one view.
+ *
  * **Texts:** the window names every text by its key (`data-i18n` attributes in
  * `index.html`, keys in this file) and shows it in the chosen language, Swedish
  * unless the user picks English in the header. Back-quoted words in a text
@@ -36,6 +40,7 @@ import {
   type Message,
 } from "../kernel/i18n/messages";
 import { CATALOGS } from "../locales/catalogs";
+import { isFeatureOn, setFeature } from "./features";
 import { loadSetting, saveSetting } from "./settings";
 
 /** The app's adapters, loading in the background (the form fonts are read first), so the window shows at once. */
@@ -155,6 +160,28 @@ function renderImport(res: ImportResult): string {
     + `<th>${html(msg("import-main-column-warnings"))}</th></tr>${rows}</table>`;
 }
 
+/** Shows the tabs when the form designer is switched on, and the view of the chosen tab. */
+function setUpViews() {
+  const designer = $<HTMLInputElement>("feature-formDesigner");
+  designer.checked = isFeatureOn("formDesigner");
+  designer.addEventListener("change", () => {
+    setFeature("formDesigner", designer.checked);
+    location.reload();
+  });
+  if (!designer.checked) return;
+  $("tabs").hidden = false;
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>("#tabs [role=tab]")];
+  for (const tab of tabs) {
+    tab.addEventListener("click", () => {
+      for (const other of tabs) {
+        const chosen = other === tab;
+        other.setAttribute("aria-selected", String(chosen));
+        $(other.getAttribute("aria-controls")!).hidden = !chosen;
+      }
+    });
+  }
+}
+
 languageSelect.addEventListener("change", () => {
   saveSetting("language", languageSelect.value);
   location.reload();
@@ -203,4 +230,5 @@ importButton.addEventListener("click", () =>
 );
 
 applyTexts();
+setUpViews();
 showProject();

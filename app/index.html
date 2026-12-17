@@ -20,9 +20,13 @@
         </label>
       </div>
       <p data-i18n="common-main-text-appIntro"></p>
+      <nav class="tabs" id="tabs" role="tablist" hidden>
+        <button type="button" role="tab" id="tab-main" aria-controls="main-view" aria-selected="true" data-i18n="common-main-tab-buildAndImport"></button>
+        <button type="button" role="tab" id="tab-forms" aria-controls="forms-view" aria-selected="false" data-i18n="design-main-tab-forms"></button>
+      </nav>
     </header>
 
-    <main>
+    <main id="main-view" role="tabpanel" aria-labelledby="tab-main">
       <section class="card" id="project-card">
         <h2><span class="step">1</span> <span data-i18n="project-main-heading-projectFolder"></span></h2>
         <p class="help" data-i18n="project-main-text-projectFolderHelp"></p>
@@ -58,6 +62,22 @@
       <section class="card log-card">
         <h2 data-i18n="common-main-heading-log"></h2>
         <pre id="log" aria-live="polite"></pre>
+      </section>
+
+      <details class="card" id="experimental-card">
+        <summary data-i18n="settings-main-heading-experimental"></summary>
+        <p class="help" data-i18n="settings-main-text-experimentalHelp"></p>
+        <label class="option">
+          <input type="checkbox" id="feature-formDesigner" />
+          <span data-i18n="settings-main-label-formDesigner"></span>
+        </label>
+      </details>
+    </main>
+
+    <main id="forms-view" role="tabpanel" aria-labelledby="tab-forms" hidden>
+      <section class="card">
+        <h2 data-i18n="design-main-heading-forms"></h2>
+        <p class="help" data-i18n="design-main-text-comingSoon"></p>
       </section>
     </main>
     <script type="module" src="/src/ui/main.ts"></script>

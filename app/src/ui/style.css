@@ -1,3 +1,4 @@
+[hidden] { display: none !important; }
 :root {
   --ink: #1d2530;
   --muted: #5a6270;
@@ -36,3 +37,8 @@ button:disabled { opacity: 0.45; cursor: default; }
 .header-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
 .language { font-size: 13px; display: flex; gap: 6px; align-items: center; }
 .language select { font: inherit; padding: 2px 4px; border-radius: 5px; }
+.tabs { display: flex; gap: 4px; margin-top: 14px; }
+.tabs button { background: transparent; border-color: rgba(255, 255, 255, 0.5); }
+.tabs button[aria-selected="true"] { background: white; color: var(--brand); }
+#experimental-card summary { cursor: pointer; font-weight: 600; }
+#experimental-card[open] summary { margin-bottom: 8px; }

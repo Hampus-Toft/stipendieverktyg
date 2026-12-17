@@ -478,6 +478,11 @@ every applicant at once, and a form still looks and reads the same. Types: `app/
   read one file (`InspectPorts`): a read-only file system over the dropped files,
   pdf-lib, pdf.js and PKI.js (which uses the browser's Web Crypto). OpenCV and
   zxing (paper forms) and ExcelJS (the workbook) are left out to keep the page small.
+- **Unfinished features hide behind toggles** (CONTRIBUTING.md, section 4).
+  `src/ui/features.ts` keeps the list; each toggle is off until the user ticks
+  it under *Experimental features* in the window, and is remembered between
+  runs. The first is `formDesigner` (ADR 0015, #135): with it on, tabs appear
+  for the form designer, which is being built.
 - **The kernel decides, adapters only report.** For example, the signature
   adapter reports facts (intact? covers the whole file?) and the kernel decides
   what is "OK". A new library therefore cannot silently change the rules.
@@ -618,6 +623,7 @@ cancels the older run, to save Actions minutes (issue #78).
 | change the scan marks | `kernel/model/scanMarks.ts`; run `test/kernel/scanMarks.test.ts` and the paper end-to-end test |
 | change the font of the forms | `FORM_FONT_FILES` in `adapters/shared/formFonts.ts` and the three font `?url` imports in `composition/tauri.ts`. Keep one open-licence font that covers Vietnamese. Once the forms are drawn with it (#98), a new font changes every version code. |
 | change the app window | `app/index.html`, `src/ui/main.ts`, `src/ui/style.css` |
+| add a feature toggle | `FEATURES` in `src/ui/features.ts`, a checkbox `feature-<name>` under *Experimental features* in `index.html` and its text; read it with `isFeatureOn("<name>")` |
 | change or add a text the user sees | `src/locales/en.json` first, then the same key in `sv.json`; use the key in the code (`msg("...")` or `data-i18n` in `index.html`). Keep the keys in sorted order. `test/locales.test.ts` checks both files. |
 
 ### When something goes wrong
