@@ -147,11 +147,7 @@ const NUMBER_LABELS = {
 type NumberProperty = keyof typeof NUMBER_LABELS;
 
 /** Properties every row keeps when its kind changes. */
-const KEPT: readonly (keyof FormRow)[] = [
-  "type",
-  "note",
-  "source",
-];
+const KEPT: readonly (keyof FormRow)[] = ["type", "note"];
 
 /** Shorthand for `document.getElementById`. */
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;

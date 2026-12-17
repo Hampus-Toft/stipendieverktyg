@@ -63,12 +63,12 @@ describe("definition problems", () => {
       {
         place: { kind: "row", formId: "f", row: 2 },
         property: "maxLength",
-        text: "f row 3: siffror needs max_tecken (the number of boxes)",
+        text: "f row 3: a Digits row needs Most characters (the number of boxes)",
       },
       {
         place: { kind: "row", formId: "f", row: 2 },
         property: "key",
-        text: "f row 3: the key 'namn' is already used on the form",
+        text: "f row 3: the field name 'namn' is already used on the form",
       },
       {
         place: { kind: "row", formId: "f", row: 3 },
@@ -78,22 +78,22 @@ describe("definition problems", () => {
       {
         place: { kind: "row", formId: "f", row: 3 },
         property: "choices",
-        text: "f row 4: val_svenska is missing",
+        text: "f row 4: this kind of row needs at least one option",
       },
       {
         place: { kind: "row", formId: "f", row: 4 },
         property: undefined,
-        text: "f: the sheet has a vittnen row but Blanketter says 0 witnesses",
+        text: "f: the form has a Witnesses row, but its settings say 0 witnesses",
       },
       {
         place: { kind: "scholarship", index: 1 },
         property: "key",
-        text: "Stipendier row 2: the key 'Dålig' may only contain a–z, 0–9 and _",
+        text: "Scholarships, item 2: the key 'Dålig' may only contain a–z, 0–9 and _",
       },
       {
         place: { kind: "form", formId: "f" },
         property: "requires",
-        text: "Blanketter row 1: kräver names 'okand', which is neither on the sheet Dokumenttyper nor a form. Check the spelling, or add the kind to Dokumenttyper.",
+        text: "f: Must be sent with it names 'okand', which is neither a document kind nor a form. Check the spelling, or add the kind under Document kinds.",
       },
     ]);
   });
@@ -149,17 +149,17 @@ describe("list keys", () => {
       {
         place: { kind: "scholarship", index: 1 },
         property: "key",
-        text: "Stipendier row 2: the key 'abc' is already used earlier in this list",
+        text: "Scholarships, item 2: the key 'abc' is already used earlier in this list",
       },
       {
         place: { kind: "sharedText", index: 1 },
         property: "key",
-        text: "Gemensamt row 2: the key 'Nation' may only contain a–z, 0–9 and _",
+        text: "Shared texts, item 2: the key 'Nation' may only contain a–z, 0–9 and _",
       },
       {
         place: { kind: "documentKind", index: 1 },
         property: "key",
-        text: "Dokumenttyper row 2: the key 'ladok_intyg' is already used earlier in this list",
+        text: "Document kinds, item 2: the key 'ladok_intyg' is already used earlier in this list",
       },
     ]);
   });

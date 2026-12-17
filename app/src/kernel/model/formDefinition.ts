@@ -23,7 +23,6 @@
  *
  * @packageDocumentation
  */
-import type { Message } from "../i18n/messages";
 import type { DocumentKind } from "./template";
 
 /**
@@ -199,13 +198,6 @@ export interface FormRow {
   sameLine?: boolean;
   /** A note for whoever maintains the form. Never printed. */
   note?: string;
-  /**
-   * Where this came from, for messages, while the build still converts the
-   * definitions workbook: its sheet and row (`"ansokan row 14"`). Never saved
-   * in `blanketter.json`; without it, messages count rows from 1. Removed
-   * together with the workbook (#150).
-   */
-  source?: Message;
 }
 
 /** One form, built as one PDF per language. */
@@ -228,13 +220,6 @@ export interface FormDefinition {
   labelWidth: number;
   /** The rows, top to bottom. */
   rows: FormRow[];
-  /**
-   * Where this came from, for messages, while the build still converts the
-   * definitions workbook: its sheet and row (`"ansokan row 14"`). Never saved
-   * in `blanketter.json`; without it, messages count rows from 1. Removed
-   * together with the workbook (#150).
-   */
-  source?: Message;
 }
 
 /** A text forms can use anywhere as `{key}`, such as the nation's name or the footer. */
@@ -261,13 +246,6 @@ export interface Scholarship {
   requires: string[];
   /** A reminder for applicants who tick it, e.g. which proof is accepted. */
   reminder: LocalText;
-  /**
-   * Where this came from, for messages, while the build still converts the
-   * definitions workbook: its sheet and row (`"ansokan row 14"`). Never saved
-   * in `blanketter.json`; without it, messages count rows from 1. Removed
-   * together with the workbook (#150).
-   */
-  source?: Message;
 }
 
 /** Everything in `blanketter.json`. */

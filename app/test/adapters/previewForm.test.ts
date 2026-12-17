@@ -7,8 +7,6 @@
  * with problems returns the problems and no pages. It also measures how long
  * the largest test form takes, against the ADR's 300 ms goal in the app.
  */
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
 import { performance } from "node:perf_hooks";
 import {
   beforeAll,
@@ -17,7 +15,7 @@ import {
   it,
 } from "vitest";
 import { createNodePorts } from "../../src/composition/node";
-import { convertWorkbook } from "../../src/kernel/build/convertWorkbook";
+import { testDefinitions } from "../support/definitions";
 import { previewForm, type PreviewPorts } from "../../src/kernel/build/previewForm";
 import type { FormDefinitions } from "../../src/kernel/model/formDefinition";
 import { translator } from "../../src/kernel/i18n/messages";
@@ -29,8 +27,7 @@ let defs: FormDefinitions;
 beforeAll(async () => {
   const all = await createNodePorts();
   ports = all;
-  const bytes = new Uint8Array(await readFile(join(__dirname, "..", "fixtures", "blankettdefinitioner.xlsx")));
-  defs = convertWorkbook(await all.spreadsheet.readSheets(bytes));
+  defs = await testDefinitions();
 });
 
 /** A copy of the test definitions, to change in one test. */
@@ -72,7 +69,7 @@ describe("form preview", () => {
     const preview = await previewForm(ports, broken, broken.forms[0].id, "sv");
     expect(preview.pages).toEqual([]);
     expect(preview.problems.map((p) => translator(CATALOGS.en)(p.message))).toEqual([
-      "ansokan row 2: unknown placeholder {okand} (not on the sheet Gemensamt)",
+      "ansokan row 1: unknown placeholder {okand} (not one of the shared texts)",
     ]);
   });
 

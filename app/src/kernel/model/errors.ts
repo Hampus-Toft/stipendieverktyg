@@ -47,10 +47,10 @@ export class UserError extends Error {
   }
 }
 
-/** A mistake in `blankettdefinitioner.xlsx`, for example an unknown row type. */
+/** A mistake in `blanketter.json`, for example an unknown row type or a field name used twice. */
 export class DefinitionError extends UserError {
   /**
-   * @param text - Which sheet and row is wrong, and why.
+   * @param text - Which form and row is wrong, and why.
    * @param details - One line per mistake, when there are several.
    */
   constructor(text: Message, details: readonly Message[] = []) {

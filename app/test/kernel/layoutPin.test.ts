@@ -13,11 +13,9 @@
  * Moving a field changes the form's version code (see CLAUDE.md, invariants).
  */
 import { createHash } from "node:crypto";
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { createNodeBuildPorts } from "../../src/composition/node";
-import { convertWorkbook } from "../../src/kernel/build/convertWorkbook";
+import { testDefinitions } from "../support/definitions";
 import { FormLayout } from "../../src/kernel/build/layoutEngine";
 import { validateForm } from "../../src/kernel/build/validate";
 import { geometryHash } from "../../src/kernel/build/versionHash";
@@ -43,8 +41,7 @@ const PINNED: Record<string, [string, string]> = {
 describe("pinned layouts of the test forms", () => {
   it("keep their version codes and every item on the page", async () => {
     const ports = await createNodeBuildPorts();
-    const bytes = new Uint8Array(await readFile(join(__dirname, "..", "fixtures", "blankettdefinitioner.xlsx")));
-    const defs = convertWorkbook(await ports.spreadsheet.readSheets(bytes));
+    const defs = await testDefinitions();
     const found: Record<string, [string, string]> = {};
     for (const form of defs.forms) {
       expect(validateForm(form, defs.scholarships)).toEqual([]);

@@ -7,14 +7,13 @@
  * of the chosen form ({@link setUpRowEditor}), and shows a live preview of it
  * in the chosen language that follows every change.
  *
- * **Where the forms come from:** the project's `blanketter.json`, or, until it
- * has one, its `blankettdefinitioner.xlsx`, converted as *Build forms* does.
+ * **Where the forms come from:** the project's `blanketter.json`, which
+ * *Build forms* reads too.
  *
  * **Saving:** edits change the forms in memory until *Save* (or Ctrl+S)
  * writes them all to `blanketter.json`, also when they still have problems so
- * no work is lost (the build refuses them until fixed). From then on the
- * designer and *Build forms* read that file. With unsaved changes, *Read
- * again* and closing the window ask first.
+ * no work is lost (the build refuses them until fixed). With unsaved changes,
+ * *Read again* and closing the window ask first.
  *
  * **Lists:** below the forms, *Shared texts*, *Scholarships* and *Document
  * kinds* open the {@link setUpListEditor | list editor} in place of the rows;
@@ -26,7 +25,7 @@
  * their own undo) step through it, also across forms.
  *
  * **Design:** thin, like the main window. It calls the kernel's
- * `readDefinitions`, `saveDefinitions`, `validateForm` and `previewForm` and only shows what they
+ * `loadDefinitions`, `saveDefinitions`, `validateForm` and `previewForm` and only shows what they
  * return. The preview's grey page pictures are drawn on `<canvas>` elements.
  * After a change the preview waits {@link PREVIEW_DELAY_MS} for typing to pause,
  * so a quick typist does not start one build per letter.
@@ -36,7 +35,7 @@
  * @packageDocumentation
  */
 import type { AllPorts, GrayImage } from "../../kernel/ports";
-import { readDefinitions, saveDefinitions } from "../../kernel/build/buildForms";
+import { loadDefinitions, saveDefinitions } from "../../kernel/build/buildForms";
 import { previewForm } from "../../kernel/build/previewForm";
 import {
   validateForm,
@@ -48,7 +47,6 @@ import {
 import type { Lang } from "../../kernel/build/layoutEngine";
 import type { FormDefinition, FormDefinitions } from "../../kernel/model/formDefinition";
 import { UserError } from "../../kernel/model/errors";
-import { DEFINITIONS_JSON_FILE } from "../../kernel/project/projectFiles";
 import { msg, type Message } from "../../kernel/i18n/messages";
 import { escapeHtml } from "../html";
 import { setUpRowEditor } from "./rowEditor";
@@ -217,9 +215,8 @@ export function setUpFormsView(ctx: FormsViewContext): () => void {
     }
     status.innerHTML = `<em>${ctx.html(msg("common-main-text-working"))}</em>`;
     try {
-      const loaded = await readDefinitions(await ctx.ports, dir);
-      defs = loaded.defs;
-      status.innerHTML = ctx.html(msg(loaded.file === DEFINITIONS_JSON_FILE ? "design-main-text-introFile" : "design-main-text-introWorkbook"));
+      defs = await loadDefinitions(await ctx.ports, dir);
+      status.innerHTML = ctx.html(msg("design-main-text-intro"));
     } catch (e) {
       status.innerHTML = `<div class="error">${escapeHtml(e instanceof UserError ? e.toText(ctx.t) : String(e))}</div>`;
       return;

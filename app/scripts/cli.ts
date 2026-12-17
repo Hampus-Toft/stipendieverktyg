@@ -8,20 +8,18 @@
  * **Usage** (from the `app` folder):
  * ```
  * npm run cli -- create <new-project-folder>
- * npm run cli -- convert <project-folder>
  * npm run cli -- build  <project-folder> [--no-scan-marks]
  * npm run cli -- import <term-folder> --templates <project-folder>
  * ```
  * Add `--lang en` at the end for English output (Swedish is the default).
- * `build` reads the project's `blanketter.json` (the form designer's file, ADR
- * 0015) when it has one, and its workbook otherwise; `create` writes both, and
- * `convert` writes `blanketter.json` from the workbook.
+ * `create` writes a starting `blanketter.json` (the form designer's file, ADR
+ * 0015); `build` reads it.
  * Add `--feature <name>` or `--no-feature <name>` to switch an experimental
  * feature on or off for one run, as its toggle does in the app ({@link featureOn}).
  *
  * @packageDocumentation
  */
-import { buildForms, readDefinitions, saveDefinitions } from "../src/kernel/build/buildForms";
+import { buildForms } from "../src/kernel/build/buildForms";
 import { UserError } from "../src/kernel/model/errors";
 import type { Reporter } from "../src/kernel/ports";
 import { createNodeBuildPorts, createNodePorts } from "../src/composition/node";
@@ -67,14 +65,8 @@ async function main() {
   const [cmd, target, ...rest] = process.argv.slice(2);
   const resources = join(import.meta.dirname, "..", "resources");
   if (cmd === "create" && target) {
-    const template = new Uint8Array(await readFile(join(resources, "blankettdefinitioner.xlsx")));
     const definitions = await readFile(join(resources, "blanketter.json"), "utf8");
-    console.log(t(msg("project-cli-text-created", { file: await createProject((await createNodeBuildPorts()).fs, target, template, definitions) })));
-  } else if (cmd === "convert" && target) {
-    const ports = await createNodeBuildPorts();
-    const { defs } = await readDefinitions(ports, target);
-    if (await ports.fs.exists(join(target, "blanketter.json"))) throw new UserError(msg("project-dialog-error-definitionsExist", { file: "blanketter.json", folder: target }));
-    console.log(t(msg("project-cli-text-created", { file: await saveDefinitions(ports, target, defs) })));
+    console.log(t(msg("project-cli-text-created", { file: await createProject((await createNodeBuildPorts()).fs, target, definitions) })));
   } else if (cmd === "build" && target) {
     console.log(t(msg("build-cli-heading-builtForms")));
     await buildForms(await createNodeBuildPorts(), target, {
@@ -93,7 +85,7 @@ async function main() {
     });
     console.log("\n" + t(msg("import-cli-text-done", { path: res.workbookPath })));
   } else {
-    console.log("Usage: cli create <folder> | cli convert <project-folder> | cli build <project-folder> [--no-scan-marks] | cli import <term-folder> --templates <project-folder>"
+    console.log("Usage: cli create <folder> | cli build <project-folder> [--no-scan-marks] | cli import <term-folder> --templates <project-folder>"
       + "  (add --lang en for English, --feature <name> or --no-feature <name> to switch an experimental feature)");
     process.exit(2);
   }

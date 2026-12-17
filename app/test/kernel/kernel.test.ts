@@ -30,11 +30,9 @@ import {
   fillText,
   findLinks,
   safeFileName,
-  split,
 } from "../../src/kernel/build/texts";
-import { parseDefinitions, parseDocumentKinds } from "../../src/kernel/build/definitions";
-import { convertWorkbook } from "../../src/kernel/build/convertWorkbook";
-import { DefinitionError } from "../../src/kernel/model/errors";
+import { serializeDefinitions } from "../../src/kernel/build/definitionsFile";
+import { SCHEMA_VERSION, type FormDefinitions, type FormRow } from "../../src/kernel/model/formDefinition";
 import { FormLayout } from "../../src/kernel/build/layoutEngine";
 import type { LayoutText } from "../../src/kernel/model/layout";
 import { validateForm, validateRequirements } from "../../src/kernel/build/validate";
@@ -327,7 +325,6 @@ describe("build helpers", () => {
   it("fills placeholders and rejects unknown ones", () => {
     expect(fillText("{a} och {b}", { a: "{b}!", b: "B" })).toBe("B! och B");
     expect(() => fillText("{unknown}", {}, {}, "row 3")).toThrow(/build-dialog-error-unknownPlaceholder/);
-    expect(split(" a; b ;c ")).toEqual(["a", "b", "c"]);
     expect(safeFileName("Ansökan Göransson/2026?")).toBe("Ansokan Goransson2026");
   });
   it("finds e-mail and web addresses, without the full stop after them", () => {
@@ -357,163 +354,71 @@ describe("build helpers", () => {
 });
 
 describe("definitions", () => {
-  const sheets = (formRows: string[][]) => [
-    {
-      name: "Blanketter",
-      rows: [
-        [
-          "id",
-          "med",
-          "titel_svenska",
-          "vittnen",
-        ],
-        [
-          "test",
-          "ja",
-          "Test",
-          "0",
-        ],
-      ],
-    },
-    { name: "Gemensamt", rows: [["nyckel", "svenska", "english"], ["sidfot", "Fot", ""]] },
-    { name: "Stipendier", rows: [["nyckel", "svenska", "english"]] },
-    {
-      name: "test",
-      rows: [
-        [
-          "typ",
-          "nyckel",
-          "svenska",
-          "english",
-          "val_svenska",
-          "delnycklar",
-        ],
-        ...formRows,
-      ],
-    },
-  ];
-  it("reads document kinds from the Dokumenttyper sheet", () => {
-    const kinds = parseDocumentKinds({
-      name: "Dokumenttyper",
-      rows: [
-        [
-          "nyckel",
-          "svenska",
-          "english",
-          "nyckelord",
-          "pdf",
-        ],
-        [
-          "personbevis",
-          "Personbevis",
-          "Personal certificate",
-          "Personbevis; Skatteverket;",
-          "True",
-        ],
-        [
-          "medlemskap",
-          "Medlemskap",
-          "",
-          "",
-          "False",
-        ],
-        [
-          "betyg",
-          "",
-          "",
-          "Slutbetyg",
-          "",
-        ],
-      ],
-    });
-    expect(kinds).toEqual([
+  /** Definitions with one form `test` holding `rows`, a footer and a page number text. */
+  const defsOf = (rows: FormRow[]): FormDefinitions => ({
+    schemaVersion: SCHEMA_VERSION,
+    forms: [
       {
-        key: "personbevis",
-        sv: "Personbevis",
-        en: "Personal certificate",
-        keywords: ["Personbevis", "Skatteverket"],
-        pdf: true,
+        id: "test",
+        included: true,
+        title: { sv: "Testblankett", en: "" },
+        fileName: { sv: "", en: "" },
+        witnesses: 0,
+        certifiers: 0,
+        requires: [],
+        labelWidth: 150,
+        rows,
       },
+    ],
+    sharedTexts: [
+      { key: "sidfot", sv: "Frågor? stipendier@ghnation.se", en: "" },
+      { key: "sida", sv: "Sida {n} av {total}", en: "" },
+    ],
+    scholarships: [],
+    documentKinds: [],
+  });
+  it("reports problems with form and row", () => {
+    const defs = defsOf([{ type: "text", key: "Namn", text: { sv: "Namn", en: "" } }]);
+    expect(validateForm(defs.forms[0], defs.scholarships).map((p) => translator(CATALOGS.en)(p.message))).toEqual([
+      "test row 1: the key 'Namn' may only contain a–z, 0–9 and _",
+    ]);
+  });
+  it("stops on a requirement that names an unknown kind of document", () => {
+    const withRequirement = (...requires: string[]) => {
+      const defs = defsOf([]);
+      defs.forms[0].requires = requires;
+      return defs;
+    };
+    // without document kinds, the kinds in code are known
+    expect(validateRequirements(withRequirement("test", "ladok_intyg"))).toEqual([]);
+    expect(validateRequirements(withRequirement("ladok_intg")).map((p) => translator(CATALOGS.en)(p.message))).toEqual([
+      "test: Must be sent with it names 'ladok_intg', which is neither a document kind nor a form. Check the spelling, or add the kind under Document kinds.",
+    ]);
+    // with document kinds, only those are known
+    const withKinds = withRequirement("medlemskap", "ladok_intyg");
+    withKinds.documentKinds = [
       {
         key: "medlemskap",
         sv: "Medlemskap",
-        en: "Medlemskap",
+        en: "",
         keywords: [],
         pdf: false,
       },
-      {
-        key: "betyg",
-        sv: "betyg",
-        en: "betyg",
-        keywords: ["Slutbetyg"],
-        pdf: true,
-      },
-    ]);
-    expect(parseDefinitions(sheets([])).kinds).toBeUndefined();
-  });
-  it("reports every problem with sheet and row", () => {
-    const rows = [
-      [
-        "fält",
-        "Namn",
-        "Namn",
-        "",
-      ],
-      [
-        "val",
-        "v",
-        "Val",
-        "",
-        "A;B",
-        "a",
-      ],
-      [
-        "unknown",
-        "",
-        "",
-        "",
-      ],
     ];
-    // rows that cannot be converted are all reported together
-    let error: unknown;
-    try {
-      convertWorkbook(sheets(rows));
-    } catch (e) {
-      error = e;
-    }
-    expect(error).toBeInstanceOf(DefinitionError);
-    expect((error as DefinitionError).details.map(translator(CATALOGS.en))).toEqual([
-      "test row 3: 2 choices in val_svenska but 1 sub-keys (delnycklar)",
-      "test row 4: unknown type 'unknown'",
-    ]);
-    // the rest is checked once the workbook converts
-    const defs = convertWorkbook(sheets(rows.slice(0, 1)));
-    expect(validateForm(defs.forms[0], defs.scholarships).map((p) => translator(CATALOGS.en)(p.message))).toEqual([
-      "test row 2: the key 'Namn' may only contain a–z, 0–9 and _",
-    ]);
-  });
-  it("stops on a kräver column that names an unknown kind of document", () => {
-    const withRequirement = (kraver: string) => {
-      const sh = sheets([]);
-      sh[0].rows[0].push("kräver");
-      sh[0].rows[1].push(kraver);
-      return sh;
-    };
-    // without a Dokumenttyper sheet, the kinds in code are known
-    expect(validateRequirements(convertWorkbook(withRequirement("test; ladok_intyg")))).toEqual([]);
-    const typo = withRequirement("ladok_intg");
-    expect(validateRequirements(convertWorkbook(typo)).map((p) => translator(CATALOGS.en)(p.message))).toEqual([
-      "Blanketter row 2: kräver names 'ladok_intg', which is neither on the sheet Dokumenttyper nor a form. Check the spelling, or add the kind to Dokumenttyper.",
-    ]);
-    // with the sheet, only its kinds are known
-    const withSheet = withRequirement("medlemskap; ladok_intyg");
-    withSheet.push({ name: "Dokumenttyper", rows: [["nyckel", "pdf"], ["medlemskap", "False"]] });
-    expect(validateRequirements(convertWorkbook(withSheet)).map((p) => p.message.params?.kind)).toEqual(["ladok_intyg"]);
-    // the Stipendier sheet's kräver is checked too
-    const onStip = withRequirement("");
-    onStip[2].rows = [["nyckel", "kräver"], ["resa", "personbevis; personbvis"]];
-    expect(validateRequirements(convertWorkbook(onStip)).map((p) => translator(CATALOGS.en)(p.message))).toEqual([
-      "Stipendier row 2: kräver names 'personbvis', which is neither on the sheet Dokumenttyper nor a form. Check the spelling, or add the kind to Dokumenttyper.",
+    expect(validateRequirements(withKinds).map((p) => p.message.params?.kind)).toEqual(["ladok_intyg"]);
+    // a scholarship's requirements are checked too
+    const onScholarship = withRequirement();
+    onScholarship.scholarships = [
+      {
+        key: "resa",
+        sv: "Resa",
+        en: "",
+        requires: ["personbevis", "personbvis"],
+        reminder: { sv: "", en: "" },
+      },
+    ];
+    expect(validateRequirements(onScholarship).map((p) => translator(CATALOGS.en)(p.message))).toEqual([
+      "Scholarships, item 1: Must be sent with it names 'personbvis', which is neither a document kind nor a form. Check the spelling, or add the kind under Document kinds.",
     ]);
   });
   it("stores the requirements and reminders of the scholarships on a form", () => {
@@ -559,26 +464,14 @@ describe("definitions", () => {
   });
   it("builds forms with fake ports (no PDF library involved)", async () => {
     const fs = new MemoryFileSystem();
-    fs.files.set("/p/blankettdefinitioner.xlsx", new Uint8Array([1]));
+    const defs = defsOf([
+      { type: "text", key: "namn", text: { sv: "Namn", en: "Name" } },
+      { type: "checkbox", key: "ok", text: { sv: "OK", en: "" } },
+    ]);
+    await fs.writeTextFile("/p/blanketter.json", serializeDefinitions(defs));
     const renderer = new RecordingRenderer();
     const ports = {
       fs,
-      spreadsheet: {
-        readSheets: async () => sheets([
-          [
-            "fält",
-            "namn",
-            "Namn",
-            "Name",
-          ],
-          [
-            "kryss",
-            "ok",
-            "OK",
-            "",
-          ],
-        ]),
-      },
       metrics: fixedWidthMetrics,
       renderer,
       hasher: new WebCryptoHasher(),
@@ -587,7 +480,7 @@ describe("definitions", () => {
     };
     const report = await buildForms(ports, "/p");
     expect(report.built.map((b) => [b.formId, b.lang, b.pages])).toEqual([["test", "sv", 1], ["test", "en", 1]]);
-    expect(report.warnings).toEqual([msg("build-log-warning-englishTextMissing", { where: msg("build-dialog-text-sheetRow", { sheet: "test", row: "3" }) })]);
+    expect(report.warnings).toEqual([msg("build-log-warning-englishTextMissing", { where: msg("build-dialog-text-formRow", { form: "test", row: 2 }) })]);
     expect(renderer.docs).toHaveLength(2);
     const index = JSON.parse(await fs.readTextFile("/p/mallar/index.json"));
     expect(Object.keys(index)).toHaveLength(2);
@@ -599,26 +492,8 @@ describe("definitions", () => {
     const again = await buildForms(ports, "/p");
     expect(again.built.map((b) => b.hash)).toEqual(report.built.map((b) => b.hash));
 
-    // with a Dokumenttyper sheet, each version records the kinds; the version code stays the same
-    const withKinds = sheets([
-      [
-        "fält",
-        "namn",
-        "Namn",
-        "Name",
-      ],
-      [
-        "kryss",
-        "ok",
-        "OK",
-        "",
-      ],
-    ]);
-    withKinds.push({ name: "Dokumenttyper", rows: [["nyckel", "nyckelord"], ["personbevis", "Skatteverket"]] });
-    const third = await buildForms({ ...ports, spreadsheet: { readSheets: async () => withKinds } }, "/p");
-    expect(third.built.map((b) => b.hash)).toEqual(report.built.map((b) => b.hash));
-    const updated = JSON.parse(await fs.readTextFile("/p/mallar/index.json"));
-    expect(updated[`test-en-${report.built[1].hash}`].documentKinds).toEqual([
+    // with document kinds, each version records them; the version code stays the same
+    const kinds = [
       {
         key: "personbevis",
         sv: "personbevis",
@@ -626,65 +501,23 @@ describe("definitions", () => {
         keywords: ["Skatteverket"],
         pdf: true,
       },
-    ]);
+    ];
+    await fs.writeTextFile("/p/blanketter.json", serializeDefinitions({ ...defs, documentKinds: kinds }));
+    const third = await buildForms(ports, "/p");
+    expect(third.built.map((b) => b.hash)).toEqual(report.built.map((b) => b.hash));
+    const updated = JSON.parse(await fs.readTextFile("/p/mallar/index.json"));
+    expect(updated[`test-en-${report.built[1].hash}`].documentKinds).toEqual(kinds);
   });
   it("says what each text is: title, headings, labels, help texts, footer", () => {
-    const defs = convertWorkbook([
+    const defs = defsOf([
+      { type: "heading", text: { sv: "Personuppgifter", en: "" } },
       {
-        name: "Blanketter",
-        rows: [
-          [
-            "id",
-            "med",
-            "titel_svenska",
-            "vittnen",
-          ],
-          [
-            "test",
-            "ja",
-            "Testblankett",
-            "0",
-          ],
-        ],
+        type: "text",
+        key: "namn",
+        text: { sv: "Namn", en: "" },
+        help: { sv: "Som i passet", en: "" },
       },
-      {
-        name: "Gemensamt",
-        rows: [
-          ["nyckel", "svenska", "english"],
-          ["sidfot", "Frågor? stipendier@ghnation.se", ""],
-          ["sida", "Sida {n} av {total}", ""],
-        ],
-      },
-      { name: "Stipendier", rows: [["nyckel", "svenska", "english"]] },
-      {
-        name: "test",
-        rows: [
-          [
-            "typ",
-            "nyckel",
-            "svenska",
-            "hjälp_svenska",
-          ],
-          [
-            "rubrik",
-            "",
-            "Personuppgifter",
-            "",
-          ],
-          [
-            "fält",
-            "namn",
-            "Namn",
-            "Som i passet",
-          ],
-          [
-            "text",
-            "",
-            "ord ".repeat(60).trim(),
-            "",
-          ],
-        ],
-      },
+      { type: "paragraph", text: { sv: "ord ".repeat(60).trim(), en: "" } },
     ]);
     const { document } = new FormLayout(defs, defs.forms[0], "sv", fixedWidthMetrics, null, { totalPages: 1 }).build();
     expect(document.lang).toBe("sv");

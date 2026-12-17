@@ -8,10 +8,9 @@
  * `ansokningar.xlsx`. Opened workbooks are changed in place, so everything the
  * committee typed or formatted survives a re-import.
  *
- * **Good to know:** ExcelJS could not *read* the definitions workbook (it fails
- * on comments saved by some tools), which is why reading that workbook uses a
- * different library (`read-excel-file`). Files saved by Excel itself, and the
- * review workbooks this app writes, open fine; the contract test checks this.
+ * **Good to know:** ExcelJS fails on comment parts that some tools (not Excel)
+ * store with absolute paths. Files saved by Excel itself, and the review
+ * workbooks this app writes, open fine; the contract test checks this.
  *
  * **What you will find here:** {@link ExcelJsReviewWorkbookStore} and its private
  * sheet and workbook classes.

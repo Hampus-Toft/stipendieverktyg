@@ -29,7 +29,6 @@ import fontItalicUrl from "@expo-google-fonts/noto-sans/400Regular_Italic/NotoSa
 import { CATALOGS } from "../locales/catalogs";
 import type { AllPorts } from "../kernel/ports";
 import { TauriFileSystem } from "../adapters/tauri/TauriFileSystem";
-import { ReadExcelFileSpreadsheetReader } from "../adapters/read-excel-file/ReadExcelFileSpreadsheetReader";
 import { PdfKitTextMetrics } from "../adapters/pdfkit/PdfKitTextMetrics";
 import { PdfKitFormRenderer } from "../adapters/pdfkit/PdfKitFormRenderer";
 import { PdfLibFieldReader } from "../adapters/pdf-lib/PdfLibFieldReader";
@@ -56,7 +55,6 @@ export async function createTauriPorts(): Promise<AllPorts> {
   const getDocument = pdfjs.getDocument as unknown as GetDocument;
   return {
     fs: new TauriFileSystem(),
-    spreadsheet: new ReadExcelFileSpreadsheetReader(),
     metrics: new PdfKitTextMetrics(fonts),
     renderer: new PdfKitFormRenderer(fonts),
     hasher: new WebCryptoHasher(),

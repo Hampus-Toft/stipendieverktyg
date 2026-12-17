@@ -21,13 +21,12 @@ Paper copies can be scanned or photographed and are read too.
    - *Mac* kan säga att appen inte kan öppnas: öppna **Systeminställningar →
      Integritet och säkerhet** och klicka **Öppna ändå** (behövs bara första gången).
 2. **Projektmapp.** Starta appen och välj **Skapa ny projektmapp…** (eller välj en
-   befintlig mapp som redan har `blanketter.json` eller `blankettdefinitioner.xlsx`).
+   befintlig mapp som redan har `blanketter.json`).
 3. **Anpassa blanketterna.** Öppna fliken **Blanketter**. Välj en blankett och en
    rad för att ändra den; förhandsvisningen visar direkt hur blanketten blir.
    Längst ned i listan finns de gemensamma texterna, stipendierna och
    dokumenttyperna. Klicka **Spara**: allt sparas i `blanketter.json` i
-   projektmappen. (En äldre projektmapp med bara `blankettdefinitioner.xlsx`
-   läses in därifrån och får sin `blanketter.json` när du sparar första gången.)
+   projektmappen.
 4. **Bygg.** Klicka **Bygg blanketter**. PDF:erna hamnar i mappen `blanketter` –
    lägg ut dem på hemsidan. Radera aldrig mappen `mallar`; den behövs för att
    läsa ansökningarna.
@@ -56,7 +55,7 @@ Releases are built by GitHub Actions when a `v*` tag is pushed; see
 
 ## What else is in this repository
 
-`blankettdefinitioner.xlsx`, `blanketter/`, `mallar/` and `exempel/` are the
+`blanketter.json`, `blanketter/`, `mallar/` and `exempel/` are the
 nation's form definitions, published forms, template archive and samples.
 
 The app was ported from an earlier **Python prototype**. The app does not stay

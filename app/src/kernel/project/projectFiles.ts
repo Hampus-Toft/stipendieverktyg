@@ -12,7 +12,7 @@
  * A **project folder** looks like this:
  * ```
  * <project>/
- *   blankettdefinitioner.xlsx   the nation's description of every form
+ *   blanketter.json             the nation's description of every form (ADR 0015)
  *   blanketter/                 finished PDFs to publish on the website
  *   mallar/                     archive the importer needs - do not delete
  *     index.json                where every field of every version sits
@@ -34,10 +34,8 @@ import type { FileSystem } from "../ports";
 import type { TemplateIndex } from "../model/template";
 import { joinPath } from "../util/path";
 
-/** The workbook that describes every form. */
-export const DEFINITIONS_FILE = "blankettdefinitioner.xlsx";
-/** The file the form designer keeps every form in (ADR 0015); replaces {@link DEFINITIONS_FILE}. */
-export const DEFINITIONS_JSON_FILE = "blanketter.json";
+/** The file that describes every form; the form designer edits it (ADR 0015). */
+export const DEFINITIONS_FILE = "blanketter.json";
 /** Folder for the finished PDFs to publish. */
 export const OUTPUT_DIR = "blanketter";
 /** Folder for the archive the importer needs. */
@@ -53,10 +51,8 @@ export const WORKBOOK_FILE = "ansokningar.xlsx";
 export interface ProjectPaths {
   /** The project folder itself. */
   root: string;
-  /** `blankettdefinitioner.xlsx`. */
+  /** `blanketter.json`. */
   definitions: string;
-  /** `blanketter.json`, the form designer's file (ADR 0015). */
-  definitionsFile: string;
   /** `blanketter/`: the PDFs to publish. */
   outputDir: string;
   /** `mallar/`: the archive the importer needs. */
@@ -74,7 +70,6 @@ export function projectPaths(projectDir: string): ProjectPaths {
   return {
     root: projectDir,
     definitions: joinPath(projectDir, DEFINITIONS_FILE),
-    definitionsFile: joinPath(projectDir, DEFINITIONS_JSON_FILE),
     outputDir: joinPath(projectDir, OUTPUT_DIR),
     templateDir,
     templateIndex: joinPath(templateDir, INDEX_FILE),

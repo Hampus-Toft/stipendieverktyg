@@ -1,16 +1,16 @@
 /**
  * # Text helpers - Kernel logic (form building)
  *
- * **What it does:** small rules for reading cells of the definitions workbook:
- * lists separated by `;`, numbers written with a comma or a point, `{key}`
- * placeholders, safe file names, and finding e-mail addresses and web
- * addresses in a text (they become links in the form).
+ * **What it does:** small rules for the texts of the form definitions:
+ * `{key}` placeholders, safe file names, finding e-mail addresses and web
+ * addresses in a text (they become links in the form), and naming a place in
+ * the definitions for messages ("ansokan row 14").
  *
  * **Why it exists:** the same rules are needed by the validator and the layout
- * engine. Keeping them in one place guarantees both read the workbook the same way.
+ * engine. Keeping them in one place guarantees both treat texts the same way.
  *
- * **What you will find here:** {@link split}, {@link num},
- * {@link isNumberText}, {@link fillText}, {@link safeFileName} and {@link findLinks}.
+ * **What you will find here:** {@link rowRef}, {@link itemRef}, {@link fillText},
+ * {@link safeFileName} and {@link findLinks}.
  *
  * @packageDocumentation
  */
@@ -19,55 +19,27 @@ import { DefinitionError } from "../model/errors";
 import type { TextLink } from "../model/layout";
 
 /**
- * Splits a `;`-separated cell into trimmed parts.
- * @example
- * ```ts
- * split(" HT; VT ");  // ["HT", "VT"]
- * split("");          // []
- * ```
+ * Names a row of a form for messages: "ansokan row 14".
+ * @param formId - The form's id.
+ * @param row - The row's number, counted from 1 as the designer shows it.
  */
-export function split(s: string | undefined): string[] {
-  const v = s ?? "";
-  return v.trim() ? v.split(";").map((p) => p.trim()) : [];
+export function rowRef(formId: string, row: number): Message {
+  return msg("build-dialog-text-formRow", { form: formId, row });
 }
 
 /**
- * Reads a number that may be written with a decimal comma (`"2,5"`) or point.
- * @param s - The cell text.
- * @param def - Value to use when the cell is empty. Without it an empty cell is an error.
- * @param where - Sheet and row, for the error message.
- * @throws `DefinitionError` if the text is not a number.
+ * Names an item of one of the shared lists for messages: "Scholarships, item 3".
+ * @param list - The list's name, as a translated message.
+ * @param item - The item's number, counted from 1 as the designer shows it.
  */
-export function num(s: string | undefined, def: number | undefined = undefined, where: ParamValue = ""): number {
-  if (!s) {
-    if (def === undefined) throw new DefinitionError(msg("build-dialog-error-numberMissing", { where }));
-    return def;
-  }
-  const t = s.replace(",", ".").trim();
-  const v = Number(t);
-  if (t === "" || !Number.isFinite(v)) throw new DefinitionError(msg("build-dialog-error-notANumber", { where, value: s }));
-  return v;
-}
-
-/**
- * Where something is in the definitions workbook, for messages: "ansokan row 14".
- * @param sheet - The sheet's name (a form's sheet is named by its id).
- * @param row - The Excel row number.
- */
-export function rowRef(sheet: string, row: string | number): Message {
-  return msg("build-dialog-text-sheetRow", { sheet, row });
-}
-
-/** `true` if {@link num} would accept the text. */
-export function isNumberText(s: string): boolean {
-  const t = s.replace(",", ".").trim();
-  return t !== "" && Number.isFinite(Number(t));
+export function itemRef(list: Message, item: number): Message {
+  return msg("build-dialog-text-listItem", { list, item });
 }
 
 const PLACEHOLDER = /\{([a-z0-9_]+)\}/g;
 
 /**
- * Replaces `{key}` placeholders with shared texts from the "Gemensamt" sheet.
+ * Replaces `{key}` placeholders with the shared texts.
  *
  * @remarks
  * Shared texts may themselves contain placeholders; up to five rounds of

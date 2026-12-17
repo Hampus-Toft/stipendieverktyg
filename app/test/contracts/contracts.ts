@@ -25,7 +25,6 @@ import type {
   ReviewWorkbookStore,
   ScanRectifier,
   SignatureInspector,
-  SpreadsheetReader,
   TextMetrics,
 } from "../../src/kernel/ports";
 import type { FontStyle, LayoutDocument } from "../../src/kernel/model/layout";
@@ -78,26 +77,6 @@ export function textMetricsContract(name: string, make: () => TextMetrics, drawn
     });
     it("scales linearly with size", () => {
       expect(m.widthOf("Stipendium", "regular", 18)).toBeCloseTo(2 * m.widthOf("Stipendium", "regular", 9), 6);
-    });
-  });
-}
-
-// ---------------------------------------------------------------- SpreadsheetReader
-export function spreadsheetReaderContract(name: string, make: () => SpreadsheetReader) {
-  describe(`SpreadsheetReader contract: ${name}`, () => {
-    it("reads every sheet, with whole numbers as plain text and positions kept", async () => {
-      const sheets = await make().readSheets(new Uint8Array(await readFile(join(FIX, "blankettdefinitioner.xlsx"))));
-      expect(sheets.map((s) => s.name)).toContain("Blanketter");
-      const blanketter = sheets.find((s) => s.name === "Blanketter")!;
-      const head = blanketter.rows[0];
-      const ansokan = blanketter.rows.find((r) => r[0] === "ansokan")!;
-      expect(ansokan[head.indexOf("etikettbredd")]).toBe("150");
-      expect(ansokan[head.indexOf("vittnen")]).toBe("2");
-      expect(ansokan[head.indexOf("titel_svenska")]).toBe("Ansökan nationsstipendium");
-      // an Excel checkbox (a yes/no cell) reads as text the kernel understands
-      const kinds = sheets.find((s) => s.name === "Dokumenttyper")!;
-      expect(kinds.rows[1][kinds.rows[0].indexOf("pdf")]).toBe("True");
-      for (const s of sheets) for (const r of s.rows) for (const c of r) expect(typeof c).toBe("string");
     });
   });
 }

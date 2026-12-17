@@ -1,10 +1,10 @@
 /**
- * # Where the definitions come from - Test
+ * # The definitions file - Test
  *
- * **What it checks:** the build reads `blanketter.json` when the project has
- * one, and the workbook otherwise. Saving and reading `blanketter.json` gives
- * back the same definitions, and building from it gives the same version codes
- * as building from the workbook it was converted from.
+ * **What it checks:** the build and the form designer read the project's
+ * `blanketter.json`; a project without one gets a clear message. Saving and
+ * reading gives back the same definitions, and a change saved to the file is
+ * what the next build makes.
  */
 import {
   copyFile,
@@ -24,49 +24,46 @@ import {
 import { createNodeBuildPorts } from "../../src/composition/node";
 import {
   buildForms,
-  readDefinitions,
+  loadDefinitions,
   saveDefinitions,
 } from "../../src/kernel/build/buildForms";
-import type { FormDefinitions } from "../../src/kernel/model/formDefinition";
-
-/** The definitions without the workbook references, which are never saved. */
-function withoutSources(defs: FormDefinitions): FormDefinitions {
-  return JSON.parse(JSON.stringify(defs, (key, value) => (key === "source" ? undefined : value)));
-}
+import { DefinitionError } from "../../src/kernel/model/errors";
+import { FIXTURES } from "../support/definitions";
 
 describe("the definitions file", () => {
   let dir = "";
   beforeAll(async () => {
     dir = await mkdtemp(join(tmpdir(), "definitions-"));
-    await copyFile(join(__dirname, "..", "fixtures", "blankettdefinitioner.xlsx"), join(dir, "blankettdefinitioner.xlsx"));
+    await copyFile(join(FIXTURES, "blanketter.json"), join(dir, "blanketter.json"));
   });
   afterAll(async () => {
     await rm(dir, { recursive: true, force: true });
   });
 
-  it("is used when it exists", async () => {
+  it("is read, and saved back to the same text", async () => {
     const ports = await createNodeBuildPorts();
-    expect((await readDefinitions(ports, dir)).file).toBe("blankettdefinitioner.xlsx");
-    const fromWorkbook = (await readDefinitions(ports, dir)).defs;
-    const path = await saveDefinitions(ports, dir, fromWorkbook);
-    expect(path).toBe(join(dir, "blanketter.json"));
-    expect(await readFile(path, "utf8")).not.toContain("\"source\"");
-
-    const read = await readDefinitions(ports, dir);
-    expect(read.file).toBe("blanketter.json");
-    expect(read.defs).toEqual(withoutSources(fromWorkbook));
+    const original = await readFile(join(dir, "blanketter.json"), "utf8");
+    const defs = await loadDefinitions(ports, dir);
+    expect(await saveDefinitions(ports, dir, defs)).toBe(join(dir, "blanketter.json"));
+    expect(await readFile(join(dir, "blanketter.json"), "utf8")).toBe(original);
   });
 
-  it("builds the same forms as the workbook, and follows changes saved to it", async () => {
+  it("is missing: the build says which file and folder", async () => {
     const ports = await createNodeBuildPorts();
-    await rm(join(dir, "blanketter.json"), { force: true });
-    const fromWorkbook = await buildForms(ports, dir);
-    const defs = (await readDefinitions(ports, dir)).defs;
+    const empty = await mkdtemp(join(tmpdir(), "no-definitions-"));
+    await expect(loadDefinitions(ports, empty)).rejects.toThrow(DefinitionError);
+    await rm(empty, { recursive: true, force: true });
+  });
+
+  it("builds what was saved", async () => {
+    const ports = await createNodeBuildPorts();
+    const before = await buildForms(ports, dir);
+    const defs = await loadDefinitions(ports, dir);
     defs.forms.find((f) => f.id === "bevakning")!.fileName.sv = "Bevakning_ny";
     await saveDefinitions(ports, dir, defs);
-    const fromFile = await buildForms(ports, dir);
-    expect(fromFile.built.map((b) => b.hash)).toEqual(fromWorkbook.built.map((b) => b.hash));
-    expect(fromFile.built.map((b) => b.file)).toContain("Bevakning_ny.pdf");
-    expect(fromWorkbook.built.map((b) => b.file)).not.toContain("Bevakning_ny.pdf");
+    const after = await buildForms(ports, dir);
+    expect(after.built.map((b) => b.hash)).toEqual(before.built.map((b) => b.hash));
+    expect(after.built.map((b) => b.file)).toContain("Bevakning_ny.pdf");
+    expect(before.built.map((b) => b.file)).not.toContain("Bevakning_ny.pdf");
   });
 });

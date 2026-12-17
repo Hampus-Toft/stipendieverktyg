@@ -48,7 +48,7 @@ export interface TestProject {
 /** Builds every form from the test definitions into a new temporary project. */
 export async function buildTestProject(): Promise<TestProject> {
   const dir = await mkdtemp(join(tmpdir(), "generated-applications-"));
-  await copyFile(join(FIX, "blankettdefinitioner.xlsx"), join(dir, "blankettdefinitioner.xlsx"));
+  await copyFile(join(FIX, "blanketter.json"), join(dir, "blanketter.json"));
   const report = await buildForms(await createNodeBuildPorts(), dir);
   const index = JSON.parse(await readFile(join(dir, "mallar", "index.json"), "utf8")) as TemplateIndex;
   return {
