@@ -82,9 +82,11 @@
             <button type="button" id="designer-undo" class="secondary" data-i18n="design-main-button-undo" disabled></button>
             <button type="button" id="designer-redo" class="secondary" data-i18n="design-main-button-redo" disabled></button>
             <button type="button" id="designer-reload" class="secondary" data-i18n="design-main-button-reload"></button>
+            <button type="button" id="designer-save" data-i18n="design-main-button-save" disabled></button>
           </div>
         </div>
         <p class="help" id="designer-status"></p>
+        <p class="help unsaved" id="designer-unsaved" data-i18n="design-main-text-unsaved" hidden></p>
         <div class="designer-grid">
           <div class="designer-side">
             <ul class="designer-forms" id="designer-forms"></ul>
@@ -92,7 +94,6 @@
             <ul class="designer-forms" id="designer-lists"></ul>
           </div>
           <div class="designer-editor" id="designer-editor" hidden>
-            <p class="help" id="designer-unsaved" data-i18n="design-main-text-unsaved" hidden></p>
             <details class="designer-settings" id="designer-settings">
               <summary>
                 <span data-i18n="design-main-heading-formSettings"></span>

@@ -210,7 +210,8 @@ buildButton.addEventListener("click", () =>
   run($("build-result"), async () => {
     appendLog(t(msg("build-log-text-building")));
     const scanMarks = $<HTMLInputElement>("scan-marks").checked;
-    return renderBuild(await buildForms(await portsReady, projectDir!, { scanMarks, reporter }));
+    const useDefinitionsFile = isFeatureOn("formDesigner");
+    return renderBuild(await buildForms(await portsReady, projectDir!, { scanMarks, reporter, useDefinitionsFile }));
   }),
 );
 

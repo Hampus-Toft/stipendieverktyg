@@ -269,7 +269,9 @@ panel for the chosen row shows only the properties its kind uses,
 the others. `test/kernel/rowProperties.test.ts` checks that the list names
 everything the layout reads. Every change goes into the definitions in
 memory; the view checks the form again at once and redraws the preview 400 ms
-after typing pauses. Changes are not saved yet; *Read again* throws them away.
+after typing pauses. *Save* (Ctrl+S) writes all definitions to `blanketter.json`
+(`saveDefinitions`), also with problems so no work is lost; with unsaved
+changes, *Read again* and closing the window ask first.
 
 Buttons above the list add a row of a chosen kind after the chosen row, and
 duplicate, move or remove the chosen row; rows can also be dragged by their
@@ -428,8 +430,15 @@ written by `app/src/kernel/build/definitionsFile.ts`. It starts with
 `{ key, sv, en }`. Reading rejects unknown properties and wrong values with the
 place in the file, such as `forms/ansokan/rows/6/type`; writing always gives
 the same text for the same definitions. `app/src/kernel/build/convertWorkbook.ts`
-converts a workbook into this model, keeping every cell's meaning. Until the
-switch (#135) the build still reads the workbook.
+converts a workbook into this model, keeping every cell's meaning.
+
+Which file is read (`readDefinitions` in `kernel/build/buildForms.ts`): with
+the feature `formDesigner` on (the toggle in the app, `--feature formDesigner`
+on the command line), `blanketter.json` when the project has one, otherwise the
+workbook. With it off, always the workbook. The designer always reads the file
+when there is one, and its first save creates it. Building from a saved file
+gives the same version codes as building from the workbook it came from
+(`test/kernel/definitionsSource.test.ts`).
 
 ### Template index (`mallar/index.json`)
 

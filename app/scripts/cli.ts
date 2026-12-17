@@ -12,6 +12,9 @@
  * npm run cli -- import <term-folder> --templates <project-folder>
  * ```
  * Add `--lang en` at the end for English output (Swedish is the default).
+ * Add `--feature formDesigner` to switch on the experimental form designer's
+ * behaviour, as its toggle does in the app: `build` then reads the project's
+ * `blanketter.json` when it has one (ADR 0015).
  *
  * @packageDocumentation
  */
@@ -36,6 +39,9 @@ const language = process.argv.includes("--lang") && isLanguage(langArg) ? langAr
 /** Translates messages into that language. */
 const t = translator(CATALOGS[language]);
 
+/** Experimental features switched on with `--feature <name>` (may be repeated). */
+const features = new Set(process.argv.flatMap((arg, i) => (process.argv[i - 1] === "--feature" ? [arg] : [])));
+
 /** Prints progress to the terminal. */
 const reporter: Reporter = {
   info: (m) => console.log("  " + t(m)),
@@ -50,7 +56,11 @@ async function main() {
     console.log(t(msg("project-cli-text-created", { file: await createProject((await createNodeBuildPorts()).fs, target, template) })));
   } else if (cmd === "build" && target) {
     console.log(t(msg("build-cli-heading-builtForms")));
-    await buildForms(await createNodeBuildPorts(), target, { reporter, scanMarks: !rest.includes("--no-scan-marks") });
+    await buildForms(await createNodeBuildPorts(), target, {
+      reporter,
+      scanMarks: !rest.includes("--no-scan-marks"),
+      useDefinitionsFile: features.has("formDesigner"),
+    });
   } else if (cmd === "import" && target) {
     const { importTerm } = await import("../src/kernel/import/importTerm");
     const i = rest.indexOf("--templates");
@@ -64,7 +74,7 @@ async function main() {
     console.log("\n" + t(msg("import-cli-text-done", { path: res.workbookPath })));
   } else {
     console.log("Usage: cli create <folder> | cli build <project-folder> [--no-scan-marks] | cli import <term-folder> --templates <project-folder>"
-      + "  (add --lang en for English)");
+      + "  (add --lang en for English, --feature formDesigner for the form designer's file)");
     process.exit(2);
   }
 }
