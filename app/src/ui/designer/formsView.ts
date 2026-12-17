@@ -14,6 +14,10 @@
  * **Changes are not saved yet:** edits change the forms in memory only;
  * *Read again* throws them away. Saving to `blanketter.json` comes with #146.
  *
+ * **Undo:** the view keeps an {@link UndoHistory} of all the definitions.
+ * *Undo* and *Redo* (or Ctrl+Z and Ctrl+Y, outside text boxes, which keep
+ * their own undo) step through it, also across forms.
+ *
  * **Design:** thin, like the main window. It calls the kernel's
  * `loadDefinitions`, `validateForm` and `previewForm` and only shows what they
  * return. The preview's grey page pictures are drawn on `<canvas>` elements.
@@ -34,6 +38,7 @@ import { UserError } from "../../kernel/model/errors";
 import { msg, type Message } from "../../kernel/i18n/messages";
 import { escapeHtml } from "../html";
 import { setUpRowEditor } from "./rowEditor";
+import { UndoHistory } from "../../kernel/design/history";
 
 /** What the view needs from the window around it. */
 export interface FormsViewContext {
@@ -74,9 +79,15 @@ export function setUpFormsView(ctx: FormsViewContext): () => void {
   /** The timer of a preview waiting for typing to pause. */
   let pending: ReturnType<typeof setTimeout> | undefined;
   languageSelect.value = lang;
+  const history = new UndoHistory<FormDefinitions>();
+  const undoButton = $<HTMLButtonElement>("designer-undo");
+  const redoButton = $<HTMLButtonElement>("designer-redo");
   const editor = setUpRowEditor({
     t: ctx.t,
     html: ctx.html,
+    record: () => {
+      if (defs) history.record(defs);
+    },
     changed,
   });
 
@@ -90,6 +101,8 @@ export function setUpFormsView(ctx: FormsViewContext): () => void {
     $("designer-preview").hidden = true;
     $("designer-unsaved").hidden = true;
     editor.hide();
+    history.clear();
+    updateUndo();
     const dir = ctx.projectDir();
     if (!dir) {
       status.innerHTML = ctx.html(msg("design-main-text-noProject"));
@@ -134,12 +147,39 @@ export function setUpFormsView(ctx: FormsViewContext): () => void {
     void preview();
   }
 
+  /** Enables *Undo* and *Redo* when there is something to undo or redo. */
+  function updateUndo() {
+    undoButton.disabled = !history.canUndo;
+    redoButton.disabled = !history.canRedo;
+  }
+
+  /**
+   * Puts back an earlier or later state of the definitions.
+   * @param step - `history.undo` or `history.redo`.
+   */
+  function travel(step: (current: FormDefinitions) => FormDefinitions | undefined) {
+    if (!defs) return;
+    const state = step(defs);
+    if (!state) return;
+    defs = state;
+    if (!chosenForm()) chosen = defs.forms[0]?.id ?? null;
+    const form = chosenForm();
+    if (form) editor.show(form, validateForm(form, defs.scholarships), editor.chosenRow());
+    afterChange();
+  }
+
   /** The chosen form was changed: check it again, update the lists and redraw the preview once typing pauses. */
   function changed() {
     const form = chosenForm();
     if (!defs || !form) return;
     editor.update(validateForm(form, defs.scholarships));
+    afterChange();
+  }
+
+  /** Updates the form list, the undo buttons and the note, and redraws the preview once typing pauses. */
+  function afterChange() {
     renderForms();
+    updateUndo();
     $("designer-unsaved").hidden = false;
     clearTimeout(pending);
     pending = setTimeout(() => void preview(), PREVIEW_DELAY_MS);
@@ -181,6 +221,17 @@ export function setUpFormsView(ctx: FormsViewContext): () => void {
     void preview();
   });
   reload.addEventListener("click", () => void load());
+  undoButton.addEventListener("click", () => travel((d) => history.undo(d)));
+  redoButton.addEventListener("click", () => travel((d) => history.redo(d)));
+  $("forms-view").addEventListener("keydown", (e) => {
+    const target = e.target as HTMLElement;
+    if (!(e.ctrlKey || e.metaKey) || target.matches("input, textarea, select")) return;
+    const key = e.key.toLowerCase();
+    if (key === "z" && !e.shiftKey) travel((d) => history.undo(d));
+    else if (key === "y" || (key === "z" && e.shiftKey)) travel((d) => history.redo(d));
+    else return;
+    e.preventDefault();
+  });
 
   let loaded = false;
   return () => {

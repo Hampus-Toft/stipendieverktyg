@@ -8,7 +8,8 @@
  * Finally it checks that no untranslated key is shown, that switching the
  * language to English works, and that the experimental form designer's tab
  * appears only when its feature toggle is switched on, lists the forms,
- * previews them, and redraws the preview when a row is changed.
+ * previews them, redraws the preview when a row is changed, and adds,
+ * duplicates, moves and removes rows with undo and redo.
  *
  * **Why it exists:** it is the only test of the app's own wiring
  * (`composition/tauri.ts`): the browser picture decoder, pdf.js with its
@@ -213,6 +214,33 @@ async function main() {
   const rowLabel = await page.locator("#designer-rows button[data-row='0'] .row-text").innerText();
   if (rowLabel !== "Ändrad rubrik") fail(`the row list did not follow the edit: ${rowLabel}`);
   const editedInfo = await page.locator("#designer-info").innerText();
+  // 8. rows can be added (field name from the label), duplicated, moved and removed, and every step undone and redone
+  const rowCount = () => page.locator("#designer-rows button").count();
+  const keyOf = (row: number) => page.locator(`#designer-rows button[data-row='${row}'] code`).innerText();
+  const before = await rowCount();
+  await page.selectOption("#designer-new-type", "text");
+  await page.click("#designer-add-row");
+  await page.fill("#designer-row textarea[lang='sv']", "Hemort");
+  if ((await rowCount()) !== before + 1 || (await keyOf(1)) !== "hemort") fail(`adding a row failed: ${await rowCount()} rows, key ${await keyOf(1)}`);
+  await page.click("#designer-duplicate-row");
+  if ((await keyOf(2)) !== "hemort_2") fail(`the duplicate got the field name ${await keyOf(2)}`);
+  await page.click("#designer-move-up");
+  if ((await keyOf(1)) !== "hemort_2") fail("moving the row up failed");
+  await page.click("#designer-remove-row");
+  if ((await rowCount()) !== before + 1) fail("removing the row failed");
+  await page.click("#designer-undo");
+  if ((await rowCount()) !== before + 2 || (await keyOf(1)) !== "hemort_2") fail("undo did not bring the removed row back");
+  await page.click("#designer-undo");
+  await page.click("#designer-undo");
+  await page.click("#designer-undo");
+  if ((await rowCount()) !== before + 1 || (await keyOf(1)) !== "falt") fail(`undo did not step back to the new, unnamed row: ${await keyOf(1)}`);
+  await page.click("#designer-redo");
+  if ((await keyOf(1)) !== "hemort") fail("redo did not bring the label back");
+  await page.dragAndDrop("#designer-rows li[data-row='1'] .drag-handle", "#designer-rows li[data-row='3']");
+  if ((await keyOf(3)) !== "hemort") fail("dragging the row to another place failed");
+  await page.focus("#designer-rows button[data-row='3']");
+  await page.keyboard.press("Alt+ArrowUp");
+  if ((await keyOf(2)) !== "hemort") fail("Alt+Up did not move the row up");
   await page.click("#tab-main");
   if (!(await page.locator("#build-card").isVisible())) fail("the main tab did not switch back");
 
