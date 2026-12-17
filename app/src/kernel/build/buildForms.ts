@@ -18,12 +18,12 @@
  * 4. Add the version to `mallar/index.json`. Earlier versions are kept, so
  *    forms already handed out can still be read.
  *
- * **What you will find here:** {@link buildForms}, {@link loadDefinitions},
+ * **What you will find here:** {@link buildForms}, {@link layOutForm}, {@link loadDefinitions},
  * {@link formatTimestamp}, {@link scholarshipRules}, and the {@link BuildReport} / {@link BuiltForm} result types.
  *
  * @packageDocumentation
  */
-import type { BuildPorts, Reporter } from "../ports";
+import type { BuildPorts, MarkerEncoder, Reporter } from "../ports";
 import { DefinitionError, FileBusyError } from "../model/errors";
 import { MARKER_DICTIONARY, markerCorners } from "../model/scanMarks";
 import {
@@ -39,13 +39,14 @@ import {
   readTemplateIndex,
   writeTemplateIndex,
 } from "../project/projectFiles";
-import type { FormDefinitions, Scholarship } from "../model/formDefinition";
+import type { FormDefinition, FormDefinitions, Scholarship } from "../model/formDefinition";
 import { convertWorkbook } from "./convertWorkbook";
 import {
   FormLayout,
   PAGE_H,
   PAGE_W,
   type Lang,
+  type LayoutResult,
 } from "./layoutEngine";
 import { safeFileName } from "./texts";
 import { msg, type Message } from "../i18n/messages";
@@ -86,6 +87,31 @@ export interface BuildOptions {
 export function formatTimestamp(d: Date): string {
   const p = (n: number) => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+/**
+ * Lays out one form in one language, twice: the first pass finds the number of
+ * pages and the version code, the second prints them in the footer and the QR
+ * codes. The code depends only on field positions, so both passes agree.
+ * @param ports - Text metrics and the hasher for the version code.
+ * @param defs - All definitions.
+ * @param form - The form.
+ * @param lang - The language.
+ * @param encoder - Makes the scan marks; `null` for none.
+ * @returns The final layout and the version code.
+ * @throws `DefinitionError` for an unknown placeholder in a text.
+ */
+export async function layOutForm(
+  ports: Pick<BuildPorts, "metrics" | "hasher">,
+  defs: FormDefinitions,
+  form: FormDefinition,
+  lang: Lang,
+  encoder: MarkerEncoder | null,
+): Promise<{ layout: LayoutResult; hash: string }> {
+  const first = new FormLayout(defs, form, lang, ports.metrics, encoder).build();
+  const hash = await geometryHash(ports.hasher, form.id, lang, first.fields);
+  const layout = new FormLayout(defs, form, lang, ports.metrics, encoder, { totalPages: first.pageCount, formHash: hash }).build();
+  return { layout, hash };
 }
 
 /**
@@ -135,12 +161,7 @@ export async function buildForms(ports: BuildPorts, projectDir: string, opts: Bu
 
   for (const form of forms) {
     for (const lang of ["sv", "en"] as Lang[]) {
-      const first = new FormLayout(defs, form, lang, ports.metrics, encoder).build();
-      const hash = await geometryHash(
-        ports.hasher, form.id, lang,
-        first.fields,
-      );
-      const final = new FormLayout(defs, form, lang, ports.metrics, encoder, { totalPages: first.pageCount, formHash: hash }).build();
+      const { layout: final, hash } = await layOutForm(ports, defs, form, lang, encoder);
       for (const w of final.warnings) {
         const id = JSON.stringify(w);
         if (!seen.has(id)) warnings.push(w);
