@@ -433,8 +433,8 @@ the same text for the same definitions. `app/src/kernel/build/convertWorkbook.ts
 converts a workbook into this model, keeping every cell's meaning.
 
 Which file is read (`readDefinitions` in `kernel/build/buildForms.ts`): with
-the feature `formDesigner` on (the toggle in the app, `--feature formDesigner`
-on the command line), `blanketter.json` when the project has one, otherwise the
+the feature `formDesigner` on (the default; off with its toggle in the app or
+`--no-feature formDesigner` on the command line), `blanketter.json` when the project has one, otherwise the
 workbook. With it off, always the workbook. The designer always reads the file
 when there is one, and its first save creates it. Building from a saved file
 gives the same version codes as building from the workbook it came from
@@ -445,7 +445,7 @@ from (`app/resources/`) and the test project (`app/test/fixtures/`) each ship a
 `blanketter.json` beside the workbook, made with `npm run cli -- convert
 <folder>`. `test/kernel/shippedDefinitions.test.ts` checks that each holds
 exactly what its workbook says. *Create project* writes both files when the
-form designer is on (`--feature formDesigner` for `cli create`).
+form designer is on, as it is by default.
 
 ### Template index (`mallar/index.json`)
 
@@ -559,10 +559,13 @@ every applicant at once, and a form still looks and reads the same. Types: `app/
   pdf-lib, pdf.js and PKI.js (which uses the browser's Web Crypto). OpenCV and
   zxing (paper forms) and ExcelJS (the workbook) are left out to keep the page small.
 - **Unfinished features hide behind toggles** (CONTRIBUTING.md, section 4).
-  `src/ui/features.ts` keeps the list; each toggle is off until the user ticks
-  it under *Experimental features* in the window, and is remembered between
-  runs. The first is `formDesigner` (ADR 0015, #135): with it on, tabs appear
-  for the form designer, which is being built.
+  `src/ui/features.ts` keeps the list; each toggle can be ticked under
+  *Experimental features* in the window, is remembered between runs, and
+  starts as its default (`FEATURE_DEFAULTS`). The first is
+  `formDesigner` (ADR 0015, #135), on by default since the designer is
+  complete: tabs appear for the form designer, and the build reads
+  `blanketter.json`. Turning it off brings back the workbook-only app until the
+  toggle is removed (#149).
 - **The kernel decides, adapters only report.** For example, the signature
   adapter reports facts (intact? covers the whole file?) and the kernel decides
   what is "OK". A new library therefore cannot silently change the rules.
