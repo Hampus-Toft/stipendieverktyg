@@ -5,10 +5,10 @@
  * the project's form definitions. It is what happens when the user presses
  * "Bygg blanketter".
  *
- * **Where the definitions come from:** `blankettdefinitioner.xlsx`, converted
- * into the form definition model (`convertWorkbook.ts`, ADR 0015). With the
- * form designer on (`useDefinitionsFile`), `blanketter.json` is read instead
- * when the project has one: the file the designer saves ({@link saveDefinitions}).
+ * **Where the definitions come from:** `blanketter.json`, the file the form
+ * designer saves ({@link saveDefinitions}, ADR 0015). A project that has only
+ * `blankettdefinitioner.xlsx` is read from it, converted into the same model
+ * (`convertWorkbook.ts`).
  *
  * **Steps:**
  * 1. Read the definitions and check every row (all mistakes are reported
@@ -88,11 +88,6 @@ export interface BuildOptions {
   scanMarks?: boolean;
   /** Receives progress messages. */
   reporter?: Reporter;
-  /**
-   * Read `blanketter.json` when the project has one (the form designer's file,
-   * ADR 0015). Off: always the workbook. On only with the feature `formDesigner`.
-   */
-  useDefinitionsFile?: boolean;
 }
 
 /** Form definitions, and which file they were read from. */
@@ -135,11 +130,10 @@ export async function layOutForm(
 }
 
 /**
- * Reads a project's form definitions: `blanketter.json` when asked to and the
- * project has one, otherwise `blankettdefinitioner.xlsx`, converted.
+ * Reads a project's form definitions: `blanketter.json` when the project has
+ * one, otherwise `blankettdefinitioner.xlsx`, converted.
  * @param ports - Files, and the spreadsheet reader for the workbook.
  * @param projectDir - The project folder.
- * @param useDefinitionsFile - Prefer `blanketter.json` (the form designer is on).
  * @returns The definitions and the file they came from.
  * @throws `DefinitionError` if no file is there, the workbook is locked by Excel,
  *   or a value cannot be read.
@@ -147,10 +141,9 @@ export async function layOutForm(
 export async function readDefinitions(
   ports: Pick<BuildPorts, "fs" | "spreadsheet">,
   projectDir: string,
-  useDefinitionsFile = false,
 ): Promise<LoadedDefinitions> {
   const paths = projectPaths(projectDir);
-  if (useDefinitionsFile && (await ports.fs.exists(paths.definitionsFile))) {
+  if (await ports.fs.exists(paths.definitionsFile)) {
     return { defs: parseDefinitionsFile(await ports.fs.readTextFile(paths.definitionsFile)), file: DEFINITIONS_JSON_FILE };
   }
   if (!(await ports.fs.exists(paths.definitions))) {
@@ -170,16 +163,11 @@ export async function readDefinitions(
  * Reads a project's form definitions (see {@link readDefinitions}).
  * @param ports - Files, and the spreadsheet reader for the workbook.
  * @param projectDir - The project folder.
- * @param useDefinitionsFile - Prefer `blanketter.json` (the form designer is on).
  * @returns The definitions.
  * @throws `DefinitionError` as {@link readDefinitions}.
  */
-export async function loadDefinitions(
-  ports: Pick<BuildPorts, "fs" | "spreadsheet">,
-  projectDir: string,
-  useDefinitionsFile = false,
-): Promise<FormDefinitions> {
-  return (await readDefinitions(ports, projectDir, useDefinitionsFile)).defs;
+export async function loadDefinitions(ports: Pick<BuildPorts, "fs" | "spreadsheet">, projectDir: string): Promise<FormDefinitions> {
+  return (await readDefinitions(ports, projectDir)).defs;
 }
 
 /**
@@ -206,7 +194,7 @@ export async function saveDefinitions(ports: Pick<BuildPorts, "fs">, projectDir:
  *   a PDF that is open in another program.
  */
 export async function buildForms(ports: BuildPorts, projectDir: string, opts: BuildOptions = {}): Promise<BuildReport> {
-  const { defs, file } = await readDefinitions(ports, projectDir, opts.useDefinitionsFile);
+  const { defs, file } = await readDefinitions(ports, projectDir);
   const forms = defs.forms.filter((f) => f.included);
   const problems = validateDefinitions(defs);
   if (problems.length) throw new DefinitionError(msg("build-dialog-error-definitionMistakes", { file }), problems.map((p) => p.message));

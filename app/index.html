@@ -20,7 +20,7 @@
         </label>
       </div>
       <p data-i18n="common-main-text-appIntro"></p>
-      <nav class="tabs" id="tabs" role="tablist" hidden>
+      <nav class="tabs" id="tabs" role="tablist">
         <button type="button" role="tab" id="tab-main" aria-controls="main-view" aria-selected="true" data-i18n="common-main-tab-buildAndImport"></button>
         <button type="button" role="tab" id="tab-forms" aria-controls="forms-view" aria-selected="false" data-i18n="design-main-tab-forms"></button>
       </nav>
@@ -64,13 +64,10 @@
         <pre id="log" aria-live="polite"></pre>
       </section>
 
-      <details class="card" id="experimental-card">
+      <details class="card" id="experimental-card" hidden>
         <summary data-i18n="settings-main-heading-experimental"></summary>
         <p class="help" data-i18n="settings-main-text-experimentalHelp"></p>
-        <label class="option">
-          <input type="checkbox" id="feature-formDesigner" />
-          <span data-i18n="settings-main-label-formDesigner"></span>
-        </label>
+        <div id="feature-list"></div>
       </details>
     </main>
 

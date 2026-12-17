@@ -6,8 +6,7 @@
  * import a term that includes a photographed paper form. The Tauri bridge (how
  * the window reaches files) is replaced by a stand-in that uses a temporary folder.
  * Finally it checks that no untranslated key is shown, that switching the
- * language to English works, and that the form designer's tab (on by default)
- * goes away when its feature toggle is switched off, lists the forms,
+ * language to English works, and that the form designer's tab lists the forms,
  * previews them, redraws the preview when a row is changed, and adds,
  * duplicates, moves and removes rows with undo and redo, and edits a form's
  * settings and the scholarship and shared-text lists, saves them to
@@ -139,8 +138,9 @@ async function main() {
 
   await page.goto(`http://127.0.0.1:${port}/`);
 
-  // 0. the form designer is on by default: the tabs are shown, with the main view first
-  if (!(await page.locator("#tabs").isVisible())) fail("tabs missing although the form designer is on by default");
+  // 0. the tabs are shown, with the main view first; with no feature toggles open, the Experimental card is hidden
+  if (!(await page.locator("#tabs").isVisible())) fail("tabs missing");
+  if (await page.locator("#experimental-card").isVisible()) fail("the Experimental features card is shown although no toggle is open");
   if (await page.locator("#forms-view").isVisible()) fail("forms view shown before the Forms tab was chosen");
 
   // 1. create a project from the bundled template
@@ -191,13 +191,7 @@ async function main() {
   const heading = await page.locator("#build-card h2").innerText();
   if (!heading.includes("Build forms")) fail(`language switch did not apply: ${heading}`);
 
-  // 5. switching the form designer off hides the tabs, on again shows them; the Forms tab swaps the views
-  await page.click("#experimental-card summary");
-  await Promise.all([page.waitForEvent("load"), page.click("#feature-formDesigner")]);
-  if (await page.locator("#tabs").isVisible()) fail("tabs shown after switching the form designer off");
-  await page.click("#experimental-card summary");
-  await Promise.all([page.waitForEvent("load"), page.click("#feature-formDesigner")]);
-  if (!(await page.locator("#tabs").isVisible())) fail("tabs missing after switching the form designer on");
+  // 5. the Forms tab swaps the views
   await page.click("#tab-forms");
   if (!(await page.locator("#forms-view").isVisible()) || await page.locator("#main-view").isVisible()) fail("the Forms tab did not switch views");
   // 6. the Forms tab lists the project's forms and previews the first one; another form and English can be chosen
@@ -289,7 +283,7 @@ async function main() {
 
   await browser.close();
   server.close();
-  console.log(`UI smoke test passed: 14 forms built, ${rows.length - 1} applicants imported (incl. a photographed paper form), English switch works, form designer toggle works.`);
+  console.log(`UI smoke test passed: 14 forms built, ${rows.length - 1} applicants imported (incl. a photographed paper form), English switch works, form designer works.`);
   console.log(`Form designer previews: ansokan (first): ${firstInfo}; bevakning (sv): ${previewInfo}; after editing row 1: ${editedInfo}`);
 }
 

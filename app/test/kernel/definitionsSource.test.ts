@@ -1,9 +1,8 @@
 /**
  * # Where the definitions come from - Test
  *
- * **What it checks:** with the form designer on, the build reads
- * `blanketter.json` when the project has one, and the workbook otherwise;
- * with it off, always the workbook. Saving and reading `blanketter.json` gives
+ * **What it checks:** the build reads `blanketter.json` when the project has
+ * one, and the workbook otherwise. Saving and reading `blanketter.json` gives
  * back the same definitions, and building from it gives the same version codes
  * as building from the workbook it was converted from.
  */
@@ -45,27 +44,27 @@ describe("the definitions file", () => {
     await rm(dir, { recursive: true, force: true });
   });
 
-  it("is used only with the form designer on, and only when it exists", async () => {
+  it("is used when it exists", async () => {
     const ports = await createNodeBuildPorts();
-    expect((await readDefinitions(ports, dir, true)).file).toBe("blankettdefinitioner.xlsx");
+    expect((await readDefinitions(ports, dir)).file).toBe("blankettdefinitioner.xlsx");
     const fromWorkbook = (await readDefinitions(ports, dir)).defs;
     const path = await saveDefinitions(ports, dir, fromWorkbook);
     expect(path).toBe(join(dir, "blanketter.json"));
     expect(await readFile(path, "utf8")).not.toContain("\"source\"");
 
-    const read = await readDefinitions(ports, dir, true);
+    const read = await readDefinitions(ports, dir);
     expect(read.file).toBe("blanketter.json");
     expect(read.defs).toEqual(withoutSources(fromWorkbook));
-    expect((await readDefinitions(ports, dir, false)).file).toBe("blankettdefinitioner.xlsx");
   });
 
   it("builds the same forms as the workbook, and follows changes saved to it", async () => {
     const ports = await createNodeBuildPorts();
+    await rm(join(dir, "blanketter.json"), { force: true });
     const fromWorkbook = await buildForms(ports, dir);
     const defs = (await readDefinitions(ports, dir)).defs;
     defs.forms.find((f) => f.id === "bevakning")!.fileName.sv = "Bevakning_ny";
     await saveDefinitions(ports, dir, defs);
-    const fromFile = await buildForms(ports, dir, { useDefinitionsFile: true });
+    const fromFile = await buildForms(ports, dir);
     expect(fromFile.built.map((b) => b.hash)).toEqual(fromWorkbook.built.map((b) => b.hash));
     expect(fromFile.built.map((b) => b.file)).toContain("Bevakning_ny.pdf");
     expect(fromWorkbook.built.map((b) => b.file)).not.toContain("Bevakning_ny.pdf");

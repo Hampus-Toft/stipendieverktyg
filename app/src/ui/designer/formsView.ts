@@ -2,7 +2,7 @@
  * # Forms view - User interface
  *
  * **What it is:** the code behind the *Forms* tab of the form designer
- * (ADR 0015), shown only with the experimental feature `formDesigner` on. It
+ * (ADR 0015). It
  * lists the project's forms with their status, lets the user change the rows
  * of the chosen form ({@link setUpRowEditor}), and shows a live preview of it
  * in the chosen language that follows every change.
@@ -217,7 +217,7 @@ export function setUpFormsView(ctx: FormsViewContext): () => void {
     }
     status.innerHTML = `<em>${ctx.html(msg("common-main-text-working"))}</em>`;
     try {
-      const loaded = await readDefinitions(await ctx.ports, dir, true);
+      const loaded = await readDefinitions(await ctx.ports, dir);
       defs = loaded.defs;
       status.innerHTML = ctx.html(msg(loaded.file === DEFINITIONS_JSON_FILE ? "design-main-text-introFile" : "design-main-text-introWorkbook"));
     } catch (e) {

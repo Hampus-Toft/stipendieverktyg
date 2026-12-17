@@ -13,9 +13,11 @@
  * npm run cli -- import <term-folder> --templates <project-folder>
  * ```
  * Add `--lang en` at the end for English output (Swedish is the default).
- * The form designer's behaviour is on, as in the app: `build` reads the
- * project's `blanketter.json` when it has one, and `create` writes one (ADR
- * 0015). Add `--no-feature formDesigner` to switch it off, as its toggle does in the app.
+ * `build` reads the project's `blanketter.json` (the form designer's file, ADR
+ * 0015) when it has one, and its workbook otherwise; `create` writes both, and
+ * `convert` writes `blanketter.json` from the workbook.
+ * Add `--feature <name>` or `--no-feature <name>` to switch an experimental
+ * feature on or off for one run, as its toggle does in the app ({@link featureOn}).
  *
  * @packageDocumentation
  */
@@ -31,6 +33,7 @@ import {
   translator,
 } from "../src/kernel/i18n/messages";
 import { CATALOGS } from "../src/locales/catalogs";
+import type { FeatureToggle } from "../src/ui/features";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
@@ -40,10 +43,18 @@ const language = process.argv.includes("--lang") && isLanguage(langArg) ? langAr
 /** Translates messages into that language. */
 const t = translator(CATALOGS[language]);
 
-/** Features switched on with `--feature <name>` or off with `--no-feature <name>` (each may be repeated). */
+/** Feature names given after `--feature` or `--no-feature` (each flag may be repeated). */
 const named = (flag: string) => process.argv.flatMap((arg, i) => (process.argv[i - 1] === flag ? [arg] : []));
-/** The features that are on: the form designer unless switched off, and any switched on. */
-const features = new Set([...named("--feature"), "formDesigner"].filter((f) => !named("--no-feature").includes(f)));
+
+/**
+ * Whether an experimental feature is on for this run, as its toggle is in the app.
+ * @param feature - The toggle, an entry of `FEATURES` in `src/ui/features.ts`.
+ * @returns `false` with `--no-feature <name>`, `true` with `--feature <name>`, otherwise the feature's default.
+ */
+export function featureOn(feature: FeatureToggle): boolean {
+  if (named("--no-feature").includes(feature.name)) return false;
+  return named("--feature").includes(feature.name) || feature.defaultOn;
+}
 
 /** Prints progress to the terminal. */
 const reporter: Reporter = {
@@ -57,7 +68,7 @@ async function main() {
   const resources = join(import.meta.dirname, "..", "resources");
   if (cmd === "create" && target) {
     const template = new Uint8Array(await readFile(join(resources, "blankettdefinitioner.xlsx")));
-    const definitions = features.has("formDesigner") ? await readFile(join(resources, "blanketter.json"), "utf8") : undefined;
+    const definitions = await readFile(join(resources, "blanketter.json"), "utf8");
     console.log(t(msg("project-cli-text-created", { file: await createProject((await createNodeBuildPorts()).fs, target, template, definitions) })));
   } else if (cmd === "convert" && target) {
     const ports = await createNodeBuildPorts();
@@ -69,7 +80,6 @@ async function main() {
     await buildForms(await createNodeBuildPorts(), target, {
       reporter,
       scanMarks: !rest.includes("--no-scan-marks"),
-      useDefinitionsFile: features.has("formDesigner"),
     });
   } else if (cmd === "import" && target) {
     const { importTerm } = await import("../src/kernel/import/importTerm");
@@ -84,7 +94,7 @@ async function main() {
     console.log("\n" + t(msg("import-cli-text-done", { path: res.workbookPath })));
   } else {
     console.log("Usage: cli create <folder> | cli convert <project-folder> | cli build <project-folder> [--no-scan-marks] | cli import <term-folder> --templates <project-folder>"
-      + "  (add --lang en for English, --no-feature formDesigner to use only the workbook)");
+      + "  (add --lang en for English, --feature <name> or --no-feature <name> to switch an experimental feature)");
     process.exit(2);
   }
 }
