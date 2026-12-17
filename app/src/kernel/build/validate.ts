@@ -1,179 +1,132 @@
 /**
  * # Validation - Kernel logic (form building)
  *
- * **What it does:** checks every row of a form's sheet before anything is built,
- * and lists every mistake with its sheet and row number (in Swedish, for the
- * person editing the workbook).
+ * **What it does:** checks the form definitions before anything is built, and
+ * lists every mistake with the place it is in.
  *
- * **Why it exists:** the workbook is edited by hand. A typo should give a clear
- * message such as "ansokan row 14: unknown type 'feild'", not a broken PDF or a
- * crash. It also guarantees that every field name is unique and usable as a
- * column name in Excel.
+ * **Why it exists:** the definitions are edited by people. A mistake should
+ * give a clear message such as "ansokan row 14: the key 'namn' is already used
+ * on the form", not a broken PDF or a crash. It also guarantees that every
+ * field name is unique and usable as a column name in the review workbook.
  *
- * **What you will find here:** the row-type lists ({@link FIELD_TYPES},
- * {@link ROW_TYPES}, {@link TYPES}), {@link validateForm} and
- * {@link validateRequirements}.
+ * Reading the definitions already guarantees their shape: every row has a
+ * known type and numbers are numbers (`definitionsFile.ts`,
+ * `convertWorkbook.ts`). The checks here are the ones that look at what the
+ * values mean, or at several rows at once.
  *
- * **Row types** (column `typ`):
- * - fields on one row: `fält` (text), `siffror` (one digit per box), `datum`,
- *   `belopp` (amount in kr), `kryss` (tick box), `val` (choose one)
- * - blocks: `flerrad` (multi-line text), `krysslista` (list of tick boxes),
- *   `stipendielista` (tick box per scholarship), `tabell`, `kolumnrubriker`
- * - text and layout: `rubrik`, `text`, `fet text`, `liten text`, `mellanrum`, `sidbrytning`
- * - signing: `signatur`, `vittnen`
- * - a `typ` starting with `#` is a comment and is ignored
+ * **What you will find here:** {@link validateForm} and {@link validateRequirements}.
  *
  * @packageDocumentation
  */
-import type { Definitions, FormDef, Row } from "./definitions";
-import { DOC_TYPES } from "../import/classify";
-import { msg, type Message } from "../i18n/messages";
 import {
-  isNumberText,
-  num,
-  rowRef,
-  split,
-} from "./texts";
+  LINE_ROW_TYPES,
+  type FormDefinition,
+  type FormDefinitions,
+  type FormRow,
+  type RowType,
+  type Scholarship,
+} from "../model/formDefinition";
+import { DOC_TYPES } from "../import/classify";
+import { msg, type Message, type ParamValue } from "../i18n/messages";
+import { rowRef } from "./texts";
 
-/** Row types that create a text box. (The type names are the workbook's own words.) */
-export const FIELD_TYPES = new Set([
-  "fält",
-  "siffror",
-  "datum",
-  "belopp",
-]);
-/** Row types that create a field and can share a line with others (column `samma_rad`). */
-export const ROW_TYPES = new Set([...FIELD_TYPES, "kryss", "val"]);
-/** Every known row type. */
-export const TYPES = new Set([
-  ...ROW_TYPES,
-  "rubrik",
-  "text",
-  "liten text",
-  "fet text",
-  "flerrad",
-  "krysslista",
-  "stipendielista",
-  "kolumnrubriker",
-  "tabell",
-  "signatur",
-  "vittnen",
-  "mellanrum",
-  "sidbrytning",
-]);
 /** Field names: lower-case a-z, digits and underscore only (they become Excel column names). */
 const KEY_RE = /^[a-z0-9_]+$/;
 
+/** Row types that make a field named by the row's key, or several named after it. */
+const NEEDS_KEY = new Set<RowType>([
+  ...LINE_ROW_TYPES,
+  "multiline",
+  "checklist",
+  "table",
+]);
+
+/** Row types whose choices are required and whose choice keys become part of field names. */
+const NEEDS_CHOICES = new Set<RowType>(["choice", "checklist", "table"]);
+
+/** Where a row is, for messages: its workbook row while converting, otherwise its position counted from 1. */
+function placeOf(form: FormDefinition, row: FormRow, index: number): ParamValue {
+  return row.source ?? rowRef(form.id, index + 1);
+}
+
+/** Where a scholarship is, for messages. */
+function scholarshipPlace(s: Scholarship, index: number): ParamValue {
+  return s.source ?? rowRef("Stipendier", index + 1);
+}
+
 /**
  * Checks one form's rows.
- *
- * @remarks
- * Also writes each row's `typ` back in lower case; the layout engine relies on that.
  * @param form - The form to check.
- * @param stip - The scholarships (their field names must be unique too).
+ * @param scholarships - The scholarships (their tick boxes are fields on a `scholarshipList` row, so their names must be unique too).
  * @returns Every problem found, as messages for the user; an empty list means all is well.
  */
-export function validateForm(form: FormDef, stip: Row[]): Message[] {
+export function validateForm(form: FormDefinition, scholarships: Scholarship[]): Message[] {
   const errs: Message[] = [];
   const keys = new Set<string>();
-  const fid = form.id;
   let hasWitnessRow = false;
 
-  const add = (name: string, r: Row) => {
-    if (keys.has(name)) errs.push(msg("build-dialog-error-keyUsedTwice", { where: rowRef(fid, r._rad), key: name }));
-    keys.add(name);
-  };
-
-  for (const r of form.rows) {
-    const typ = (r.typ ?? "").toLowerCase();
-    r.typ = typ;
-    const where = rowRef(fid, r._rad);
-    if (!typ || typ.startsWith("#")) continue;
-    if (!TYPES.has(typ)) {
-      errs.push(msg("build-dialog-error-unknownType", { where, type: typ }));
-      continue;
-    }
-    const key = r.nyckel ?? "";
-    const needsKey = ROW_TYPES.has(typ) || ["flerrad", "krysslista", "tabell"].includes(typ);
-    if (needsKey && !key) {
-      errs.push(msg("build-dialog-error-typeNeedsKey", { where, type: typ }));
-      continue;
+  form.rows.forEach((row, index) => {
+    const where = placeOf(form, row, index);
+    const add = (name: string) => {
+      if (keys.has(name)) errs.push(msg("build-dialog-error-keyUsedTwice", { where, key: name }));
+      keys.add(name);
+    };
+    const key = row.key ?? "";
+    if (NEEDS_KEY.has(row.type) && !key) {
+      errs.push(msg("build-dialog-error-typeNeedsKey", { where, type: row.type }));
+      return;
     }
     if (key && !KEY_RE.test(key)) errs.push(msg("build-dialog-error-invalidKey", { where, key }));
-    const subs = split(r.delnycklar);
-    for (const s of subs) {
-      if (!KEY_RE.test(s)) errs.push(msg("build-dialog-error-invalidSubKey", { where, key: s }));
-    }
-    if (["val", "krysslista", "tabell"].includes(typ)) {
-      const sv = split(r.val_svenska);
-      const en = split(r.val_english);
-      if (!sv.length) errs.push(msg("build-dialog-error-choicesMissing", { where }));
-      if (sv.length !== subs.length) errs.push(msg("build-dialog-error-choicesSubKeysMismatch", { where, choices: sv.length, subKeys: subs.length }));
-      if (en.length && en.length !== sv.length) {
-        errs.push(msg("build-dialog-error-choicesLanguageMismatch", { where, sv: sv.length, en: en.length }));
+    const choices = row.choices ?? [];
+    if (NEEDS_CHOICES.has(row.type)) {
+      if (!choices.length) errs.push(msg("build-dialog-error-choicesMissing", { where }));
+      for (const c of choices) {
+        if (!KEY_RE.test(c.key)) errs.push(msg("build-dialog-error-invalidSubKey", { where, key: c.key }));
       }
     }
-    if (typ === "siffror" && !r.max_tecken) errs.push(msg("build-dialog-error-digitsNeedMaxChars", { where }));
-    if (typ === "tabell") {
-      const b = split(r.bredd);
-      if (b.length && b.length !== subs.length) errs.push(msg("build-dialog-error-widthsColumnsMismatch", { where, widths: b.length, columns: subs.length }));
-    }
-    for (const col of [
-      "bredd",
-      "rader",
-      "kolumner",
-      "max_tecken",
-    ]) {
-      for (const part of split(r[col])) {
-        if (!isNumberText(part)) errs.push(msg("build-dialog-error-columnNotANumber", { where, column: col, value: part }));
-      }
+    if (row.type === "digits" && !row.maxLength) errs.push(msg("build-dialog-error-digitsNeedMaxChars", { where }));
+    const widths = row.columnWidths ?? [];
+    if (row.type === "table" && widths.length && widths.length !== choices.length) {
+      errs.push(msg("build-dialog-error-widthsColumnsMismatch", { where, widths: widths.length, columns: choices.length }));
     }
     // field names this row will create
-    if (ROW_TYPES.has(typ) || typ === "flerrad") add(key, r);
-    else if (typ === "krysslista") subs.forEach((s) => add(`${key}_${s}`, r));
-    else if (typ === "stipendielista") stip.forEach((s) => add(`stip_${s.nyckel}`, r));
-    else if (typ === "tabell") {
-      const n = safeInt(r.rader, 3);
-      for (let i = 1; i <= n; i++) subs.forEach((s) => add(`${key}_${i}_${s}`, r));
-    } else if (typ === "vittnen") hasWitnessRow = true;
-  }
-  const nW = safeInt(form.meta.vittnen, 0);
-  if (nW && !hasWitnessRow) errs.push(msg("build-dialog-error-witnessRowMissing", { form: fid, count: nW }));
-  if (hasWitnessRow && !nW) errs.push(msg("build-dialog-error-witnessCountZero", { form: fid }));
-  for (const s of stip) {
-    if (!KEY_RE.test(s.nyckel)) errs.push(msg("build-dialog-error-invalidKey", { where: rowRef("Stipendier", s._rad), key: s.nyckel }));
-  }
+    if (LINE_ROW_TYPES.has(row.type) || row.type === "multiline") add(key);
+    else if (row.type === "checklist") choices.forEach((c) => add(`${key}_${c.key}`));
+    else if (row.type === "scholarshipList") scholarships.forEach((s) => add(`stip_${s.key}`));
+    else if (row.type === "table") {
+      for (let i = 1; i <= (row.lines ?? 3); i++) choices.forEach((c) => add(`${key}_${i}_${c.key}`));
+    } else if (row.type === "witnesses") hasWitnessRow = true;
+  });
+  if (form.witnesses && !hasWitnessRow) errs.push(msg("build-dialog-error-witnessRowMissing", { form: form.id, count: form.witnesses }));
+  if (hasWitnessRow && !form.witnesses) errs.push(msg("build-dialog-error-witnessCountZero", { form: form.id }));
+  scholarships.forEach((s, index) => {
+    if (!KEY_RE.test(s.key)) errs.push(msg("build-dialog-error-invalidKey", { where: scholarshipPlace(s, index), key: s.key }));
+  });
   return errs;
 }
 
 /**
- * Checks that every `kräver` column (sheets "Blanketter" and "Stipendier") names something an applicant can send: a
- * kind on the "Dokumenttyper" sheet, or one of the forms being built. A typo
+ * Checks that every requirement of a form or a scholarship names something an
+ * applicant can send: a document kind, or one of the forms being built. A typo
  * must stop the build, or the requirement would silently be lost (ADR 0012, rule 4).
  *
  * @param defs - The definitions.
- * @returns One message per unknown name, naming the sheet and row; empty when all is well.
- * @remarks Without a "Dokumenttyper" sheet the importer uses the kinds in code
- *   (`DOC_TYPES`), so those are the known kinds then.
+ * @returns One message per unknown name, naming the form or scholarship; empty when all is well.
+ * @remarks Without document kinds the importer uses the kinds in code
+ *   (`DOC_TYPES`), so those are the known kinds then. Forms left out of the
+ *   build do not count.
  */
-export function validateRequirements(defs: Definitions): Message[] {
-  const known = new Set([...(defs.kinds?.map((k) => k.key) ?? DOC_TYPES.map(([key]) => key)), ...defs.forms.map((f) => f.id)]);
+export function validateRequirements(defs: FormDefinitions): Message[] {
+  const forms = defs.forms.filter((f) => f.included);
+  const kinds = defs.documentKinds.length ? defs.documentKinds.map((k) => k.key) : DOC_TYPES.map(([key]) => key);
+  const known = new Set([...kinds, ...forms.map((f) => f.id)]);
   const errs: Message[] = [];
-  const check = (sheet: string, r: Row) => {
-    for (const kind of split(r["kräver"])) {
-      if (kind && !known.has(kind)) errs.push(msg("build-dialog-error-unknownDocumentKind", { where: rowRef(sheet, r._rad), kind }));
+  const check = (where: ParamValue, requires: string[]) => {
+    for (const kind of requires) {
+      if (!known.has(kind)) errs.push(msg("build-dialog-error-unknownDocumentKind", { where, kind }));
     }
   };
-  defs.forms.forEach((f) => check("Blanketter", f.meta));
-  defs.stip.forEach((s) => check("Stipendier", s));
+  forms.forEach((f, index) => check(f.source ?? rowRef("Blanketter", index + 1), f.requires));
+  defs.scholarships.forEach((s, index) => check(scholarshipPlace(s, index), s.requires));
   return errs;
-}
-
-/** A whole number from a cell, or `def` if the cell is empty or not a number (reported elsewhere). */
-function safeInt(s: string | undefined, def: number): number {
-  try {
-    return Math.trunc(num(s, def));
-  } catch {
-    return def;
-  }
 }

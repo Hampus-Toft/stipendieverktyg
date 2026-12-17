@@ -6,7 +6,8 @@
  * "Bygg blanketter".
  *
  * **Steps:**
- * 1. Read the definitions workbook and check every row (all mistakes are
+ * 1. Read the definitions workbook, convert it into the form definition model
+ *    (`convertWorkbook.ts`, ADR 0015) and check every row (all mistakes are
  *    reported together, and nothing is written if there are any).
  * 2. For each form and language, lay it out twice. The first pass finds the
  *    number of pages and the version code. The second prints them in the footer
@@ -38,14 +39,15 @@ import {
   readTemplateIndex,
   writeTemplateIndex,
 } from "../project/projectFiles";
-import { parseDefinitions, type Definitions, type Row } from "./definitions";
+import type { FormDefinitions, Scholarship } from "../model/formDefinition";
+import { convertWorkbook } from "./convertWorkbook";
 import {
   FormLayout,
   PAGE_H,
   PAGE_W,
   type Lang,
 } from "./layoutEngine";
-import { safeFileName, split } from "./texts";
+import { safeFileName } from "./texts";
 import { msg, type Message } from "../i18n/messages";
 import { validateForm, validateRequirements } from "./validate";
 import { geometryHash } from "./versionHash";
@@ -87,10 +89,10 @@ export function formatTimestamp(d: Date): string {
 }
 
 /**
- * Reads and parses `blankettdefinitioner.xlsx` from a project folder.
- * @throws `DefinitionError` if the file is missing, locked by Excel, or malformed.
+ * Reads `blankettdefinitioner.xlsx` from a project folder and converts it into the form definition model.
+ * @throws `DefinitionError` if the file is missing, locked by Excel, or has a cell that cannot be converted.
  */
-export async function loadDefinitions(ports: Pick<BuildPorts, "fs" | "spreadsheet">, projectDir: string): Promise<Definitions> {
+export async function loadDefinitions(ports: Pick<BuildPorts, "fs" | "spreadsheet">, projectDir: string): Promise<FormDefinitions> {
   const path = projectPaths(projectDir).definitions;
   if (!(await ports.fs.exists(path))) throw new DefinitionError(msg("build-dialog-error-definitionsMissing", { file: DEFINITIONS_FILE, folder: projectDir }));
   let bytes: Uint8Array;
@@ -100,7 +102,7 @@ export async function loadDefinitions(ports: Pick<BuildPorts, "fs" | "spreadshee
     if (e instanceof FileBusyError) throw new DefinitionError(msg("build-dialog-error-definitionsLocked", { file: DEFINITIONS_FILE }));
     throw e;
   }
-  return parseDefinitions(await ports.spreadsheet.readSheets(bytes));
+  return convertWorkbook(await ports.spreadsheet.readSheets(bytes));
 }
 
 /**
@@ -114,7 +116,8 @@ export async function loadDefinitions(ports: Pick<BuildPorts, "fs" | "spreadshee
  */
 export async function buildForms(ports: BuildPorts, projectDir: string, opts: BuildOptions = {}): Promise<BuildReport> {
   const defs = await loadDefinitions(ports, projectDir);
-  const errs = [...defs.forms.flatMap((f) => validateForm(f, defs.stip)), ...validateRequirements(defs)];
+  const forms = defs.forms.filter((f) => f.included);
+  const errs = [...forms.flatMap((f) => validateForm(f, defs.scholarships)), ...validateRequirements(defs)];
   if (errs.length) throw new DefinitionError(msg("build-dialog-error-definitionMistakes", { file: DEFINITIONS_FILE }), errs);
 
   const paths = projectPaths(projectDir);
@@ -130,7 +133,7 @@ export async function buildForms(ports: BuildPorts, projectDir: string, opts: Bu
   const scanMarks = opts.scanMarks ?? true;
   const encoder = scanMarks ? ports.markers : null;
 
-  for (const form of defs.forms) {
+  for (const form of forms) {
     for (const lang of ["sv", "en"] as Lang[]) {
       const first = new FormLayout(defs, form, lang, ports.metrics, encoder).build();
       const hash = await geometryHash(
@@ -145,7 +148,7 @@ export async function buildForms(ports: BuildPorts, projectDir: string, opts: Bu
       }
       const pdf = await ports.renderer.render(final.document);
 
-      const name = (lang === "sv" ? form.meta.filnamn_svenska : form.meta.filnamn_english) || `${form.id}_${lang}`;
+      const name = form.fileName[lang] || `${form.id}_${lang}`;
       const outPath = joinPath(outDir, safeFileName(name) + ".pdf");
       try {
         await ports.fs.writeFile(outPath, pdf);
@@ -159,16 +162,16 @@ export async function buildForms(ports: BuildPorts, projectDir: string, opts: Bu
         id: form.id,
         lang,
         hash,
-        titel: form.meta.titel_svenska,
+        titel: form.title.sv,
         vittnen: final.nWitness,
         intygare: final.nCert,
-        kraver: split(form.meta["kräver"]),
+        kraver: form.requires,
         byggd: formatTimestamp(ports.clock.now()),
         fields: final.fields,
         radio_labels: final.radioLabels,
       };
-      if (defs.kinds) entry.documentKinds = defs.kinds;
-      const rules = scholarshipRules(defs.stip, final.fields);
+      if (defs.documentKinds.length) entry.documentKinds = defs.documentKinds;
+      const rules = scholarshipRules(defs.scholarships, final.fields);
       if (rules.length) entry.scholarshipRules = rules;
       if (scanMarks) {
         entry.scan = {
@@ -197,19 +200,19 @@ export async function buildForms(ports: BuildPorts, projectDir: string, opts: Bu
 
 /**
  * The requirements and reminders of the scholarships an applicant can tick on one form version.
- * @param stip - The rows of the "Stipendier" sheet.
+ * @param scholarships - The scholarships.
  * @param fields - The version's fields; a scholarship is on the form when its tick box `stip_<key>` is.
- * @returns One rule per scholarship on the form that has a `kräver` or a reminder, in sheet order.
+ * @returns One rule per scholarship on the form that has a requirement or a reminder, in list order.
  */
-export function scholarshipRules(stip: Row[], fields: FieldPlacement[]): ScholarshipRule[] {
+export function scholarshipRules(scholarships: Scholarship[], fields: FieldPlacement[]): ScholarshipRule[] {
   const names = new Set(fields.map((f) => f.name));
-  return stip
-    .filter((s) => names.has(`stip_${s.nyckel}`))
+  return scholarships
+    .filter((s) => names.has(`stip_${s.key}`))
     .map((s) => ({
-      key: s.nyckel,
-      requires: split(s["kräver"]).filter((k) => k),
-      reminderSv: s["påminnelse_svenska"] ?? "",
-      reminderEn: s["påminnelse_english"] || s["påminnelse_svenska"] || "",
+      key: s.key,
+      requires: s.requires,
+      reminderSv: s.reminder.sv,
+      reminderEn: s.reminder.en || s.reminder.sv,
     }))
     .filter((r) => r.requires.length || r.reminderSv || r.reminderEn);
 }

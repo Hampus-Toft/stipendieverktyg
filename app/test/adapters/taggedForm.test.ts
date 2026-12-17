@@ -32,7 +32,7 @@ import {
   it,
 } from "vitest";
 import { createNodeBuildPorts } from "../../src/composition/node";
-import { parseDefinitions } from "../../src/kernel/build/definitions";
+import { convertWorkbook } from "../../src/kernel/build/convertWorkbook";
 import { FormLayout } from "../../src/kernel/build/layoutEngine";
 
 const FIX = join(__dirname, "..", "fixtures");
@@ -69,7 +69,7 @@ function annotations(): PDFDict[] {
 describe("tagged form (PDF/UA essentials)", () => {
   beforeAll(async () => {
     const ports = await createNodeBuildPorts();
-    const defs = parseDefinitions(await ports.spreadsheet.readSheets(new Uint8Array(await readFile(join(FIX, "blankettdefinitioner.xlsx")))));
+    const defs = convertWorkbook(await ports.spreadsheet.readSheets(new Uint8Array(await readFile(join(FIX, "blankettdefinitioner.xlsx")))));
     const form = defs.forms.find((f) => f.id === "ansokan")!;
     const { document } = new FormLayout(defs, form, "sv", ports.metrics, ports.markers, { totalPages: 3, formHash: "abcdef" }).build();
     pdf = await PDFDocument.load(await ports.renderer.render(document), { updateMetadata: false });

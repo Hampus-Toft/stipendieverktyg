@@ -3,7 +3,6 @@
   "build-dialog-error-choicesLanguageMismatch": "{where}: olika antal alternativ på svenska ({sv}) och engelska ({en})",
   "build-dialog-error-choicesMissing": "{where}: val_svenska saknas",
   "build-dialog-error-choicesSubKeysMismatch": "{where}: {choices} alternativ i val_svenska men {subKeys} delnycklar",
-  "build-dialog-error-columnNotANumber": "{where}: kolumnen {column} ska vara ett tal, inte '{value}'",
   "build-dialog-error-definitionMistakes": "Fel i {file}:",
   "build-dialog-error-definitionsFileNotJson": "{file} går inte att läsa: det är inte giltig JSON ({details}). Ångra den senaste ändringen som gjordes utanför programmet, eller återställ en kopia.",
   "build-dialog-error-definitionsFileTooNew": "{file} sparades av en nyare version av programmet (format {version}). Uppdatera programmet för att öppna den.",

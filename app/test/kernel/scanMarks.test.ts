@@ -10,7 +10,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { parseDefinitions } from "../../src/kernel/build/definitions";
+import { convertWorkbook } from "../../src/kernel/build/convertWorkbook";
 import { FormLayout, PAGE_H, PAGE_W } from "../../src/kernel/build/layoutEngine";
 import { validateForm } from "../../src/kernel/build/validate";
 import type { LayoutItem } from "../../src/kernel/model/layout";
@@ -40,8 +40,8 @@ const WORST_PRINTER_MARGIN = 6.35 * MM;
 async function allLayouts() {
   const ports = await createNodeBuildPorts();
   const bytes = new Uint8Array(await readFile(join(__dirname, "..", "fixtures", "blankettdefinitioner.xlsx")));
-  const defs = parseDefinitions(await ports.spreadsheet.readSheets(bytes));
-  defs.forms.forEach((f) => expect(validateForm(f, defs.stip)).toEqual([]));
+  const defs = convertWorkbook(await ports.spreadsheet.readSheets(bytes));
+  defs.forms.forEach((f) => expect(validateForm(f, defs.scholarships)).toEqual([]));
   return defs.forms.flatMap((form) =>
     (["sv", "en"] as const).map((lang) => ({
       name: `${form.id}-${lang}`,

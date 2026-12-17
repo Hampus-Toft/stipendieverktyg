@@ -216,8 +216,10 @@ documentation cannot quietly fall behind the code.
 
 ### Building forms (`kernel/build/buildForms.ts`)
 
-1. **Read the definitions** (`SpreadsheetReader` port) and turn the sheets into
-   form definitions (`definitions.ts`).
+1. **Read the definitions** (`SpreadsheetReader` port) and convert the sheets
+   into the typed form definition model (`convertWorkbook.ts`,
+   `model/formDefinition.ts`, ADR 0015). Cells that cannot be converted (an
+   unknown type, a number that is not a number) are listed together.
 2. **Check every row** (`validate.ts`). All mistakes are listed together with
    sheet and row number, such as *"ansokan rad 14: okänd typ 'fätl'"*, and
    nothing is written until the workbook is correct. Every name in a `kräver`
@@ -364,7 +366,7 @@ Pages from several files (one photo per page) are merged per form.
 | **Dokumenttyper** (optional) | kind of document an applicant attaches | `nyckel` (used in `kräver`), `svenska`, `english`, `nyckelord` (keywords, `;`-separated; any of them in a PDF's text identifies the kind), `pdf` (checkbox; empty counts as ticked; unticked means any file format, never checked by the app) |
 | *one per form* | line on the form | `typ`, `nyckel` (field name: a–z, 0–9, _), `svenska`, `english`, `val_svenska`/`val_english` (choices, `;`-separated), `delnycklar` (sub-field names), `bredd`, `rader`, `kolumner`, `max_tecken`, `samma_rad` (same line as previous), `hjälp_svenska`/`hjälp_english` (help text) |
 
-Row types are listed in `app/src/kernel/build/validate.ts`. The workbook's own
+Row types are listed in `ROW_TYPE_NAMES` in `app/src/kernel/build/convertWorkbook.ts`. The workbook's own
 **Läs mig** sheet explains them for the people who edit it.
 
 ### `blanketter.json` (being introduced, ADR 0015)
@@ -630,7 +632,7 @@ cancels the older run, to save Actions minutes (issue #78).
 | I want to… | Where |
 |---|---|
 | change texts, add a question, add a form | `blankettdefinitioner.xlsx` only, then *Bygg blanketter* |
-| add a new kind of row to the workbook | `kernel/build/validate.ts` (allow it) and `kernel/build/layoutEngine.ts` (lay it out). This changes no existing version code unless existing rows move. |
+| add a new kind of row | `ROW_TYPES` in `kernel/model/formDefinition.ts`, its workbook name in `ROW_TYPE_NAMES` (`kernel/build/convertWorkbook.ts`), its checks in `kernel/build/validate.ts` and its layout in `kernel/build/layoutEngine.ts`. This changes no existing version code unless existing rows move; `test/kernel/layoutPin.test.ts` shows whether any did. |
 | recognise a new kind of attachment | a row on the *Dokumenttyper* sheet of `blankettdefinitioner.xlsx`, then *Bygg blanketter* (`DOC_TYPES` in `kernel/import/classify.ts` is only the fallback for older indexes) |
 | add a check on answers | `kernel/import/inspectFile.ts` (`typedValueWarnings`, `tickWarnings`) or `kernel/import/checks.ts`; give its warning a row in `kernel/selfcheck/warningResults.ts` (*problem* only if it is certain) and an applicant text `selfcheck-page-warning-*` |
 | change the review workbook's columns or colours | `kernel/import/reviewBook.ts`; colours in the ExcelJS adapter |
