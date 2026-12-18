@@ -1,0 +1,3334 @@
+{
+  "schemaVersion": 1,
+  "forms": [
+    {
+      "id": "ansokan",
+      "included": true,
+      "title": {
+        "sv": "Ansökan nationsstipendium",
+        "en": "Scholarship application"
+      },
+      "fileName": {
+        "sv": "GH-Stipendieansokan",
+        "en": "GH-Scholarship-Application"
+      },
+      "witnesses": 2,
+      "certifiers": 0,
+      "requires": [
+        "sjalvdeklaration",
+        "ladok_intyg"
+      ],
+      "labelWidth": 150,
+      "rows": [
+        {
+          "type": "heading",
+          "text": {
+            "sv": "Personuppgifter",
+            "en": "Personal details"
+          }
+        },
+        {
+          "type": "text",
+          "key": "namn",
+          "text": {
+            "sv": "Namn",
+            "en": "Name"
+          }
+        },
+        {
+          "type": "digits",
+          "key": "personnummer",
+          "text": {
+            "sv": "Personnummer eller samordningsnummer",
+            "en": "Swedish personal identity or coordination number"
+          },
+          "help": {
+            "sv": "ÅÅÅÅMMDDNNNN",
+            "en": "YYYYMMDDNNNN"
+          },
+          "maxLength": 12
+        },
+        {
+          "type": "date",
+          "key": "fodelsedatum",
+          "text": {
+            "sv": "Saknar svenskt nummer: födelsedatum",
+            "en": "No Swedish number: date of birth"
+          }
+        },
+        {
+          "type": "text",
+          "key": "medborgarskap",
+          "text": {
+            "sv": "medborgarskap",
+            "en": "citizenship"
+          },
+          "sameLine": true
+        },
+        {
+          "type": "text",
+          "key": "uu_anvandarnamn",
+          "text": {
+            "sv": "Användarnamn vid UU",
+            "en": "Uppsala University username"
+          },
+          "help": {
+            "sv": "t.ex. abcd1234, samma som du loggar in med i eduSign",
+            "en": "e.g. abcd1234, the one you use to log in to eduSign"
+          },
+          "width": 30,
+          "maxLength": 12
+        },
+        {
+          "type": "text",
+          "key": "fodelseort",
+          "text": {
+            "sv": "Födelseort och församling",
+            "en": "Place of birth"
+          },
+          "help": {
+            "sv": "Om detta är meriterande i stipendiestatuterna måste det styrkas.",
+            "en": "If this is a merit according to the scholarship statutes, it must be proven."
+          }
+        },
+        {
+          "type": "choice",
+          "key": "svensk_medborgare",
+          "text": {
+            "sv": "Svensk medborgare",
+            "en": "Swedish citizen"
+          },
+          "choices": [
+            {
+              "key": "ja",
+              "sv": "Ja",
+              "en": "Yes"
+            },
+            {
+              "key": "nej",
+              "sv": "Nej",
+              "en": "No"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "key": "gatuadress",
+          "text": {
+            "sv": "Gatuadress",
+            "en": "Street address"
+          }
+        },
+        {
+          "type": "text",
+          "key": "postadress",
+          "text": {
+            "sv": "Postnummer och ort",
+            "en": "Postal code and city"
+          }
+        },
+        {
+          "type": "text",
+          "key": "telefon",
+          "text": {
+            "sv": "Telefon",
+            "en": "Phone"
+          },
+          "width": 40
+        },
+        {
+          "type": "text",
+          "key": "epost",
+          "text": {
+            "sv": "E-post",
+            "en": "Email"
+          },
+          "sameLine": true
+        },
+        {
+          "type": "heading",
+          "text": {
+            "sv": "Stipendier",
+            "en": "Scholarships"
+          }
+        },
+        {
+          "type": "choice",
+          "key": "termin",
+          "text": {
+            "sv": "Ansökan gäller",
+            "en": "Application for"
+          },
+          "choices": [
+            {
+              "key": "ht",
+              "sv": "HT",
+              "en": "Autumn"
+            },
+            {
+              "key": "vt",
+              "sv": "VT",
+              "en": "Spring"
+            }
+          ]
+        },
+        {
+          "type": "digits",
+          "key": "termin_ar",
+          "text": {
+            "sv": "år",
+            "en": "year"
+          },
+          "maxLength": 4,
+          "sameLine": true
+        },
+        {
+          "type": "paragraph",
+          "text": {
+            "sv": "Kryssa de stipendier du söker. Sök bara de stipendier du är berättigad till enligt utlysningen.",
+            "en": "Tick the scholarships you apply for. Only apply for those you are eligible for according to the announcement."
+          }
+        },
+        {
+          "type": "scholarshipList",
+          "columns": 2
+        },
+        {
+          "type": "heading",
+          "text": {
+            "sv": "Utbildning",
+            "en": "Education"
+          }
+        },
+        {
+          "type": "text",
+          "key": "gymnasium_ort",
+          "text": {
+            "sv": "Avgångsbetyg från gymnasieskolan i",
+            "en": "Upper secondary school diploma from"
+          },
+          "help": {
+            "sv": "Om detta är meriterande i stipendiestatuterna måste det styrkas.",
+            "en": "If this is a merit according to the scholarship statutes, it must be proven."
+          },
+          "width": 55
+        },
+        {
+          "type": "date",
+          "key": "gymnasium_datum",
+          "text": {
+            "sv": "datum",
+            "en": "date"
+          },
+          "sameLine": true
+        },
+        {
+          "type": "text",
+          "key": "andra_utbildningar",
+          "text": {
+            "sv": "Andra utbildningar som ger behörighet till universitetsstudier",
+            "en": "Other qualifications for university studies"
+          },
+          "width": 55
+        },
+        {
+          "type": "date",
+          "key": "andra_utbildningar_datum",
+          "text": {
+            "sv": "avslutad",
+            "en": "completed"
+          },
+          "sameLine": true
+        },
+        {
+          "type": "choice",
+          "key": "uu_sedan_termin",
+          "text": {
+            "sv": "Inskriven vid Uppsala universitet sedan",
+            "en": "Student at Uppsala University since"
+          },
+          "choices": [
+            {
+              "key": "ht",
+              "sv": "HT",
+              "en": "Autumn"
+            },
+            {
+              "key": "vt",
+              "sv": "VT",
+              "en": "Spring"
+            }
+          ]
+        },
+        {
+          "type": "digits",
+          "key": "uu_sedan_ar",
+          "text": {
+            "sv": "år",
+            "en": "year"
+          },
+          "maxLength": 4,
+          "sameLine": true
+        },
+        {
+          "type": "choice",
+          "key": "gh_sedan_termin",
+          "text": {
+            "sv": "Medlem av Gästrike-Hälsinge nation sedan",
+            "en": "Member of Gästrike-Hälsinge Nation since"
+          },
+          "choices": [
+            {
+              "key": "ht",
+              "sv": "HT",
+              "en": "Autumn"
+            },
+            {
+              "key": "vt",
+              "sv": "VT",
+              "en": "Spring"
+            }
+          ]
+        },
+        {
+          "type": "digits",
+          "key": "gh_sedan_ar",
+          "text": {
+            "sv": "år",
+            "en": "year"
+          },
+          "maxLength": 4,
+          "sameLine": true
+        },
+        {
+          "type": "text",
+          "key": "andra_nationer",
+          "text": {
+            "sv": "Inskriven denna termin vid följande nationer",
+            "en": "Member of the following nations this semester"
+          }
+        },
+        {
+          "type": "text",
+          "key": "andra_larosaten",
+          "text": {
+            "sv": "Studieperioder vid andra universitet/högskolor",
+            "en": "Periods of study at other universities"
+          }
+        },
+        {
+          "type": "text",
+          "key": "studieavbrott",
+          "text": {
+            "sv": "Perioder med studieavbrott",
+            "en": "Periods with interruptions in studies"
+          }
+        },
+        {
+          "type": "heading",
+          "text": {
+            "sv": "Högskolepoäng",
+            "en": "Credits (hp/ECTS)"
+          }
+        },
+        {
+          "type": "columnHeadings",
+          "choices": [
+            {
+              "key": "",
+              "sv": "Uppsala universitet",
+              "en": "Uppsala University"
+            },
+            {
+              "key": "",
+              "sv": "Andra lärosäten",
+              "en": "Other universities"
+            }
+          ],
+          "columnWidths": [
+            30,
+            30
+          ]
+        },
+        {
+          "type": "text",
+          "key": "hp_uu_grund",
+          "text": {
+            "sv": "Grundutbildning, totalt",
+            "en": "Undergraduate/Master's, total"
+          },
+          "width": 30,
+          "maxLength": 8
+        },
+        {
+          "type": "text",
+          "key": "hp_annat_grund",
+          "width": 30,
+          "maxLength": 8,
+          "sameLine": true
+        },
+        {
+          "type": "text",
+          "key": "hp_uu_hogsta",
+          "text": {
+            "sv": "varav med högsta betyg (VG/AB/5)",
+            "en": "of which with the highest grade"
+          },
+          "width": 30,
+          "maxLength": 8
+        },
+        {
+          "type": "text",
+          "key": "hp_annat_hogsta",
+          "width": 30,
+          "maxLength": 8,
+          "sameLine": true
+        },
+        {
+          "type": "text",
+          "key": "hp_uu_endast_g",
+          "text": {
+            "sv": "varav där endast G var möjligt",
+            "en": "of which pass/fail only"
+          },
+          "width": 30,
+          "maxLength": 8
+        },
+        {
+          "type": "text",
+          "key": "hp_annat_endast_g",
+          "width": 30,
+          "maxLength": 8,
+          "sameLine": true
+        },
+        {
+          "type": "text",
+          "key": "hp_uu_forskar",
+          "text": {
+            "sv": "Forskarutbildning",
+            "en": "Doctoral studies"
+          },
+          "width": 30,
+          "maxLength": 8
+        },
+        {
+          "type": "text",
+          "key": "hp_annat_forskar",
+          "width": 30,
+          "maxLength": 8,
+          "sameLine": true
+        },
+        {
+          "type": "text",
+          "key": "examen",
+          "text": {
+            "sv": "Jag ämnar avlägga följande examen",
+            "en": "I intend to take the following degree"
+          }
+        },
+        {
+          "type": "choice",
+          "key": "examen_termin",
+          "text": {
+            "sv": "och beräknar göra det",
+            "en": "and expect to finish"
+          },
+          "choices": [
+            {
+              "key": "ht",
+              "sv": "HT",
+              "en": "Autumn"
+            },
+            {
+              "key": "vt",
+              "sv": "VT",
+              "en": "Spring"
+            }
+          ]
+        },
+        {
+          "type": "digits",
+          "key": "examen_ar",
+          "text": {
+            "sv": "år",
+            "en": "year"
+          },
+          "maxLength": 4,
+          "sameLine": true
+        },
+        {
+          "type": "text",
+          "key": "studerar_nu",
+          "text": {
+            "sv": "Denna termin studerar jag",
+            "en": "This semester I study"
+          },
+          "width": 60
+        },
+        {
+          "type": "text",
+          "key": "studerar_hp",
+          "text": {
+            "sv": "hp",
+            "en": "credits"
+          },
+          "maxLength": 5,
+          "sameLine": true
+        },
+        {
+          "type": "choice",
+          "key": "niva",
+          "text": {
+            "sv": "på nivå",
+            "en": "at level"
+          },
+          "choices": [
+            {
+              "key": "grund",
+              "sv": "Grundnivå",
+              "en": "Basic"
+            },
+            {
+              "key": "avancerad",
+              "sv": "Avancerad nivå",
+              "en": "Advanced"
+            },
+            {
+              "key": "forskar",
+              "sv": "Forskarnivå",
+              "en": "Doctoral"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "key": "csn_veckor",
+          "text": {
+            "sv": "CSN-veckor kvar",
+            "en": "Remaining weeks of CSN funding"
+          },
+          "help": {
+            "sv": "Hur många veckor till du kan få lån och bidrag från CSN.",
+            "en": "How many more weeks you can receive Swedish student funding (CSN)."
+          },
+          "width": 15,
+          "maxLength": 3
+        },
+        {
+          "type": "heading",
+          "text": {
+            "sv": "Stipendier jag redan innehar",
+            "en": "Scholarships I currently hold"
+          }
+        },
+        {
+          "type": "table",
+          "key": "innehav",
+          "choices": [
+            {
+              "key": "namn",
+              "sv": "Stipendium",
+              "en": "Scholarship"
+            },
+            {
+              "key": "from",
+              "sv": "Fr.o.m. (ÅÅÅÅ-MM)",
+              "en": "From (YYYY-MM)"
+            },
+            {
+              "key": "tom",
+              "sv": "T.o.m. (ÅÅÅÅ-MM)",
+              "en": "To (YYYY-MM)"
+            },
+            {
+              "key": "kr",
+              "sv": "Kr per år",
+              "en": "SEK per year"
+            }
+          ],
+          "columnWidths": [
+            46,
+            18,
+            18,
+            18
+          ],
+          "lines": 3
+        },
+        {
+          "type": "heading",
+          "text": {
+            "sv": "Övrigt",
+            "en": "Other"
+          }
+        },
+        {
+          "type": "multiline",
+          "key": "slaktskap",
+          "text": {
+            "sv": "Eventuellt släktskap med en donator (om detta står i stipendiestatuterna måste det styrkas)",
+            "en": "Any family relation to a benefactor (must be proven if the statutes mention it)"
+          },
+          "lines": 2
+        },
+        {
+          "type": "multiline",
+          "key": "andra_meriter",
+          "text": {
+            "sv": "Andra meriter som är av värde för bedömningen (resor, föreningsengagemang och dylikt)",
+            "en": "Other merits of value for the assessment (travel, involvement in associations and similar)"
+          },
+          "lines": 4
+        },
+        {
+          "type": "multiline",
+          "key": "bytt_inriktning",
+          "text": {
+            "sv": "Om du bytt studieinriktning: dela upp poängen i de som ska ingå i examen och övriga poäng, och ange antal terminer för varje väg.",
+            "en": "If you have changed your field of study: split your credits into those counting towards your degree and other credits, and state the number of semesters for each."
+          },
+          "lines": 3
+        },
+        {
+          "type": "checkbox",
+          "key": "fortsattning_bilaga",
+          "text": {
+            "sv": "Texten får inte plats. Den fortsätter i en separat bilaga, rubricerad med fältets namn.",
+            "en": "The text does not fit. It continues in a separate attachment, headed with the field's name."
+          }
+        },
+        {
+          "type": "heading",
+          "text": {
+            "sv": "Bankuppgifter för utbetalning",
+            "en": "Bank details for payment"
+          }
+        },
+        {
+          "type": "text",
+          "key": "bank",
+          "text": {
+            "sv": "Bank",
+            "en": "Bank"
+          },
+          "width": 40
+        },
+        {
+          "type": "text",
+          "key": "clearing",
+          "text": {
+            "sv": "Clearingnummer",
+            "en": "Clearing number"
+          },
+          "maxLength": 5,
+          "sameLine": true
+        },
+        {
+          "type": "text",
+          "key": "kontonummer",
+          "text": {
+            "sv": "Kontonummer",
+            "en": "Account number"
+          },
+          "help": {
+            "sv": "Endast svenska bankkonton.",
+            "en": "Swedish bank accounts only."
+          },
+          "width": 50,
+          "maxLength": 20
+        },
+        {
+          "type": "heading",
+          "text": {
+            "sv": "Bilagor",
+            "en": "Attachments"
+          }
+        },
+        {
+          "type": "paragraph",
+          "text": {
+            "sv": "Ansökan är giltig endast med följande bilagor, som skickas in som separata filer:\n• Konfidentiell självdeklaration (blankett på nationens hemsida)\n• Nationellt studieintyg från Ladok\n• Kopia av nationskort (tillfälligt nationskort finns hos förste kurator)\n• Avgångsbetyg från gymnasieskolan: endast om det åberopas\n• Personbevis från Skatteverket: endast om födelseort eller boendeort åberopas\n• Examensbevis: endast för examen från utländskt universitet\n• Godkänd kandidatuppsats och kort beskrivning av dina studiemål: endast för Göransson-Sandvikens studerandestipendium",
+            "en": "The application is valid only with the following attachments, sent as separate files:\n• Confidential financial declaration (form on the nation's website)\n• National transcript of records from Ladok\n• Copy of your nation card (temporary cards are available from the first curator)\n• Degree certificate: only for degrees from universities outside Sweden"
+          }
+        },
+        {
+          "type": "smallText",
+          "text": {
+            "sv": "Göransson-Sandvikens forsknings- och resestipendier söks på egna blanketter.",
+            "en": "The Göransson-Sandviken research and travel scholarships have their own application forms."
+          }
+        },
+        {
+          "type": "heading",
+          "text": {
+            "sv": "Försäkran och signering",
+            "en": "Declaration and signatures"
+          }
+        },
+        {
+          "type": "boldText",
+          "text": {
+            "sv": "Jag försäkrar på heder och samvete riktigheten i ovan lämnade uppgifter samt godkänner att {nation} hanterar mina personuppgifter.",
+            "en": "I declare on my honour that the information given above is true, and I consent to {nation_en} handling my personal data."
+          }
+        },
+        {
+          "type": "signature"
+        },
+        {
+          "type": "witnesses",
+          "text": {
+            "sv": "Vi intygar att vi har tagit del av ansökan, att uppgifterna såvitt vi känner till är riktiga och att sökanden enligt giltigt terminskort är medlem av {nation} innevarande termin.",
+            "en": "We certify that we have read the application, that the information is true to the best of our knowledge, and that the applicant is a member of {nation_en} this semester according to a valid membership card."
+          }
+        },
+        {
+          "type": "smallText",
+          "text": {
+            "sv": "Ansökan och samtliga bilagor är konfidentiella och förstörs efter beslutsmötet.",
+            "en": "The application and all attachments are confidential and are destroyed after the decision meeting."
+          }
+        }
+      ]
+    },
+    {
+      "id": "sjalvdeklaration",
+      "included": true,
+      "title": {
+        "sv": "Konfidentiell självdeklaration",
+        "en": "Confidential financial declaration"
+      },
+      "fileName": {
+        "sv": "GH-Sjalvdeklaration",
+        "en": "GH-Financial-Declaration"
+      },
+      "witnesses": 2,
+      "certifiers": 0,
+      "requires": [],
+      "labelWidth": 260,
+      "rows": [
+        {
+          "type": "choice",
+          "key": "termin",
+          "text": {
+            "sv": "Avser",
+            "en": "Semester"
+          },
+          "choices": [
+            {
+              "key": "ht",
+              "sv": "HT",
+              "en": "Autumn"
+            },
+            {
+              "key": "vt",
+              "sv": "VT",
+              "en": "Spring"
+            }
+          ]
+        },
+        {
+          "type": "digits",
+          "key": "termin_ar",
+          "text": {
+            "sv": "år",
+            "en": "year"
+          },
+          "maxLength": 4,
+          "sameLine": true
+        },
+        {
+          "type": "text",
+          "key": "namn",
+          "text": {
+            "sv": "Bilaga till stipendieansökan från",
+            "en": "Attachment to the scholarship application of"
+          },
+          "help": {
+            "sv": "Ditt namn",
+            "en": "Your name"
+          }
+        },
+        {
+          "type": "digits",
+          "key": "personnummer",
+          "text": {
+            "sv": "Personnummer eller samordningsnummer",
+            "en": "Swedish personal identity or coordination number"
+          },
+          "help": {
+            "sv": "ÅÅÅÅMMDDNNNN",
+            "en": "YYYYMMDDNNNN"
+          },
+          "maxLength": 12
+        },
+        {
+          "type": "date",
+          "key": "fodelsedatum",
+          "text": {
+            "sv": "Saknar svenskt nummer: födelsedatum",
+            "en": "No Swedish number: date of birth"
+          }
+        },
+        {
+          "type": "text",
+          "key": "uu_anvandarnamn",
+          "text": {
+            "sv": "Användarnamn vid UU",
+            "en": "Uppsala University username"
+          },
+          "width": 30,
+          "maxLength": 12
+        },
+        {
+          "type": "heading",
+          "text": {
+            "sv": "Inkomster",
+            "en": "Income"
+          }
+        },
+        {
+          "type": "amount",
+          "key": "inkomst_foregaende",
+          "text": {
+            "sv": "Beskattningsbar inkomst föregående år",
+            "en": "Taxable income last year"
+          },
+          "help": {
+            "sv": "Står på slutskattebeskedet.",
+            "en": "Shown on your final tax statement."
+          }
+        },
+        {
+          "type": "amount",
+          "key": "inkomst_beraknad",
+          "text": {
+            "sv": "Beräknad inkomst detta år, brutto",
+            "en": "Estimated income this year, before tax"
+          },
+          "help": {
+            "sv": "Före skatt och andra avdrag. Studielån räknas inte som inkomst.",
+            "en": "Before tax and other deductions. Student loans do not count as income."
+          }
+        },
+        {
+          "type": "amount",
+          "key": "inkomst_kapital",
+          "text": {
+            "sv": "Inkomst av kapital (räntor, utdelningar) detta år",
+            "en": "Investment income (interest, dividends) this year"
+          }
+        },
+        {
+          "type": "amount",
+          "key": "tilldelade_stipendier",
+          "text": {
+            "sv": "Redan tilldelade stipendier",
+            "en": "Scholarships already awarded"
+          }
+        },
+        {
+          "type": "text",
+          "key": "tilldelade_period",
+          "text": {
+            "sv": "för perioden",
+            "en": "for the period"
+          }
+        },
+        {
+          "type": "heading",
+          "text": {
+            "sv": "Tillgångar (utöver studiemedel)",
+            "en": "Assets (besides student funding)"
+          }
+        },
+        {
+          "type": "amount",
+          "key": "tillg_bank",
+          "text": {
+            "sv": "Bankkonton",
+            "en": "Bank accounts"
+          }
+        },
+        {
+          "type": "amount",
+          "key": "tillg_aktier",
+          "text": {
+            "sv": "Aktier, fonder",
+            "en": "Shares, funds"
+          }
+        },
+        {
+          "type": "amount",
+          "key": "tillg_fastighet",
+          "text": {
+            "sv": "Lägenhet, fastighet (taxeringsvärde)",
+            "en": "Apartment, property (assessed value)"
+          }
+        },
+        {
+          "type": "amount",
+          "key": "tillg_fordon",
+          "text": {
+            "sv": "Motorfordon (beräknat värde)",
+            "en": "Motor vehicles (estimated value)"
+          }
+        },
+        {
+          "type": "heading",
+          "text": {
+            "sv": "Skulder",
+            "en": "Debts"
+          }
+        },
+        {
+          "type": "amount",
+          "key": "skuld_csn",
+          "text": {
+            "sv": "Studiemedel (CSN)",
+            "en": "Student loans (CSN)"
+          }
+        },
+        {
+          "type": "amount",
+          "key": "skuld_andra_studielan",
+          "text": {
+            "sv": "Andra studielån (från föräldrar, nation osv.)",
+            "en": "Other student loans (family, nation etc.)"
+          }
+        },
+        {
+          "type": "amount",
+          "key": "skuld_studier_summa",
+          "text": {
+            "sv": "Summa studieskulder",
+            "en": "Total student debt"
+          }
+        },
+        {
+          "type": "amount",
+          "key": "skuld_bostad",
+          "text": {
+            "sv": "Lån på bostad",
+            "en": "Home loans"
+          }
+        },
+        {
+          "type": "amount",
+          "key": "amort_bostad",
+          "text": {
+            "sv": "varav amortering detta år",
+            "en": "of which repaid this year"
+          }
+        },
+        {
+          "type": "amount",
+          "key": "skuld_andra",
+          "text": {
+            "sv": "Andra skulder",
+            "en": "Other debts"
+          }
+        },
+        {
+          "type": "amount",
+          "key": "amort_andra",
+          "text": {
+            "sv": "varav amortering detta år",
+            "en": "of which repaid this year"
+          }
+        },
+        {
+          "type": "heading",
+          "text": {
+            "sv": "Make/maka/sambos ekonomiska situation",
+            "en": "Spouse's or partner's financial situation"
+          }
+        },
+        {
+          "type": "amount",
+          "key": "partner_inkomst_foregaende",
+          "text": {
+            "sv": "Beskattningsbar inkomst föregående år",
+            "en": "Taxable income last year"
+          }
+        },
+        {
+          "type": "amount",
+          "key": "partner_inkomst_beraknad",
+          "text": {
+            "sv": "Beräknad inkomst detta år",
+            "en": "Estimated income this year"
+          }
+        },
+        {
+          "type": "amount",
+          "key": "partner_tillgangar",
+          "text": {
+            "sv": "Tillgångar",
+            "en": "Assets"
+          }
+        },
+        {
+          "type": "amount",
+          "key": "partner_skulder",
+          "text": {
+            "sv": "Skulder",
+            "en": "Debts"
+          }
+        },
+        {
+          "type": "amount",
+          "key": "partner_studieskulder",
+          "text": {
+            "sv": "varav studieskulder",
+            "en": "of which student debt"
+          }
+        },
+        {
+          "type": "heading",
+          "text": {
+            "sv": "Övrigt",
+            "en": "Other"
+          }
+        },
+        {
+          "type": "multiline",
+          "key": "ovrigt_ekonomi",
+          "text": {
+            "sv": "Ytterligare upplysningar om din ekonomi (t.ex. extra utgifter, barn, lån med hög ränta)",
+            "en": "Additional information about your finances (e.g. extra expenses, children, high-interest loans)"
+          },
+          "lines": 5
+        },
+        {
+          "type": "checkbox",
+          "key": "fortsattning_bilaga",
+          "text": {
+            "sv": "Texten får inte plats. Den fortsätter i en separat bilaga, rubricerad med fältets namn.",
+            "en": "The text does not fit. It continues in a separate attachment, headed with the field's name."
+          }
+        },
+        {
+          "type": "heading",
+          "text": {
+            "sv": "Kontaktuppgifter",
+            "en": "Contact details"
+          }
+        },
+        {
+          "type": "text",
+          "key": "gatuadress",
+          "text": {
+            "sv": "Gatuadress",
+            "en": "Street address"
+          }
+        },
+        {
+          "type": "text",
+          "key": "postadress",
+          "text": {
+            "sv": "Postnummer och ort",
+            "en": "Postal code and city"
+          }
+        },
+        {
+          "type": "text",
+          "key": "telefon",
+          "text": {
+            "sv": "Telefon",
+            "en": "Phone"
+          },
+          "width": 40
+        },
+        {
+          "type": "text",
+          "key": "epost",
+          "text": {
+            "sv": "E-post",
+            "en": "Email"
+          },
+          "sameLine": true
+        },
+        {
+          "type": "heading",
+          "text": {
+            "sv": "Försäkran och signering",
+            "en": "Declaration and signatures"
+          }
+        },
+        {
+          "type": "boldText",
+          "text": {
+            "sv": "Jag försäkrar på heder och samvete riktigheten i ovan lämnade uppgifter.",
+            "en": "I declare on my honour that the information given above is true."
+          }
+        },
+        {
+          "type": "signature"
+        },
+        {
+          "type": "witnesses",
+          "text": {
+            "sv": "Härmed intygas att ovan lämnade uppgifter överensstämmer med originalhandlingar och av oss i övrigt kända förhållanden, samt att sökanden enligt giltigt terminskort är inskriven vid {nation} innevarande termin.",
+            "en": "We hereby certify that the information given above agrees with the original documents and with what we otherwise know, and that the applicant is a member of {nation_en} this semester according to a valid membership card."
+          }
+        },
+        {
+          "type": "smallText",
+          "text": {
+            "sv": "Självdeklarationen är giltig endast om den är fullständigt ifylld och styrkt av två personer. Den krävs som bilaga till alla stipendieansökningar hos {nation}.",
+            "en": "This declaration is valid only if it is completely filled in and certified by two persons. It is required with all scholarship applications at {nation_en}."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bevakning",
+      "included": true,
+      "title": {
+        "sv": "Bevakningsblankett",
+        "en": "Monitoring form"
+      },
+      "fileName": {
+        "sv": "GH-Bevakningsblankett",
+        "en": "GH-Monitoring-Form"
+      },
+      "witnesses": 0,
+      "certifiers": 1,
+      "requires": [],
+      "labelWidth": 150,
+      "rows": [
+        {
+          "type": "choice",
+          "key": "termin",
+          "text": {
+            "sv": "Avser",
+            "en": "Semester"
+          },
+          "choices": [
+            {
+              "key": "ht",
+              "sv": "HT",
+              "en": "Autumn"
+            },
+            {
+              "key": "vt",
+              "sv": "VT",
+              "en": "Spring"
+            }
+          ]
+        },
+        {
+          "type": "digits",
+          "key": "termin_ar",
+          "text": {
+            "sv": "år",
+            "en": "year"
+          },
+          "maxLength": 4,
+          "sameLine": true
+        },
+        {
+          "type": "paragraph",
+          "text": {
+            "sv": "Undertecknad, studerande av {nation}, som innehar nedan angivna stipendium/er, försäkrar på heder och samvete att jag under mer än hälften av innevarande termin varit aktiv heltidsstuderande vid Uppsala universitet, samt att jag inte innehar helt utbildningsbidrag för doktorander eller en årsinkomst som motsvarar detta. Jag är medveten om att oriktiga uppgifter i denna försäkran kan medföra återbetalningsskyldighet och i vissa fall straffrättsligt ansvar.",
+            "en": "I, the undersigned, a student of {nation_en} holding the scholarship(s) stated below, declare on my honour that for more than half of the current semester I have been an active full-time student at Uppsala University, and that I do not hold a full doctoral education grant or an equivalent annual income. I am aware that false information in this declaration may lead to repayment and in some cases to legal action."
+          }
+        },
+        {
+          "type": "multiline",
+          "key": "innehavda_stipendier",
+          "text": {
+            "sv": "Stipendium/er som bevakas",
+            "en": "Scholarship(s) being monitored"
+          },
+          "lines": 2
+        },
+        {
+          "type": "heading",
+          "text": {
+            "sv": "Personuppgifter",
+            "en": "Personal details"
+          }
+        },
+        {
+          "type": "text",
+          "key": "namn",
+          "text": {
+            "sv": "Namn",
+            "en": "Name"
+          }
+        },
+        {
+          "type": "digits",
+          "key": "personnummer",
+          "text": {
+            "sv": "Personnummer eller samordningsnummer",
+            "en": "Swedish personal identity or coordination number"
+          },
+          "help": {
+            "sv": "ÅÅÅÅMMDDNNNN",
+            "en": "YYYYMMDDNNNN"
+          },
+          "maxLength": 12
+        },
+        {
+          "type": "date",
+          "key": "fodelsedatum",
+          "text": {
+            "sv": "Saknar svenskt nummer: födelsedatum",
+            "en": "No Swedish number: date of birth"
+          }
+        },
+        {
+          "type": "text",
+          "key": "medborgarskap",
+          "text": {
+            "sv": "medborgarskap",
+            "en": "citizenship"
+          },
+          "sameLine": true
+        },
+        {
+          "type": "text",
+          "key": "uu_anvandarnamn",
+          "text": {
+            "sv": "Användarnamn vid UU",
+            "en": "Uppsala University username"
+          },
+          "help": {
+            "sv": "t.ex. abcd1234, samma som du loggar in med i eduSign",
+            "en": "e.g. abcd1234, the one you use to log in to eduSign"
+          },
+          "width": 30,
+          "maxLength": 12
+        },
+        {
+          "type": "text",
+          "key": "gatuadress",
+          "text": {
+            "sv": "Gatuadress",
+            "en": "Street address"
+          }
+        },
+        {
+          "type": "text",
+          "key": "postadress",
+          "text": {
+            "sv": "Postnummer och ort",
+            "en": "Postal code and city"
+          }
+        },
+        {
+          "type": "text",
+          "key": "telefon",
+          "text": {
+            "sv": "Telefon",
+            "en": "Phone"
+          },
+          "width": 40
+        },
+        {
+          "type": "text",
+          "key": "epost",
+          "text": {
+            "sv": "E-post",
+            "en": "Email"
+          },
+          "sameLine": true
+        },
+        {
+          "type": "heading",
+          "text": {
+            "sv": "Bankuppgifter för utbetalning",
+            "en": "Bank details for payment"
+          }
+        },
+        {
+          "type": "text",
+          "key": "bank",
+          "text": {
+            "sv": "Bank",
+            "en": "Bank"
+          },
+          "width": 40
+        },
+        {
+          "type": "text",
+          "key": "clearing",
+          "text": {
+            "sv": "Clearingnummer",
+            "en": "Clearing number"
+          },
+          "maxLength": 5,
+          "sameLine": true
+        },
+        {
+          "type": "text",
+          "key": "kontonummer",
+          "text": {
+            "sv": "Kontonummer",
+            "en": "Account number"
+          },
+          "help": {
+            "sv": "Endast svenska bankkonton.",
+            "en": "Swedish bank accounts only."
+          },
+          "width": 50,
+          "maxLength": 20
+        },
+        {
+          "type": "heading",
+          "text": {
+            "sv": "Intyg från institutionen (fylls i av institutionen)",
+            "en": "Certificate from the department (completed by the department)"
+          }
+        },
+        {
+          "type": "paragraph",
+          "text": {
+            "sv": "Härmed intygas att stipendiaten är registrerad vid institutionen nedan och följer studiekursen i normal takt.",
+            "en": "This is to certify that the scholarship holder is registered at the department below and is following the course of study at a normal pace."
+          }
+        },
+        {
+          "type": "text",
+          "key": "intygare_institution",
+          "text": {
+            "sv": "Institution",
+            "en": "Department"
+          }
+        },
+        {
+          "type": "text",
+          "key": "intygare_namn",
+          "text": {
+            "sv": "Namn",
+            "en": "Name"
+          },
+          "width": 50
+        },
+        {
+          "type": "text",
+          "key": "intygare_titel",
+          "text": {
+            "sv": "titel",
+            "en": "title"
+          },
+          "sameLine": true
+        },
+        {
+          "type": "smallText",
+          "text": {
+            "sv": "Gör så här: fyll i allt, skicka den osignerade filen till institutionen som fyller i sin del och skickar tillbaka den. Signera sedan filen i eduSign och bjud in institutionen att signera samma fil.",
+            "en": "How to: fill in everything, send the unsigned file to the department, who fills in their part and sends it back. Then sign the file in eduSign and invite the department to sign the same file."
+          }
+        },
+        {
+          "type": "heading",
+          "text": {
+            "sv": "Försäkran och signering",
+            "en": "Declaration and signatures"
+          }
+        },
+        {
+          "type": "boldText",
+          "text": {
+            "sv": "Jag försäkrar på heder och samvete riktigheten i ovan lämnade uppgifter.",
+            "en": "I declare on my honour that the information given above is true."
+          }
+        },
+        {
+          "type": "signature"
+        },
+        {
+          "type": "smallText",
+          "text": {
+            "sv": "Blanketten gäller inte för Göransson-Sandvikens forskarstipendium (använd Bevakningsblankett Göransson-Sandviken) eller för nationsstipendier som förvaltas av universitetet (kontakta universitetets stipendiekansli).",
+            "en": "This form is not valid for the Göransson-Sandviken research scholarship (use the Göransson-Sandviken monitoring form) or for nation scholarships administered by the university (contact the university's scholarship office)."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bevakning_gs",
+      "included": true,
+      "title": {
+        "sv": "Bevakningsblankett Göransson-Sandviken",
+        "en": "Monitoring form Göransson-Sandviken"
+      },
+      "fileName": {
+        "sv": "GH-Bevakningsblankett-Goransson-Sandviken",
+        "en": "GH-Monitoring-Form-Goransson-Sandviken"
+      },
+      "witnesses": 0,
+      "certifiers": 1,
+      "requires": [],
+      "labelWidth": 180,
+      "rows": [
+        {
+          "type": "choice",
+          "key": "termin",
+          "text": {
+            "sv": "Avser",
+            "en": "Semester"
+          },
+          "choices": [
+            {
+              "key": "ht",
+              "sv": "HT",
+              "en": "Autumn"
+            },
+            {
+              "key": "vt",
+              "sv": "VT",
+              "en": "Spring"
+            }
+          ]
+        },
+        {
+          "type": "digits",
+          "key": "termin_ar",
+          "text": {
+            "sv": "år",
+            "en": "year"
+          },
+          "maxLength": 4,
+          "sameLine": true
+        },
+        {
+          "type": "paragraph",
+          "text": {
+            "sv": "Undertecknad, studerande av {nation}, som innehar Göransson-Sandvikens stipendium, försäkrar på heder och samvete att jag under kommande termin kommer att vara aktivt studerande vid Uppsala universitet. Jag är medveten om att uppgifter lämnade i denna försäkran kan medföra återbetalningsskyldighet och i vissa fall straffrättsligt ansvar.",
+            "en": "I, the undersigned, a student of {nation_en} holding the Göransson-Sandviken scholarship, declare on my honour that I will be an active student at Uppsala University during the coming semester. I am aware that information given in this declaration may lead to repayment and in some cases to legal action."
+          }
+        },
+        {
+          "type": "heading",
+          "text": {
+            "sv": "Fylls i av stipendiaten",
+            "en": "Completed by the scholarship holder"
+          }
+        },
+        {
+          "type": "text",
+          "key": "namn",
+          "text": {
+            "sv": "Namn",
+            "en": "Name"
+          }
+        },
+        {
+          "type": "digits",
+          "key": "personnummer",
+          "text": {
+            "sv": "Personnummer eller samordningsnummer",
+            "en": "Swedish personal identity or coordination number"
+          },
+          "help": {
+            "sv": "ÅÅÅÅMMDDNNNN",
+            "en": "YYYYMMDDNNNN"
+          },
+          "maxLength": 12
+        },
+        {
+          "type": "date",
+          "key": "fodelsedatum",
+          "text": {
+            "sv": "Saknar svenskt nummer: födelsedatum",
+            "en": "No Swedish number: date of birth"
+          }
+        },
+        {
+          "type": "text",
+          "key": "medborgarskap",
+          "text": {
+            "sv": "medborgarskap",
+            "en": "citizenship"
+          },
+          "sameLine": true
+        },
+        {
+          "type": "text",
+          "key": "uu_anvandarnamn",
+          "text": {
+            "sv": "Användarnamn vid UU",
+            "en": "Uppsala University username"
+          },
+          "help": {
+            "sv": "t.ex. abcd1234, samma som du loggar in med i eduSign",
+            "en": "e.g. abcd1234, the one you use to log in to eduSign"
+          },
+          "width": 30,
+          "maxLength": 12
+        },
+        {
+          "type": "text",
+          "key": "gatuadress",
+          "text": {
+            "sv": "Gatuadress",
+            "en": "Street address"
+          }
+        },
+        {
+          "type": "text",
+          "key": "postadress",
+          "text": {
+            "sv": "Postnummer och ort",
+            "en": "Postal code and city"
+          }
+        },
+        {
+          "type": "text",
+          "key": "telefon",
+          "text": {
+            "sv": "Telefon",
+            "en": "Phone"
+          },
+          "width": 40
+        },
+        {
+          "type": "text",
+          "key": "epost",
+          "text": {
+            "sv": "E-post",
+            "en": "Email"
+          },
+          "sameLine": true
+        },
+        {
+          "type": "heading",
+          "text": {
+            "sv": "Bankuppgifter för utbetalning",
+            "en": "Bank details for payment"
+          }
+        },
+        {
+          "type": "text",
+          "key": "bank",
+          "text": {
+            "sv": "Bank",
+            "en": "Bank"
+          },
+          "width": 40
+        },
+        {
+          "type": "text",
+          "key": "clearing",
+          "text": {
+            "sv": "Clearingnummer",
+            "en": "Clearing number"
+          },
+          "maxLength": 5,
+          "sameLine": true
+        },
+        {
+          "type": "text",
+          "key": "kontonummer",
+          "text": {
+            "sv": "Kontonummer",
+            "en": "Account number"
+          },
+          "help": {
+            "sv": "Endast svenska bankkonton.",
+            "en": "Swedish bank accounts only."
+          },
+          "width": 50,
+          "maxLength": 20
+        },
+        {
+          "type": "heading",
+          "text": {
+            "sv": "Fylls i av prefekt",
+            "en": "Completed by the head of department"
+          }
+        },
+        {
+          "type": "paragraph",
+          "text": {
+            "sv": "Härmed intygas att stipendiaten är registrerad vid eller affilierad med institutionen nedan och bedriver doktorandstudier eller postdoktoral forskning i angiven omfattning.",
+            "en": "This is to certify that the scholarship holder is registered at or affiliated with the department below and pursues doctoral studies or postdoctoral research to the extent stated."
+          }
+        },
+        {
+          "type": "text",
+          "key": "intygare_institution",
+          "text": {
+            "sv": "Institution",
+            "en": "Department"
+          }
+        },
+        {
+          "type": "text",
+          "key": "forskning_procent",
+          "text": {
+            "sv": "Doktorandstudier eller postdoktoral forskning, % av heltid",
+            "en": "Doctoral studies or postdoctoral research, % of full time"
+          },
+          "width": 15,
+          "maxLength": 3
+        },
+        {
+          "type": "text",
+          "key": "tjanstgoring_procent",
+          "text": {
+            "sv": "Tjänstgöringsgrad vid institutionen, %",
+            "en": "Employment rate at the department, %"
+          },
+          "width": 15,
+          "maxLength": 3
+        },
+        {
+          "type": "text",
+          "key": "intygare_namn",
+          "text": {
+            "sv": "Prefektens namn",
+            "en": "Name of head of department"
+          }
+        },
+        {
+          "type": "smallText",
+          "text": {
+            "sv": "Gör så här: fyll i allt, skicka den osignerade filen till prefekten som fyller i sin del och skickar tillbaka den. Signera sedan filen i eduSign och bjud in prefekten att signera samma fil.",
+            "en": "How to: fill in everything, send the unsigned file to the head of department, who fills in their part and sends it back. Then sign the file in eduSign and invite the head of department to sign the same file."
+          }
+        },
+        {
+          "type": "heading",
+          "text": {
+            "sv": "Försäkran och signering",
+            "en": "Declaration and signatures"
+          }
+        },
+        {
+          "type": "boldText",
+          "text": {
+            "sv": "Jag försäkrar på heder och samvete riktigheten i ovan lämnade uppgifter.",
+            "en": "I declare on my honour that the information given above is true."
+          }
+        },
+        {
+          "type": "signature"
+        }
+      ]
+    },
+    {
+      "id": "ansokan_gss",
+      "included": true,
+      "title": {
+        "sv": "Ansökan Göransson-Sandvikens forskarstipendium",
+        "en": "Application: Göransson-Sandviken research scholarship"
+      },
+      "fileName": {
+        "sv": "GH-Ansokan-Goransson-Sandviken-forskarstipendium",
+        "en": "GH-Application-Goransson-Sandviken-Research"
+      },
+      "witnesses": 2,
+      "certifiers": 0,
+      "requires": [
+        "sjalvdeklaration",
+        "ladok_intyg"
+      ],
+      "labelWidth": 160,
+      "rows": [
+        {
+          "type": "heading",
+          "text": {
+            "sv": "Personuppgifter",
+            "en": "Personal details"
+          }
+        },
+        {
+          "type": "text",
+          "key": "namn",
+          "text": {
+            "sv": "Namn",
+            "en": "Name"
+          }
+        },
+        {
+          "type": "digits",
+          "key": "personnummer",
+          "text": {
+            "sv": "Personnummer eller samordningsnummer",
+            "en": "Swedish personal identity or coordination number"
+          },
+          "help": {
+            "sv": "ÅÅÅÅMMDDNNNN",
+            "en": "YYYYMMDDNNNN"
+          },
+          "maxLength": 12
+        },
+        {
+          "type": "date",
+          "key": "fodelsedatum",
+          "text": {
+            "sv": "Saknar svenskt nummer: födelsedatum",
+            "en": "No Swedish number: date of birth"
+          }
+        },
+        {
+          "type": "text",
+          "key": "medborgarskap",
+          "text": {
+            "sv": "medborgarskap",
+            "en": "citizenship"
+          },
+          "sameLine": true
+        },
+        {
+          "type": "text",
+          "key": "uu_anvandarnamn",
+          "text": {
+            "sv": "Användarnamn vid UU",
+            "en": "Uppsala University username"
+          },
+          "help": {
+            "sv": "t.ex. abcd1234, samma som du loggar in med i eduSign",
+            "en": "e.g. abcd1234, the one you use to log in to eduSign"
+          },
+          "width": 30,
+          "maxLength": 12
+        },
+        {
+          "type": "text",
+          "key": "fodelseort",
+          "text": {
+            "sv": "Födelseort och församling",
+            "en": "Place of birth"
+          },
+          "help": {
+            "sv": "Om detta är meriterande i stipendiestatuterna måste det styrkas.",
+            "en": "If this is a merit according to the scholarship statutes, it must be proven."
+          }
+        },
+        {
+          "type": "choice",
+          "key": "svensk_medborgare",
+          "text": {
+            "sv": "Svensk medborgare",
+            "en": "Swedish citizen"
+          },
+          "choices": [
+            {
+              "key": "ja",
+              "sv": "Ja",
+              "en": "Yes"
+            },
+            {
+              "key": "nej",
+              "sv": "Nej",
+              "en": "No"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "key": "gatuadress",
+          "text": {
+            "sv": "Gatuadress",
+            "en": "Street address"
+          }
+        },
+        {
+          "type": "text",
+          "key": "postadress",
+          "text": {
+            "sv": "Postnummer och ort",
+            "en": "Postal code and city"
+          }
+        },
+        {
+          "type": "text",
+          "key": "telefon",
+          "text": {
+            "sv": "Telefon",
+            "en": "Phone"
+          },
+          "width": 40
+        },
+        {
+          "type": "text",
+          "key": "epost",
+          "text": {
+            "sv": "E-post",
+            "en": "Email"
+          },
+          "sameLine": true
+        },
+        {
+          "type": "heading",
+          "text": {
+            "sv": "Ansökan",
+            "en": "Application"
+          }
+        },
+        {
+          "type": "text",
+          "key": "period",
+          "text": {
+            "sv": "Jag ansöker om forskarstipendium för perioden",
+            "en": "I apply for a research scholarship for the period"
+          }
+        },
+        {
+          "type": "heading",
+          "text": {
+            "sv": "Utbildning",
+            "en": "Education"
+          }
+        },
+        {
+          "type": "text",
+          "key": "gymnasium_ort",
+          "text": {
+            "sv": "Avgångsbetyg från gymnasieskolan i",
+            "en": "Upper secondary school diploma from"
+          },
+          "help": {
+            "sv": "Om detta är meriterande i stipendiestatuterna måste det styrkas.",
+            "en": "If this is a merit according to the scholarship statutes, it must be proven."
+          },
+          "width": 55
+        },
+        {
+          "type": "date",
+          "key": "gymnasium_datum",
+          "text": {
+            "sv": "datum",
+            "en": "date"
+          },
+          "sameLine": true
+        },
+        {
+          "type": "text",
+          "key": "andra_utbildningar",
+          "text": {
+            "sv": "Andra utbildningar som ger behörighet till universitetsstudier",
+            "en": "Other qualifications for university studies"
+          },
+          "width": 55
+        },
+        {
+          "type": "date",
+          "key": "andra_utbildningar_datum",
+          "text": {
+            "sv": "avslutad",
+            "en": "completed"
+          },
+          "sameLine": true
+        },
+        {
+          "type": "choice",
+          "key": "uu_sedan_termin",
+          "text": {
+            "sv": "Inskriven vid Uppsala universitet sedan",
+            "en": "Student at Uppsala University since"
+          },
+          "choices": [
+            {
+              "key": "ht",
+              "sv": "HT",
+              "en": "Autumn"
+            },
+            {
+              "key": "vt",
+              "sv": "VT",
+              "en": "Spring"
+            }
+          ]
+        },
+        {
+          "type": "digits",
+          "key": "uu_sedan_ar",
+          "text": {
+            "sv": "år",
+            "en": "year"
+          },
+          "maxLength": 4,
+          "sameLine": true
+        },
+        {
+          "type": "choice",
+          "key": "gh_sedan_termin",
+          "text": {
+            "sv": "Medlem av Gästrike-Hälsinge nation sedan",
+            "en": "Member of Gästrike-Hälsinge Nation since"
+          },
+          "choices": [
+            {
+              "key": "ht",
+              "sv": "HT",
+              "en": "Autumn"
+            },
+            {
+              "key": "vt",
+              "sv": "VT",
+              "en": "Spring"
+            }
+          ]
+        },
+        {
+          "type": "digits",
+          "key": "gh_sedan_ar",
+          "text": {
+            "sv": "år",
+            "en": "year"
+          },
+          "maxLength": 4,
+          "sameLine": true
+        },
+        {
+          "type": "text",
+          "key": "andra_nationer",
+          "text": {
+            "sv": "Inskriven denna termin vid följande nationer",
+            "en": "Member of the following nations this semester"
+          }
+        },
+        {
+          "type": "text",
+          "key": "andra_larosaten",
+          "text": {
+            "sv": "Studieperioder vid andra universitet/högskolor",
+            "en": "Periods of study at other universities"
+          }
+        },
+        {
+          "type": "text",
+          "key": "studieavbrott",
+          "text": {
+            "sv": "Perioder med studieavbrott",
+            "en": "Periods with interruptions in studies"
+          }
+        },
+        {
+          "type": "heading",
+          "text": {
+            "sv": "Högskolepoäng",
+            "en": "Credits (hp/ECTS)"
+          }
+        },
+        {
+          "type": "columnHeadings",
+          "choices": [
+            {
+              "key": "",
+              "sv": "Uppsala universitet",
+              "en": "Uppsala University"
+            },
+            {
+              "key": "",
+              "sv": "Andra lärosäten",
+              "en": "Other universities"
+            }
+          ],
+          "columnWidths": [
+            30,
+            30
+          ]
+        },
+        {
+          "type": "text",
+          "key": "hp_uu_grund",
+          "text": {
+            "sv": "Grundutbildning, totalt",
+            "en": "Undergraduate/Master's, total"
+          },
+          "width": 30,
+          "maxLength": 8
+        },
+        {
+          "type": "text",
+          "key": "hp_annat_grund",
+          "width": 30,
+          "maxLength": 8,
+          "sameLine": true
+        },
+        {
+          "type": "text",
+          "key": "hp_uu_forskar",
+          "text": {
+            "sv": "Forskarutbildning",
+            "en": "Doctoral studies"
+          },
+          "width": 30,
+          "maxLength": 8
+        },
+        {
+          "type": "text",
+          "key": "hp_annat_forskar",
+          "width": 30,
+          "maxLength": 8,
+          "sameLine": true
+        },
+        {
+          "type": "text",
+          "key": "examen",
+          "text": {
+            "sv": "Jag ämnar avlägga följande examen",
+            "en": "I intend to take the following degree"
+          }
+        },
+        {
+          "type": "choice",
+          "key": "examen_termin",
+          "text": {
+            "sv": "och beräknar göra det",
+            "en": "and expect to finish"
+          },
+          "choices": [
+            {
+              "key": "ht",
+              "sv": "HT",
+              "en": "Autumn"
+            },
+            {
+              "key": "vt",
+              "sv": "VT",
+              "en": "Spring"
+            }
+          ]
+        },
+        {
+          "type": "digits",
+          "key": "examen_ar",
+          "text": {
+            "sv": "år",
+            "en": "year"
+          },
+          "maxLength": 4,
+          "sameLine": true
+        },
+        {
+          "type": "heading",
+          "text": {
+            "sv": "Forskarutbildning och finansiering",
+            "en": "Doctoral studies and funding"
+          }
+        },
+        {
+          "type": "text",
+          "key": "finansiering",
+          "text": {
+            "sv": "Doktorandtjänst, utbildningsbidrag, motsvarande inkomst eller stipendium som jag innehar",
+            "en": "Doctoral position, grant, equivalent income or scholarship that I hold"
+          }
+        },
+        {
+          "type": "date",
+          "key": "finansiering_from",
+          "text": {
+            "sv": "under tiden från",
+            "en": "during the period from"
+          }
+        },
+        {
+          "type": "date",
+          "key": "finansiering_tom",
+          "text": {
+            "sv": "till",
+            "en": "to"
+          },
+          "sameLine": true
+        },
+        {
+          "type": "date",
+          "key": "antagen_forskarutbildning",
+          "text": {
+            "sv": "Jag antogs till forskarutbildningen",
+            "en": "I was admitted to doctoral studies"
+          }
+        },
+        {
+          "type": "text",
+          "key": "planerad_doktorsexamen",
+          "text": {
+            "sv": "Jag planerar att avlägga doktorsexamen",
+            "en": "I plan to take my doctoral degree"
+          },
+          "help": {
+            "sv": "ÅÅÅÅ-MM",
+            "en": "YYYY-MM"
+          },
+          "width": 25,
+          "maxLength": 7
+        },
+        {
+          "type": "text",
+          "key": "csn_veckor",
+          "text": {
+            "sv": "CSN-veckor kvar",
+            "en": "Remaining weeks of CSN funding"
+          },
+          "width": 15,
+          "maxLength": 3
+        },
+        {
+          "type": "text",
+          "key": "studerar_nu",
+          "text": {
+            "sv": "Denna termin studerar jag",
+            "en": "This semester I study"
+          },
+          "width": 60
+        },
+        {
+          "type": "text",
+          "key": "studerar_hp",
+          "text": {
+            "sv": "hp",
+            "en": "credits"
+          },
+          "maxLength": 5,
+          "sameLine": true
+        },
+        {
+          "type": "choice",
+          "key": "niva",
+          "text": {
+            "sv": "på nivå",
+            "en": "at level"
+          },
+          "choices": [
+            {
+              "key": "grund",
+              "sv": "Grundnivå",
+              "en": "Basic"
+            },
+            {
+              "key": "avancerad",
+              "sv": "Avancerad nivå",
+              "en": "Advanced"
+            },
+            {
+              "key": "forskar",
+              "sv": "Forskarnivå",
+              "en": "Doctoral"
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "text": {
+            "sv": "Stipendier jag redan innehar",
+            "en": "Scholarships I currently hold"
+          }
+        },
+        {
+          "type": "table",
+          "key": "innehav",
+          "choices": [
+            {
+              "key": "namn",
+              "sv": "Stipendium",
+              "en": "Scholarship"
+            },
+            {
+              "key": "from",
+              "sv": "Fr.o.m. (ÅÅÅÅ-MM)",
+              "en": "From (YYYY-MM)"
+            },
+            {
+              "key": "tom",
+              "sv": "T.o.m. (ÅÅÅÅ-MM)",
+              "en": "To (YYYY-MM)"
+            },
+            {
+              "key": "kr",
+              "sv": "Kr per år",
+              "en": "SEK per year"
+            }
+          ],
+          "columnWidths": [
+            46,
+            18,
+            18,
+            18
+          ],
+          "lines": 3
+        },
+        {
+          "type": "heading",
+          "text": {
+            "sv": "Bankuppgifter för utbetalning",
+            "en": "Bank details for payment"
+          }
+        },
+        {
+          "type": "text",
+          "key": "bank",
+          "text": {
+            "sv": "Bank",
+            "en": "Bank"
+          },
+          "width": 40
+        },
+        {
+          "type": "text",
+          "key": "clearing",
+          "text": {
+            "sv": "Clearingnummer",
+            "en": "Clearing number"
+          },
+          "maxLength": 5,
+          "sameLine": true
+        },
+        {
+          "type": "text",
+          "key": "kontonummer",
+          "text": {
+            "sv": "Kontonummer",
+            "en": "Account number"
+          },
+          "help": {
+            "sv": "Endast svenska bankkonton.",
+            "en": "Swedish bank accounts only."
+          },
+          "width": 50,
+          "maxLength": 20
+        },
+        {
+          "type": "heading",
+          "text": {
+            "sv": "Bilagor",
+            "en": "Attachments"
+          }
+        },
+        {
+          "type": "paragraph",
+          "text": {
+            "sv": "Ansökan behandlas bara om följande bilagor finns med, som separata filer:\n1) Nationellt studieintyg från Ladok (studieresultat)\n2) Godkända examensarbeten (kandidat-, magister- och/eller masternivå)\n3) Kort beskrivning (högst två sidor) av de planerade studierna och deras syfte. På forskarnivå en kort forskningsplan; på grund- och avancerad nivå en kort beskrivning av planerat projekt/examensarbete\n4) Intyg från handledare för eventuellt projekt/examensarbete som ansökan avser\n5) Forskarstuderande: intyg från handledare och egen redogörelse för avklarade moment (kurser, seminarier, skrivna arbeten, insamlat material), motsvarande CV och publikationslista\n6) Konfidentiell självdeklaration\n7) Personbevis från Skatteverket som visar svenskt medborgarskap\n8) Kvitto på betald terminsavgift till {nation}",
+            "en": "The application is only processed if the following attachments are included, as separate files:\n1) National transcript of records from Ladok\n2) Approved degree projects (bachelor's and/or master's level)\n3) Short description (max two pages) of the planned studies and their purpose. At doctoral level a short research plan; at basic and advanced level a short description of the planned project/thesis\n4) Certificate from the supervisor of any project/thesis the application concerns\n5) Doctoral students: certificate from the supervisor and your own account of completed parts (courses, seminars, written work, collected material), equivalent to a CV and list of publications\n6) Confidential financial declaration\n7) Population registration certificate (personbevis) from the Swedish Tax Agency showing Swedish citizenship\n8) Receipt for the paid semester fee to {nation_en}"
+          }
+        },
+        {
+          "type": "smallText",
+          "text": {
+            "sv": "Praxis är att en medlem som varit medlem i {nation} kortare tid än tre terminer sällan kommer i fråga för forskarstipendium.",
+            "en": "In practice, members who have been members of {nation_en} for less than three semesters are rarely considered for a research scholarship."
+          }
+        },
+        {
+          "type": "heading",
+          "text": {
+            "sv": "Försäkran och signering",
+            "en": "Declaration and signatures"
+          }
+        },
+        {
+          "type": "boldText",
+          "text": {
+            "sv": "Jag försäkrar på heder och samvete riktigheten i ovan lämnade uppgifter samt godkänner att {nation} hanterar mina personuppgifter.",
+            "en": "I declare on my honour that the information given above is true, and I consent to {nation_en} handling my personal data."
+          }
+        },
+        {
+          "type": "signature"
+        },
+        {
+          "type": "witnesses",
+          "text": {
+            "sv": "Härmed intygas att ovan lämnade uppgifter överensstämmer med originalhandlingar och av oss i övrigt kända förhållanden, samt att sökanden enligt giltigt terminskort är inskriven vid {nation} innevarande termin.",
+            "en": "We hereby certify that the information given above agrees with the original documents and with what we otherwise know, and that the applicant is a member of {nation_en} this semester according to a valid membership card."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ansokan_rese",
+      "included": true,
+      "title": {
+        "sv": "Ansökan Göransson-Sandvikens resestipendium",
+        "en": "Application: Göransson-Sandviken travel scholarship"
+      },
+      "fileName": {
+        "sv": "GH-Ansokan-Goransson-Sandviken-resestipendium",
+        "en": "GH-Application-Goransson-Sandviken-Travel"
+      },
+      "witnesses": 2,
+      "certifiers": 0,
+      "requires": [
+        "sjalvdeklaration",
+        "ladok_intyg"
+      ],
+      "labelWidth": 160,
+      "rows": [
+        {
+          "type": "choice",
+          "key": "termin",
+          "text": {
+            "sv": "Ansökan gäller",
+            "en": "Application for"
+          },
+          "choices": [
+            {
+              "key": "ht",
+              "sv": "HT",
+              "en": "Autumn"
+            },
+            {
+              "key": "vt",
+              "sv": "VT",
+              "en": "Spring"
+            }
+          ]
+        },
+        {
+          "type": "digits",
+          "key": "termin_ar",
+          "text": {
+            "sv": "år",
+            "en": "year"
+          },
+          "maxLength": 4,
+          "sameLine": true
+        },
+        {
+          "type": "heading",
+          "text": {
+            "sv": "Personuppgifter",
+            "en": "Personal details"
+          }
+        },
+        {
+          "type": "text",
+          "key": "namn",
+          "text": {
+            "sv": "Namn",
+            "en": "Name"
+          }
+        },
+        {
+          "type": "digits",
+          "key": "personnummer",
+          "text": {
+            "sv": "Personnummer eller samordningsnummer",
+            "en": "Swedish personal identity or coordination number"
+          },
+          "help": {
+            "sv": "ÅÅÅÅMMDDNNNN",
+            "en": "YYYYMMDDNNNN"
+          },
+          "maxLength": 12
+        },
+        {
+          "type": "date",
+          "key": "fodelsedatum",
+          "text": {
+            "sv": "Saknar svenskt nummer: födelsedatum",
+            "en": "No Swedish number: date of birth"
+          }
+        },
+        {
+          "type": "text",
+          "key": "medborgarskap",
+          "text": {
+            "sv": "medborgarskap",
+            "en": "citizenship"
+          },
+          "sameLine": true
+        },
+        {
+          "type": "text",
+          "key": "uu_anvandarnamn",
+          "text": {
+            "sv": "Användarnamn vid UU",
+            "en": "Uppsala University username"
+          },
+          "help": {
+            "sv": "t.ex. abcd1234, samma som du loggar in med i eduSign",
+            "en": "e.g. abcd1234, the one you use to log in to eduSign"
+          },
+          "width": 30,
+          "maxLength": 12
+        },
+        {
+          "type": "text",
+          "key": "gatuadress",
+          "text": {
+            "sv": "Gatuadress",
+            "en": "Street address"
+          }
+        },
+        {
+          "type": "text",
+          "key": "postadress",
+          "text": {
+            "sv": "Postnummer och ort",
+            "en": "Postal code and city"
+          }
+        },
+        {
+          "type": "text",
+          "key": "telefon",
+          "text": {
+            "sv": "Telefon",
+            "en": "Phone"
+          },
+          "width": 40
+        },
+        {
+          "type": "text",
+          "key": "epost",
+          "text": {
+            "sv": "E-post",
+            "en": "Email"
+          },
+          "sameLine": true
+        },
+        {
+          "type": "heading",
+          "text": {
+            "sv": "Resan",
+            "en": "The trip"
+          }
+        },
+        {
+          "type": "amount",
+          "key": "ansokt_belopp",
+          "text": {
+            "sv": "Ansökt belopp",
+            "en": "Amount applied for"
+          }
+        },
+        {
+          "type": "text",
+          "key": "resmal",
+          "text": {
+            "sv": "Resmål",
+            "en": "Destination"
+          }
+        },
+        {
+          "type": "multiline",
+          "key": "syfte",
+          "text": {
+            "sv": "Kort beskrivning av resans syfte och mål (bifoga en utförlig beskrivning)",
+            "en": "Short description of the purpose and goals of the trip (attach a full description)"
+          },
+          "lines": 3
+        },
+        {
+          "type": "text",
+          "key": "tidpunkt",
+          "text": {
+            "sv": "Tidpunkt för resan",
+            "en": "Time of the trip"
+          }
+        },
+        {
+          "type": "text",
+          "key": "omfattning",
+          "text": {
+            "sv": "Resans längd i dagar eller månader",
+            "en": "Length of the trip in days or months"
+          },
+          "width": 40
+        },
+        {
+          "type": "multiline",
+          "key": "kostnadsberakning",
+          "text": {
+            "sv": "Kostnadsberäkning",
+            "en": "Cost estimate"
+          },
+          "lines": 4
+        },
+        {
+          "type": "checkbox",
+          "key": "fortsattning_bilaga",
+          "text": {
+            "sv": "Texten får inte plats. Den fortsätter i en separat bilaga, rubricerad med fältets namn.",
+            "en": "The text does not fit. It continues in a separate attachment, headed with the field's name."
+          }
+        },
+        {
+          "type": "choice",
+          "key": "sokt_andra",
+          "text": {
+            "sv": "Har du sökt bidrag från andra fonder eller stiftelser?",
+            "en": "Have you applied for funding from other foundations?"
+          },
+          "choices": [
+            {
+              "key": "ja",
+              "sv": "Ja",
+              "en": "Yes"
+            },
+            {
+              "key": "nej",
+              "sv": "Nej",
+              "en": "No"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "key": "andra_fonder",
+          "text": {
+            "sv": "Om ja, vilka?",
+            "en": "If yes, which?"
+          }
+        },
+        {
+          "type": "amount",
+          "key": "andra_fonder_belopp",
+          "text": {
+            "sv": "Beviljat belopp, om du fått beslut",
+            "en": "Amount granted, if decided"
+          }
+        },
+        {
+          "type": "heading",
+          "text": {
+            "sv": "Utbildning",
+            "en": "Education"
+          }
+        },
+        {
+          "type": "choice",
+          "key": "uu_sedan_termin",
+          "text": {
+            "sv": "Inskriven vid Uppsala universitet sedan",
+            "en": "Student at Uppsala University since"
+          },
+          "choices": [
+            {
+              "key": "ht",
+              "sv": "HT",
+              "en": "Autumn"
+            },
+            {
+              "key": "vt",
+              "sv": "VT",
+              "en": "Spring"
+            }
+          ]
+        },
+        {
+          "type": "digits",
+          "key": "uu_sedan_ar",
+          "text": {
+            "sv": "år",
+            "en": "year"
+          },
+          "maxLength": 4,
+          "sameLine": true
+        },
+        {
+          "type": "choice",
+          "key": "gh_sedan_termin",
+          "text": {
+            "sv": "Medlem av Gästrike-Hälsinge nation sedan",
+            "en": "Member of Gästrike-Hälsinge Nation since"
+          },
+          "choices": [
+            {
+              "key": "ht",
+              "sv": "HT",
+              "en": "Autumn"
+            },
+            {
+              "key": "vt",
+              "sv": "VT",
+              "en": "Spring"
+            }
+          ]
+        },
+        {
+          "type": "digits",
+          "key": "gh_sedan_ar",
+          "text": {
+            "sv": "år",
+            "en": "year"
+          },
+          "maxLength": 4,
+          "sameLine": true
+        },
+        {
+          "type": "text",
+          "key": "andra_nationer",
+          "text": {
+            "sv": "Inskriven denna termin vid följande nationer",
+            "en": "Member of the following nations this semester"
+          }
+        },
+        {
+          "type": "text",
+          "key": "andra_larosaten",
+          "text": {
+            "sv": "Studieperioder vid andra universitet/högskolor",
+            "en": "Periods of study at other universities"
+          }
+        },
+        {
+          "type": "text",
+          "key": "studieavbrott",
+          "text": {
+            "sv": "Perioder med studieavbrott",
+            "en": "Periods with interruptions in studies"
+          }
+        },
+        {
+          "type": "heading",
+          "text": {
+            "sv": "Högskolepoäng",
+            "en": "Credits (hp/ECTS)"
+          }
+        },
+        {
+          "type": "columnHeadings",
+          "choices": [
+            {
+              "key": "",
+              "sv": "Uppsala universitet",
+              "en": "Uppsala University"
+            },
+            {
+              "key": "",
+              "sv": "Andra lärosäten",
+              "en": "Other universities"
+            }
+          ],
+          "columnWidths": [
+            30,
+            30
+          ]
+        },
+        {
+          "type": "text",
+          "key": "hp_uu_grund",
+          "text": {
+            "sv": "Grundutbildning, totalt",
+            "en": "Undergraduate/Master's, total"
+          },
+          "width": 30,
+          "maxLength": 8
+        },
+        {
+          "type": "text",
+          "key": "hp_annat_grund",
+          "width": 30,
+          "maxLength": 8,
+          "sameLine": true
+        },
+        {
+          "type": "text",
+          "key": "hp_uu_hogsta",
+          "text": {
+            "sv": "varav med högsta betyg (VG/AB/5)",
+            "en": "of which with the highest grade"
+          },
+          "width": 30,
+          "maxLength": 8
+        },
+        {
+          "type": "text",
+          "key": "hp_annat_hogsta",
+          "width": 30,
+          "maxLength": 8,
+          "sameLine": true
+        },
+        {
+          "type": "text",
+          "key": "hp_uu_forskar",
+          "text": {
+            "sv": "Forskarutbildning",
+            "en": "Doctoral studies"
+          },
+          "width": 30,
+          "maxLength": 8
+        },
+        {
+          "type": "text",
+          "key": "hp_annat_forskar",
+          "width": 30,
+          "maxLength": 8,
+          "sameLine": true
+        },
+        {
+          "type": "text",
+          "key": "examen",
+          "text": {
+            "sv": "Jag ämnar avlägga följande examen",
+            "en": "I intend to take the following degree"
+          }
+        },
+        {
+          "type": "choice",
+          "key": "examen_termin",
+          "text": {
+            "sv": "och beräknar göra det",
+            "en": "and expect to finish"
+          },
+          "choices": [
+            {
+              "key": "ht",
+              "sv": "HT",
+              "en": "Autumn"
+            },
+            {
+              "key": "vt",
+              "sv": "VT",
+              "en": "Spring"
+            }
+          ]
+        },
+        {
+          "type": "digits",
+          "key": "examen_ar",
+          "text": {
+            "sv": "år",
+            "en": "year"
+          },
+          "maxLength": 4,
+          "sameLine": true
+        },
+        {
+          "type": "heading",
+          "text": {
+            "sv": "Bankuppgifter för utbetalning",
+            "en": "Bank details for payment"
+          }
+        },
+        {
+          "type": "text",
+          "key": "bank",
+          "text": {
+            "sv": "Bank",
+            "en": "Bank"
+          },
+          "width": 40
+        },
+        {
+          "type": "text",
+          "key": "clearing",
+          "text": {
+            "sv": "Clearingnummer",
+            "en": "Clearing number"
+          },
+          "maxLength": 5,
+          "sameLine": true
+        },
+        {
+          "type": "text",
+          "key": "kontonummer",
+          "text": {
+            "sv": "Kontonummer",
+            "en": "Account number"
+          },
+          "help": {
+            "sv": "Endast svenska bankkonton.",
+            "en": "Swedish bank accounts only."
+          },
+          "width": 50,
+          "maxLength": 20
+        },
+        {
+          "type": "heading",
+          "text": {
+            "sv": "Bilagor",
+            "en": "Attachments"
+          }
+        },
+        {
+          "type": "paragraph",
+          "text": {
+            "sv": "Skicka med som separata filer:\n• Konfidentiell självdeklaration\n• Nationellt studieintyg från Ladok\n• Utförlig beskrivning av resan\n• VIKTIGT: intyg från handledare eller institution som visar resans värde för din utbildning",
+            "en": "Send as separate files:\n• Confidential financial declaration\n• National transcript of records from Ladok\n• Full description of the trip\n• IMPORTANT: certificate from your supervisor or department showing the value of the trip for your education"
+          }
+        },
+        {
+          "type": "heading",
+          "text": {
+            "sv": "Försäkran och signering",
+            "en": "Declaration and signatures"
+          }
+        },
+        {
+          "type": "boldText",
+          "text": {
+            "sv": "Jag försäkrar på heder och samvete riktigheten i ovan lämnade uppgifter samt godkänner att {nation} hanterar mina personuppgifter.",
+            "en": "I declare on my honour that the information given above is true, and I consent to {nation_en} handling my personal data."
+          }
+        },
+        {
+          "type": "signature"
+        },
+        {
+          "type": "witnesses",
+          "text": {
+            "sv": "Härmed intygas att ovan lämnade uppgifter överensstämmer med originalhandlingar och av oss i övrigt kända förhållanden, samt att sökanden enligt giltigt terminskort är inskriven vid {nation} innevarande termin.",
+            "en": "We hereby certify that the information given above agrees with the original documents and with what we otherwise know, and that the applicant is a member of {nation_en} this semester according to a valid membership card."
+          }
+        }
+      ]
+    },
+    {
+      "id": "reseberattelse",
+      "included": true,
+      "title": {
+        "sv": "Försättsblad reseberättelse",
+        "en": "Cover sheet for travel report"
+      },
+      "fileName": {
+        "sv": "GH-Forsattsblad-Reseberattelse",
+        "en": "GH-Cover-Sheet-Travel-Report"
+      },
+      "witnesses": 0,
+      "certifiers": 0,
+      "requires": [],
+      "labelWidth": 150,
+      "rows": [
+        {
+          "type": "paragraph",
+          "text": {
+            "sv": "Undertecknad, studerande av {nation}, som innehar Göransson-Sandvikens resestipendium, försäkrar på heder och samvete att uppgifterna i denna reseberättelse överensstämmer med verkligheten. Jag är medveten om att uppgifter lämnade i denna försäkran kan medföra återbetalningsskyldighet och i vissa fall straffrättsligt ansvar.",
+            "en": "I, the undersigned, a student of {nation_en} holding the Göransson-Sandviken travel scholarship, declare on my honour that the information in this travel report is true. I am aware that information given in this declaration may lead to repayment and in some cases to legal action."
+          }
+        },
+        {
+          "type": "paragraph",
+          "text": {
+            "sv": "Reseberättelsen lämnas in efter avslutad resa och består av detta försättsblad och en resebeskrivning på högst tre sidor, om vad du använt stipendiet till och vad du fick ut av resan.",
+            "en": "The travel report is submitted after the trip and consists of this cover sheet and a travel description of at most three pages, covering what you used the scholarship for and what you gained from the trip."
+          }
+        },
+        {
+          "type": "heading",
+          "text": {
+            "sv": "Resan",
+            "en": "The trip"
+          }
+        },
+        {
+          "type": "text",
+          "key": "resmal",
+          "text": {
+            "sv": "Resmål",
+            "en": "Destination"
+          }
+        },
+        {
+          "type": "text",
+          "key": "tidpunkt",
+          "text": {
+            "sv": "Tidpunkt för resan",
+            "en": "Time of the trip"
+          }
+        },
+        {
+          "type": "heading",
+          "text": {
+            "sv": "Personuppgifter",
+            "en": "Personal details"
+          }
+        },
+        {
+          "type": "text",
+          "key": "namn",
+          "text": {
+            "sv": "Namn",
+            "en": "Name"
+          }
+        },
+        {
+          "type": "digits",
+          "key": "personnummer",
+          "text": {
+            "sv": "Personnummer eller samordningsnummer",
+            "en": "Swedish personal identity or coordination number"
+          },
+          "help": {
+            "sv": "ÅÅÅÅMMDDNNNN",
+            "en": "YYYYMMDDNNNN"
+          },
+          "maxLength": 12
+        },
+        {
+          "type": "date",
+          "key": "fodelsedatum",
+          "text": {
+            "sv": "Saknar svenskt nummer: födelsedatum",
+            "en": "No Swedish number: date of birth"
+          }
+        },
+        {
+          "type": "text",
+          "key": "medborgarskap",
+          "text": {
+            "sv": "medborgarskap",
+            "en": "citizenship"
+          },
+          "sameLine": true
+        },
+        {
+          "type": "text",
+          "key": "uu_anvandarnamn",
+          "text": {
+            "sv": "Användarnamn vid UU",
+            "en": "Uppsala University username"
+          },
+          "help": {
+            "sv": "t.ex. abcd1234, samma som du loggar in med i eduSign",
+            "en": "e.g. abcd1234, the one you use to log in to eduSign"
+          },
+          "width": 30,
+          "maxLength": 12
+        },
+        {
+          "type": "text",
+          "key": "gatuadress",
+          "text": {
+            "sv": "Gatuadress",
+            "en": "Street address"
+          }
+        },
+        {
+          "type": "text",
+          "key": "postadress",
+          "text": {
+            "sv": "Postnummer och ort",
+            "en": "Postal code and city"
+          }
+        },
+        {
+          "type": "text",
+          "key": "telefon",
+          "text": {
+            "sv": "Telefon",
+            "en": "Phone"
+          },
+          "width": 40
+        },
+        {
+          "type": "text",
+          "key": "epost",
+          "text": {
+            "sv": "E-post",
+            "en": "Email"
+          },
+          "sameLine": true
+        },
+        {
+          "type": "heading",
+          "text": {
+            "sv": "Bankuppgifter för utbetalning",
+            "en": "Bank details for payment"
+          }
+        },
+        {
+          "type": "text",
+          "key": "bank",
+          "text": {
+            "sv": "Bank",
+            "en": "Bank"
+          },
+          "width": 40
+        },
+        {
+          "type": "text",
+          "key": "clearing",
+          "text": {
+            "sv": "Clearingnummer",
+            "en": "Clearing number"
+          },
+          "maxLength": 5,
+          "sameLine": true
+        },
+        {
+          "type": "text",
+          "key": "kontonummer",
+          "text": {
+            "sv": "Kontonummer",
+            "en": "Account number"
+          },
+          "help": {
+            "sv": "Endast svenska bankkonton.",
+            "en": "Swedish bank accounts only."
+          },
+          "width": 50,
+          "maxLength": 20
+        },
+        {
+          "type": "heading",
+          "text": {
+            "sv": "Försäkran och signering",
+            "en": "Declaration and signatures"
+          }
+        },
+        {
+          "type": "boldText",
+          "text": {
+            "sv": "Jag försäkrar på heder och samvete riktigheten i ovan lämnade uppgifter.",
+            "en": "I declare on my honour that the information given above is true."
+          }
+        },
+        {
+          "type": "signature"
+        },
+        {
+          "type": "smallText",
+          "text": {
+            "sv": "Den fullständiga reseberättelsen skickas till Göransson-Sandvikens stipendiefond, c/o Jonas Flodin, Statarvägen 24, 756 45 Uppsala, och som fil till {epost}.",
+            "en": "The complete travel report is sent to Göransson-Sandvikens stipendiefond, c/o Jonas Flodin, Statarvägen 24, 756 45 Uppsala, Sweden, and as a file to {epost}."
+          }
+        }
+      ]
+    }
+  ],
+  "sharedTexts": [
+    {
+      "key": "nation",
+      "sv": "Gästrike-Hälsinge nation",
+      "en": "Gästrike-Hälsinge nation",
+      "note": "Nationens namn i löptext"
+    },
+    {
+      "key": "nation_en",
+      "sv": "Gästrike-Hälsinge Nation",
+      "en": "Gästrike-Hälsinge Nation",
+      "note": "Nationens namn i engelsk löptext"
+    },
+    {
+      "key": "epost",
+      "sv": "stipendier@ghnation.se",
+      "en": "stipendier@ghnation.se"
+    },
+    {
+      "key": "undertitel",
+      "sv": "{nation}  ·  Fyll i på datorn och signera med eduSign",
+      "en": "{nation_en}  ·  Fill in on your computer and sign with eduSign",
+      "note": "Raden under rubriken"
+    },
+    {
+      "key": "sidfot",
+      "sv": "Gästrike-Hälsinge nation – Trädgårdsgatan 9, 753 09 Uppsala – 018-666 141 – {epost}",
+      "en": "Gästrike-Hälsinge Nation – Trädgårdsgatan 9, 753 09 Uppsala, Sweden – {epost}",
+      "note": "Längst ner på varje sida"
+    },
+    {
+      "key": "sida",
+      "sv": "Sida {n} av {total}",
+      "en": "Page {n} of {total}"
+    },
+    {
+      "key": "kr",
+      "sv": "kr",
+      "en": "SEK",
+      "note": "Står efter beloppsfält"
+    },
+    {
+      "key": "signatur_rubrik",
+      "sv": "Underskrift",
+      "en": "Signature"
+    },
+    {
+      "key": "signaturtext",
+      "sv": "Signeras digitalt med eduSign (edusign.sunet.se) när allt är ifyllt. Logga in med ditt UU-konto eller med eduID. Ändra inget efter att den första personen har signerat, då slutar signaturen att gälla.",
+      "en": "Sign digitally with eduSign (edusign.sunet.se) once everything is filled in. Log in with your Uppsala University account or with eduID. Do not change anything after the first person has signed, as that invalidates the signature."
+    },
+    {
+      "key": "signaturtext_vittnen",
+      "sv": "Skriv in vittnenas namn innan du signerar.",
+      "en": "Enter the witnesses' names before you sign.",
+      "note": "Läggs till på blanketter med vittnen"
+    },
+    {
+      "key": "signeras_av",
+      "sv": "Ska signeras av:",
+      "en": "To be signed by:"
+    },
+    {
+      "key": "roll_sokande",
+      "sv": "sökanden",
+      "en": "the applicant"
+    },
+    {
+      "key": "roll_vittnen",
+      "sv": "{antal} vittnen",
+      "en": "{antal} witnesses"
+    },
+    {
+      "key": "roll_intygare",
+      "sv": "intygaren (institutionen/prefekten)",
+      "en": "the certifier (department/head of department)"
+    },
+    {
+      "key": "vittne",
+      "sv": "Vittne {n}",
+      "en": "Witness {n}"
+    },
+    {
+      "key": "vittne_namn",
+      "sv": "Namn",
+      "en": "Name"
+    },
+    {
+      "key": "vittne_kontakt",
+      "sv": "E-post",
+      "en": "Email"
+    },
+    {
+      "key": "vittnesinstruktion",
+      "sv": "Vittnena ska vara två personer som är oberoende av dig och av varandra: inte nära anhöriga till dig och inte ledamöter i {nation}s stipendienämnd. Skriv in deras namn innan du signerar. Bjud sedan in dem att signera samma fil i eduSign. De loggar in med sitt universitetskonto eller med eduID.",
+      "en": "The witnesses must be two persons independent of you and of each other: not close relatives of yours and not members of the scholarship board of {nation_en}. Enter their names before you sign. Then invite them to sign the same file in eduSign. They log in with their university account or with eduID."
+    },
+    {
+      "key": "datumhjalp",
+      "sv": "ÅÅÅÅ-MM-DD",
+      "en": "YYYY-MM-DD",
+      "note": "Visas vid datumfält"
+    }
+  ],
+  "scholarships": [
+    {
+      "key": "andberg",
+      "sv": "Johan Abraham Andbergs",
+      "en": "Johan Abraham Andbergs",
+      "requires": [],
+      "reminder": {
+        "sv": "",
+        "en": ""
+      }
+    },
+    {
+      "key": "bergsten",
+      "sv": "Karl Valentin Bergstens",
+      "en": "Karl Valentin Bergstens",
+      "requires": [],
+      "reminder": {
+        "sv": "",
+        "en": ""
+      }
+    },
+    {
+      "key": "blombergsson",
+      "sv": "Carl & Maria Blombergsson",
+      "en": "",
+      "requires": [],
+      "reminder": {
+        "sv": "",
+        "en": ""
+      }
+    },
+    {
+      "key": "backenberg",
+      "sv": "Olof Bäckenbergs",
+      "en": "Olof Bäckenbergs",
+      "requires": [],
+      "reminder": {
+        "sv": "",
+        "en": ""
+      }
+    },
+    {
+      "key": "dahl_valley",
+      "sv": "Dahl & Valley-ianum",
+      "en": "Dahl & Valley-ianum",
+      "requires": [],
+      "reminder": {
+        "sv": "",
+        "en": ""
+      }
+    },
+    {
+      "key": "von_friesen",
+      "sv": "Otto von Friesens",
+      "en": "Otto von Friesens",
+      "requires": [],
+      "reminder": {
+        "sv": "",
+        "en": ""
+      }
+    },
+    {
+      "key": "gefle",
+      "sv": "Gefle",
+      "en": "Gefle",
+      "requires": [],
+      "reminder": {
+        "sv": "",
+        "en": ""
+      }
+    },
+    {
+      "key": "gh_nations",
+      "sv": "Gästrike-Hälsinge Nations",
+      "en": "Gästrike-Hälsinge Nations",
+      "requires": [],
+      "reminder": {
+        "sv": "",
+        "en": ""
+      }
+    },
+    {
+      "key": "goransson_sandviken_stud",
+      "sv": "Göransson-Sandvikens studerandestipendium",
+      "en": "",
+      "requires": [],
+      "reminder": {
+        "sv": "Bifoga din kandidatuppsats och beskriv dina studiemål.",
+        "en": "Attach your bachelor's thesis and describe your study goals."
+      }
+    },
+    {
+      "key": "hellberg",
+      "sv": "Jonas Hellbergs",
+      "en": "Jonas Hellbergs",
+      "requires": [],
+      "reminder": {
+        "sv": "",
+        "en": ""
+      }
+    },
+    {
+      "key": "helsinglands_bank",
+      "sv": "Helsinglands Enskilda Banks",
+      "en": "Helsinglands Enskilda Banks",
+      "requires": [],
+      "reminder": {
+        "sv": "",
+        "en": ""
+      }
+    },
+    {
+      "key": "humbla",
+      "sv": "Dagmar och Philibert Humblas",
+      "en": "",
+      "requires": [],
+      "reminder": {
+        "sv": "",
+        "en": ""
+      }
+    },
+    {
+      "key": "hakansson",
+      "sv": "Premiet till Eva Håkanssons ära",
+      "en": "",
+      "requires": [],
+      "reminder": {
+        "sv": "",
+        "en": ""
+      }
+    },
+    {
+      "key": "jernberg",
+      "sv": "Karl Jernbergs",
+      "en": "Karl Jernbergs",
+      "requires": [],
+      "reminder": {
+        "sv": "",
+        "en": ""
+      }
+    },
+    {
+      "key": "longberg",
+      "sv": "A.G. Longbergs",
+      "en": "",
+      "requires": [],
+      "reminder": {
+        "sv": "",
+        "en": ""
+      }
+    },
+    {
+      "key": "marin",
+      "sv": "Sven & Elsa Marins",
+      "en": "Sven & Elsa Marins",
+      "requires": [],
+      "reminder": {
+        "sv": "",
+        "en": ""
+      }
+    },
+    {
+      "key": "sahlin",
+      "sv": "Carl Yngve Sahlins",
+      "en": "Carl Yngve Sahlins",
+      "requires": [],
+      "reminder": {
+        "sv": "",
+        "en": ""
+      }
+    },
+    {
+      "key": "skanberg",
+      "sv": "Alexander och Sigrid Skånbergs",
+      "en": "Alexander och Sigrid Skånbergs",
+      "requires": [],
+      "reminder": {
+        "sv": "",
+        "en": ""
+      }
+    },
+    {
+      "key": "mars1866",
+      "sv": "Stipendiet av den 23:e mars 1866",
+      "en": "Stipendiet av den 23:e mars 1866",
+      "requires": [],
+      "reminder": {
+        "sv": "",
+        "en": ""
+      }
+    },
+    {
+      "key": "uppstrom",
+      "sv": "Anders Uppströms premium",
+      "en": "Anders Uppströms premium",
+      "requires": [],
+      "reminder": {
+        "sv": "",
+        "en": ""
+      }
+    },
+    {
+      "key": "wahlstrom",
+      "sv": "Ingeborg Wahlströms",
+      "en": "",
+      "requires": [],
+      "reminder": {
+        "sv": "",
+        "en": ""
+      }
+    }
+  ],
+  "documentKinds": [
+    {
+      "key": "ladok_intyg",
+      "sv": "Intyg från Ladok",
+      "en": "Ladok transcript",
+      "keywords": [
+        "Ladok",
+        "ladok",
+        "Resultatintyg",
+        "Registreringsintyg",
+        "Studieintyg",
+        "Transcript of Records"
+      ],
+      "pdf": true
+    },
+    {
+      "key": "personbevis",
+      "sv": "Personbevis",
+      "en": "Personal certificate",
+      "keywords": [
+        "Personbevis",
+        "personbevis",
+        "Skatteverket"
+      ],
+      "pdf": true
+    },
+    {
+      "key": "gymnasiebetyg",
+      "sv": "Gymnasiebetyg",
+      "en": "Upper secondary school grades",
+      "keywords": [
+        "Slutbetyg",
+        "Gymnasieexamen",
+        "Examensbevis från gymnasie"
+      ],
+      "pdf": true
+    }
+  ]
+}

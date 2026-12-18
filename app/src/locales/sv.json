@@ -275,6 +275,7 @@
   "project-main-heading-projectFolder": "Projektmapp",
   "project-main-text-noFolderChosen": "Ingen mapp vald",
   "project-main-text-projectCreated": "Skapade `{file}`. Öppna den i Excel, anpassa texterna, spara och tryck sedan ”{button}”.",
+  "project-main-text-projectCreatedDesigner": "Skapade `{file}`. Anpassa blanketterna på fliken Blanketter, spara och tryck sedan ”{button}”.",
   "project-main-text-projectFolderHelp": "Mappen där `blankettdefinitioner.xlsx` finns. Där skapas också mapparna `blanketter` (PDF:erna att lägga ut) och `mallar` (behövs vid inläsningen, radera inte).",
   "selfcheck-page-button-chooseFiles": "Välj filer",
   "selfcheck-page-heading-complete": "Komplett, så långt den här sidan kan kontrollera",

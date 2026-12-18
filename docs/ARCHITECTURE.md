@@ -440,6 +440,13 @@ when there is one, and its first save creates it. Building from a saved file
 gives the same version codes as building from the workbook it came from
 (`test/kernel/definitionsSource.test.ts`).
 
+The nation's definitions (repository root), the template a new project starts
+from (`app/resources/`) and the test project (`app/test/fixtures/`) each ship a
+`blanketter.json` beside the workbook, made with `npm run cli -- convert
+<folder>`. `test/kernel/shippedDefinitions.test.ts` checks that each holds
+exactly what its workbook says. *Create project* writes both files when the
+form designer is on (`--feature formDesigner` for `cli create`).
+
 ### Template index (`mallar/index.json`)
 
 Keyed by `<id>-<lang>-<code>` (for example `ansokan-sv-848631`). Each entry holds the

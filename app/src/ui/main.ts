@@ -26,6 +26,7 @@
  */
 import { open } from "@tauri-apps/plugin-dialog";
 import templateUrl from "../../resources/blankettdefinitioner.xlsx?url";
+import definitionsUrl from "../../resources/blanketter.json?url";
 import { createTauriPorts } from "../composition/tauri";
 import { buildForms, type BuildReport } from "../kernel/build/buildForms";
 import { importTerm, type ImportResult } from "../kernel/import/importTerm";
@@ -199,10 +200,13 @@ $("create-project").addEventListener("click", () =>
     const dir = await chooseFolder(msg("project-dialog-heading-chooseEmptyFolder"));
     if (!dir) return "";
     const template = new Uint8Array(await (await fetch(templateUrl)).arrayBuffer());
-    const file = await createProject((await portsReady).fs, dir, template);
+    const designer = isFeatureOn("formDesigner");
+    const definitions = designer ? await (await fetch(definitionsUrl)).text() : undefined;
+    const file = await createProject((await portsReady).fs, dir, template, definitions);
     projectDir = dir;
     saveSetting("projectDir", dir);
-    return `<p>${html(msg("project-main-text-projectCreated", { file, button: msg("build-main-button-buildForms") }))}</p>`;
+    const created = designer ? "project-main-text-projectCreatedDesigner" : "project-main-text-projectCreated";
+    return `<p>${html(msg(created, { file, button: msg("build-main-button-buildForms") }))}</p>`;
   }),
 );
 

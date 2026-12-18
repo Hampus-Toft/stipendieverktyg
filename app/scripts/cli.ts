@@ -8,6 +8,7 @@
  * **Usage** (from the `app` folder):
  * ```
  * npm run cli -- create <new-project-folder>
+ * npm run cli -- convert <project-folder>
  * npm run cli -- build  <project-folder> [--no-scan-marks]
  * npm run cli -- import <term-folder> --templates <project-folder>
  * ```
@@ -18,7 +19,7 @@
  *
  * @packageDocumentation
  */
-import { buildForms } from "../src/kernel/build/buildForms";
+import { buildForms, readDefinitions, saveDefinitions } from "../src/kernel/build/buildForms";
 import { UserError } from "../src/kernel/model/errors";
 import type { Reporter } from "../src/kernel/ports";
 import { createNodeBuildPorts, createNodePorts } from "../src/composition/node";
@@ -51,9 +52,16 @@ const reporter: Reporter = {
 /** Runs the command given on the command line. */
 async function main() {
   const [cmd, target, ...rest] = process.argv.slice(2);
+  const resources = join(import.meta.dirname, "..", "resources");
   if (cmd === "create" && target) {
-    const template = new Uint8Array(await readFile(join(import.meta.dirname, "..", "resources", "blankettdefinitioner.xlsx")));
-    console.log(t(msg("project-cli-text-created", { file: await createProject((await createNodeBuildPorts()).fs, target, template) })));
+    const template = new Uint8Array(await readFile(join(resources, "blankettdefinitioner.xlsx")));
+    const definitions = features.has("formDesigner") ? await readFile(join(resources, "blanketter.json"), "utf8") : undefined;
+    console.log(t(msg("project-cli-text-created", { file: await createProject((await createNodeBuildPorts()).fs, target, template, definitions) })));
+  } else if (cmd === "convert" && target) {
+    const ports = await createNodeBuildPorts();
+    const { defs } = await readDefinitions(ports, target);
+    if (await ports.fs.exists(join(target, "blanketter.json"))) throw new UserError(msg("project-dialog-error-definitionsExist", { file: "blanketter.json", folder: target }));
+    console.log(t(msg("project-cli-text-created", { file: await saveDefinitions(ports, target, defs) })));
   } else if (cmd === "build" && target) {
     console.log(t(msg("build-cli-heading-builtForms")));
     await buildForms(await createNodeBuildPorts(), target, {
@@ -73,7 +81,7 @@ async function main() {
     });
     console.log("\n" + t(msg("import-cli-text-done", { path: res.workbookPath })));
   } else {
-    console.log("Usage: cli create <folder> | cli build <project-folder> [--no-scan-marks] | cli import <term-folder> --templates <project-folder>"
+    console.log("Usage: cli create <folder> | cli convert <project-folder> | cli build <project-folder> [--no-scan-marks] | cli import <term-folder> --templates <project-folder>"
       + "  (add --lang en for English, --feature formDesigner for the form designer's file)");
     process.exit(2);
   }
