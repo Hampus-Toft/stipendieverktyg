@@ -9,9 +9,9 @@
  * (`createProject`, `buildForms`, `importTerm`) with the app's ports and shows
  * the result. No business rules live here.
  *
- * **Views:** with the experimental feature `formDesigner` switched on, tabs
- * appear under the header to switch between building and importing and the
- * form designer (ADR 0015, `designer/formsView.ts`). With it off, the window has one view.
+ * **Views:** tabs under the header switch between building and importing and
+ * the form designer (ADR 0015, `designer/formsView.ts`). The *Experimental
+ * features* card lists the toggles in `features.ts` and is hidden when there are none.
  *
  * **Texts:** the window names every text by its key (`data-i18n` attributes in
  * `index.html`, keys in this file) and shows it in the chosen language, Swedish
@@ -42,7 +42,7 @@ import {
 } from "../kernel/i18n/messages";
 import { CATALOGS } from "../locales/catalogs";
 import { setUpFormsView } from "./designer/formsView";
-import { isFeatureOn, setFeature } from "./features";
+import { FEATURES, isFeatureOn, setFeature } from "./features";
 import { escapeHtml } from "./html";
 import { loadSetting, saveSetting } from "./settings";
 
@@ -152,16 +152,8 @@ function renderImport(res: ImportResult): string {
     + `<th>${html(msg("import-main-column-warnings"))}</th></tr>${rows}</table>`;
 }
 
-/** Shows the tabs when the form designer is switched on, and the view of the chosen tab. */
+/** Connects the tabs, which show the view of the chosen tab. */
 function setUpViews() {
-  const designer = $<HTMLInputElement>("feature-formDesigner");
-  designer.checked = isFeatureOn("formDesigner");
-  designer.addEventListener("change", () => {
-    setFeature("formDesigner", designer.checked);
-    location.reload();
-  });
-  if (!designer.checked) return;
-  $("tabs").hidden = false;
   const showForms = setUpFormsView({
     ports: portsReady,
     projectDir: () => projectDir,
@@ -179,6 +171,30 @@ function setUpViews() {
       }
       if (tab.id === "tab-forms") showForms();
     });
+  }
+}
+
+/**
+ * Lists every feature toggle under "Experimental features", or hides the card
+ * when there is none. Switching one reloads the window so it takes effect everywhere.
+ */
+function setUpFeatureToggles() {
+  $("experimental-card").hidden = FEATURES.length === 0;
+  for (const feature of FEATURES) {
+    const box = document.createElement("input");
+    box.type = "checkbox";
+    box.id = `feature-${feature.name}`;
+    box.checked = isFeatureOn(feature);
+    box.addEventListener("change", () => {
+      setFeature(feature, box.checked);
+      location.reload();
+    });
+    const label = document.createElement("label");
+    label.className = "option";
+    const text = document.createElement("span");
+    text.textContent = t(msg(feature.label));
+    label.append(box, text);
+    $("feature-list").append(label);
   }
 }
 
@@ -200,13 +216,11 @@ $("create-project").addEventListener("click", () =>
     const dir = await chooseFolder(msg("project-dialog-heading-chooseEmptyFolder"));
     if (!dir) return "";
     const template = new Uint8Array(await (await fetch(templateUrl)).arrayBuffer());
-    const designer = isFeatureOn("formDesigner");
-    const definitions = designer ? await (await fetch(definitionsUrl)).text() : undefined;
+    const definitions = await (await fetch(definitionsUrl)).text();
     const file = await createProject((await portsReady).fs, dir, template, definitions);
     projectDir = dir;
     saveSetting("projectDir", dir);
-    const created = designer ? "project-main-text-projectCreatedDesigner" : "project-main-text-projectCreated";
-    return `<p>${html(msg(created, { file, button: msg("build-main-button-buildForms") }))}</p>`;
+    return `<p>${html(msg("project-main-text-projectCreated", { file, button: msg("build-main-button-buildForms") }))}</p>`;
   }),
 );
 
@@ -214,8 +228,7 @@ buildButton.addEventListener("click", () =>
   run($("build-result"), async () => {
     appendLog(t(msg("build-log-text-building")));
     const scanMarks = $<HTMLInputElement>("scan-marks").checked;
-    const useDefinitionsFile = isFeatureOn("formDesigner");
-    return renderBuild(await buildForms(await portsReady, projectDir!, { scanMarks, reporter, useDefinitionsFile }));
+    return renderBuild(await buildForms(await portsReady, projectDir!, { scanMarks, reporter }));
   }),
 );
 
@@ -235,4 +248,5 @@ importButton.addEventListener("click", () =>
 
 applyTexts();
 setUpViews();
+setUpFeatureToggles();
 showProject();

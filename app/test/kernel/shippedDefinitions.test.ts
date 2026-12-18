@@ -6,7 +6,7 @@
  * and the test project's in `app/test/fixtures/`) holds exactly what its
  * `blankettdefinitioner.xlsx` beside it says, has no problems, and so builds
  * the same forms with the same version codes. It also checks that creating a
- * project with the form designer on writes both files.
+ * project writes both files.
  *
  * **When it fails:** a workbook was changed without its `blanketter.json`, or
  * the other way round. Until the workbooks are removed (#150), regenerate the
@@ -47,17 +47,13 @@ describe("shipped blanketter.json files", () => {
 });
 
 describe("createProject", () => {
-  it("writes blanketter.json too when given, and never overwrites", async () => {
+  it("writes both files, and never overwrites either", async () => {
     const fs = new MemoryFileSystem();
     expect(await createProject(fs, "/p", new Uint8Array([1]), "{}\n")).toBe("/p/blanketter.json");
     expect(await fs.readTextFile("/p/blanketter.json")).toBe("{}\n");
     expect(fs.files.has("/p/blankettdefinitioner.xlsx")).toBe(true);
-    await expect(createProject(fs, "/p", new Uint8Array([1]))).rejects.toThrow(UserError);
-
-    const plain = new MemoryFileSystem();
-    expect(await createProject(plain, "/q", new Uint8Array([1]))).toBe("/q/blankettdefinitioner.xlsx");
-    expect(plain.files.has("/q/blanketter.json")).toBe(false);
-    plain.files.set("/r/blanketter.json", new Uint8Array([123]));
-    await expect(createProject(plain, "/r", new Uint8Array([1]))).rejects.toThrow(UserError);
+    await expect(createProject(fs, "/p", new Uint8Array([1]), "{}\n")).rejects.toThrow(UserError);
+    fs.files.set("/r/blanketter.json", new Uint8Array([123]));
+    await expect(createProject(fs, "/r", new Uint8Array([1]), "{}\n")).rejects.toThrow(UserError);
   });
 });

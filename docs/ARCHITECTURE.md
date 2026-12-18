@@ -432,11 +432,10 @@ place in the file, such as `forms/ansokan/rows/6/type`; writing always gives
 the same text for the same definitions. `app/src/kernel/build/convertWorkbook.ts`
 converts a workbook into this model, keeping every cell's meaning.
 
-Which file is read (`readDefinitions` in `kernel/build/buildForms.ts`): with
-the feature `formDesigner` on (the default; off with its toggle in the app or
-`--no-feature formDesigner` on the command line), `blanketter.json` when the project has one, otherwise the
-workbook. With it off, always the workbook. The designer always reads the file
-when there is one, and its first save creates it. Building from a saved file
+Which file is read (`readDefinitions` in `kernel/build/buildForms.ts`):
+`blanketter.json` when the project has one, otherwise the workbook. The
+designer and the build read the same file, and the designer's first save in an
+older project creates it. Building from a saved file
 gives the same version codes as building from the workbook it came from
 (`test/kernel/definitionsSource.test.ts`).
 
@@ -559,13 +558,11 @@ every applicant at once, and a form still looks and reads the same. Types: `app/
   pdf-lib, pdf.js and PKI.js (which uses the browser's Web Crypto). OpenCV and
   zxing (paper forms) and ExcelJS (the workbook) are left out to keep the page small.
 - **Unfinished features hide behind toggles** (CONTRIBUTING.md, section 4).
-  `src/ui/features.ts` keeps the list; each toggle can be ticked under
-  *Experimental features* in the window, is remembered between runs, and
-  starts as its default (`FEATURE_DEFAULTS`). The first is
-  `formDesigner` (ADR 0015, #135), on by default since the designer is
-  complete: tabs appear for the form designer, and the build reads
-  `blanketter.json`. Turning it off brings back the workbook-only app until the
-  toggle is removed (#149).
+  The toggles are listed in `FEATURES` in `src/ui/features.ts` (name, label
+  key, default) and read with `isFeatureOn`; the *Experimental features* card
+  in `index.html` shows a checkbox for each and is hidden while the list is
+  empty. None is open now: the first, `formDesigner` (ADR 0015, #135), was
+  turned on by default and then taken off the list (#149).
 - **The kernel decides, adapters only report.** For example, the signature
   adapter reports facts (intact? covers the whole file?) and the kernel decides
   what is "OK". A new library therefore cannot silently change the rules.
@@ -706,7 +703,7 @@ cancels the older run, to save Actions minutes (issue #78).
 | change the scan marks | `kernel/model/scanMarks.ts`; run `test/kernel/scanMarks.test.ts` and the paper end-to-end test |
 | change the font of the forms | `FORM_FONT_FILES` in `adapters/shared/formFonts.ts` and the three font `?url` imports in `composition/tauri.ts`. Keep one open-licence font that covers Vietnamese. Once the forms are drawn with it (#98), a new font changes every version code. |
 | change the app window | `app/index.html`, `src/ui/main.ts`, `src/ui/style.css` |
-| add a feature toggle | `FEATURES` in `src/ui/features.ts`, a checkbox `feature-<name>` under *Experimental features* in `index.html` and its text; read it with `isFeatureOn("<name>")` |
+| add a feature toggle | an entry in `FEATURES` (`src/ui/features.ts`) with its label text `settings-main-label-<name>` in both locales; read it with `isFeatureOn(feature)` in the window and `featureOn(feature)` in the command line (`--feature <name>`, `--no-feature <name>`). The card appears by itself |
 | change or add a text the user sees | `src/locales/en.json` first, then the same key in `sv.json`; use the key in the code (`msg("...")` or `data-i18n` in `index.html`). Keep the keys in sorted order. `test/locales.test.ts` checks both files. |
 
 ### When something goes wrong
