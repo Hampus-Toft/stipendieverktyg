@@ -90,7 +90,7 @@ gh api repos/{owner}/{repo}/issues/<pr>/assignees -f "assignees[]=<login>"
 
 ## 7. Stacked PRs
 
-Avoid stacking. If a PR must build on another open PR, say so in *Notes for the
-reviewer*, and retarget it to the base branch **before** the PR below it is
-squash-merged: GitHub closes a PR whose base branch is deleted, and it cannot
-be reopened after a force push.
+When a PR must build on another open PR, deliver them as a GitHub stack with
+the `ship-pr-stack` skill. Never base a PR on another PR's branch outside a
+stack: GitHub closes a PR whose base branch is deleted after a merge, and it
+cannot be reopened after a force push.
