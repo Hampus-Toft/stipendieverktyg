@@ -377,8 +377,9 @@ written by `app/src/kernel/build/definitionsFile.ts`. It starts with
 (`text`, `digits`, `choice`, `heading`, ...) and choices are lists of
 `{ key, sv, en }`. Reading rejects unknown properties and wrong values with the
 place in the file, such as `forms/ansokan/rows/6/type`; writing always gives
-the same text for the same definitions. Until the switch (#135) the build still
-reads the workbook.
+the same text for the same definitions. `app/src/kernel/build/convertWorkbook.ts`
+converts a workbook into this model, keeping every cell's meaning. Until the
+switch (#135) the build still reads the workbook.
 
 ### Template index (`mallar/index.json`)
 
