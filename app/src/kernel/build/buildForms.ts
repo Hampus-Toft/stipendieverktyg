@@ -49,7 +49,7 @@ import {
 } from "./layoutEngine";
 import { safeFileName } from "./texts";
 import { msg, type Message } from "../i18n/messages";
-import { validateForm, validateRequirements } from "./validate";
+import { validateDefinitions } from "./validate";
 import { geometryHash } from "./versionHash";
 
 /** One created PDF. */
@@ -117,8 +117,8 @@ export async function loadDefinitions(ports: Pick<BuildPorts, "fs" | "spreadshee
 export async function buildForms(ports: BuildPorts, projectDir: string, opts: BuildOptions = {}): Promise<BuildReport> {
   const defs = await loadDefinitions(ports, projectDir);
   const forms = defs.forms.filter((f) => f.included);
-  const errs = [...forms.flatMap((f) => validateForm(f, defs.scholarships)), ...validateRequirements(defs)];
-  if (errs.length) throw new DefinitionError(msg("build-dialog-error-definitionMistakes", { file: DEFINITIONS_FILE }), errs);
+  const problems = validateDefinitions(defs);
+  if (problems.length) throw new DefinitionError(msg("build-dialog-error-definitionMistakes", { file: DEFINITIONS_FILE }), problems.map((p) => p.message));
 
   const paths = projectPaths(projectDir);
   const outDir = paths.outputDir;

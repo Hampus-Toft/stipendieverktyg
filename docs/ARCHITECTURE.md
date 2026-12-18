@@ -226,6 +226,9 @@ documentation cannot quietly fall behind the code.
    column must be a kind on the *Dokumenttyper* sheet (or, without that sheet,
    a kind in `DOC_TYPES`) or a form id, so a typo cannot silently drop a
    requirement (ADR 0012, rule 4).
+   Each problem is a `DefinitionProblem` that also says which form and row
+   (or scholarship) and which property it belongs to, so the form designer can
+   show it on that row; the build lists their messages.
 3. **Lay out** each form in each language (`layoutEngine.ts`). This is our own code:
    it decides where every label, field and line goes, wraps long texts, starts new
    pages, and draws the footer and the scan marks. The result is plain data

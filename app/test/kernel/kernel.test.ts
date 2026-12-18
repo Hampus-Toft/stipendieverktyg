@@ -488,7 +488,7 @@ describe("definitions", () => {
     ]);
     // the rest is checked once the workbook converts
     const defs = convertWorkbook(sheets(rows.slice(0, 1)));
-    expect(validateForm(defs.forms[0], defs.scholarships).map(translator(CATALOGS.en))).toEqual([
+    expect(validateForm(defs.forms[0], defs.scholarships).map((p) => translator(CATALOGS.en)(p.message))).toEqual([
       "test row 2: the key 'Namn' may only contain a–z, 0–9 and _",
     ]);
   });
@@ -502,17 +502,17 @@ describe("definitions", () => {
     // without a Dokumenttyper sheet, the kinds in code are known
     expect(validateRequirements(convertWorkbook(withRequirement("test; ladok_intyg")))).toEqual([]);
     const typo = withRequirement("ladok_intg");
-    expect(validateRequirements(convertWorkbook(typo)).map(translator(CATALOGS.en))).toEqual([
+    expect(validateRequirements(convertWorkbook(typo)).map((p) => translator(CATALOGS.en)(p.message))).toEqual([
       "Blanketter row 2: kräver names 'ladok_intg', which is neither on the sheet Dokumenttyper nor a form. Check the spelling, or add the kind to Dokumenttyper.",
     ]);
     // with the sheet, only its kinds are known
     const withSheet = withRequirement("medlemskap; ladok_intyg");
     withSheet.push({ name: "Dokumenttyper", rows: [["nyckel", "pdf"], ["medlemskap", "False"]] });
-    expect(validateRequirements(convertWorkbook(withSheet)).map((e) => e.params?.kind)).toEqual(["ladok_intyg"]);
+    expect(validateRequirements(convertWorkbook(withSheet)).map((p) => p.message.params?.kind)).toEqual(["ladok_intyg"]);
     // the Stipendier sheet's kräver is checked too
     const onStip = withRequirement("");
     onStip[2].rows = [["nyckel", "kräver"], ["resa", "personbevis; personbvis"]];
-    expect(validateRequirements(convertWorkbook(onStip)).map(translator(CATALOGS.en))).toEqual([
+    expect(validateRequirements(convertWorkbook(onStip)).map((p) => translator(CATALOGS.en)(p.message))).toEqual([
       "Stipendier row 2: kräver names 'personbvis', which is neither on the sheet Dokumenttyper nor a form. Check the spelling, or add the kind to Dokumenttyper.",
     ]);
   });
