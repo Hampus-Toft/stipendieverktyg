@@ -17,7 +17,7 @@
  * empty English name leaves the scholarship off the English forms.
  *
  * **What you will find here:** {@link FormDefinitions}, {@link FormDefinition},
- * {@link FormRow}, {@link RowType}, {@link ROW_TYPES} and {@link LINE_ROW_TYPES}, {@link RowChoice},
+ * {@link FormRow}, {@link RowType}, {@link ROW_TYPES}, {@link LINE_ROW_TYPES}, {@link ROW_PROPERTIES}, {@link RowChoice},
  * {@link LocalText}, {@link SharedText}, {@link Scholarship} and
  * {@link SCHEMA_VERSION}.
  *
@@ -75,6 +75,70 @@ export const LINE_ROW_TYPES: ReadonlySet<RowType> = new Set<RowType>([
   "checkbox",
   "choice",
 ]);
+
+/** A property of a row that some row types use (every row has a `type`; `note` is allowed on every row). */
+export type RowProperty =
+  | "key"
+  | "text"
+  | "help"
+  | "choices"
+  | "width"
+  | "columnWidths"
+  | "lines"
+  | "columns"
+  | "height"
+  | "maxLength"
+  | "sameLine";
+
+/** The properties a line field (see {@link LINE_ROW_TYPES}) uses. */
+const LINE_FIELD: readonly RowProperty[] = [
+  "key",
+  "text",
+  "help",
+  "sameLine",
+];
+
+/**
+ * Which properties each row type uses; the layout ignores the others. The
+ * form designer shows only these, and drops the others when a row's type changes.
+ */
+export const ROW_PROPERTIES: Readonly<Record<RowType, readonly RowProperty[]>> = {
+  text: [...LINE_FIELD, "width", "maxLength"],
+  digits: [...LINE_FIELD, "maxLength"],
+  date: LINE_FIELD,
+  amount: [...LINE_FIELD, "maxLength"],
+  checkbox: LINE_FIELD,
+  choice: [...LINE_FIELD, "choices"],
+  multiline: [
+    "key",
+    "text",
+    "help",
+    "lines",
+  ],
+  checklist: [
+    "key",
+    "text",
+    "choices",
+    "columns",
+  ],
+  scholarshipList: ["text", "columns"],
+  table: [
+    "key",
+    "text",
+    "choices",
+    "columnWidths",
+    "lines",
+  ],
+  columnHeadings: ["choices", "columnWidths"],
+  heading: ["text"],
+  paragraph: ["text"],
+  boldText: ["text"],
+  smallText: ["text"],
+  space: ["height"],
+  pageBreak: [],
+  signature: [],
+  witnesses: ["text"],
+};
 
 /** A text in both languages. `en` may be empty: the Swedish text is used then. */
 export interface LocalText {
