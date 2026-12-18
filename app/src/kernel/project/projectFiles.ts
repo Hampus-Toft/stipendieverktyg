@@ -36,6 +36,8 @@ import { joinPath } from "../util/path";
 
 /** The workbook that describes every form. */
 export const DEFINITIONS_FILE = "blankettdefinitioner.xlsx";
+/** The file the form designer keeps every form in (ADR 0015); replaces {@link DEFINITIONS_FILE}. */
+export const DEFINITIONS_JSON_FILE = "blanketter.json";
 /** Folder for the finished PDFs to publish. */
 export const OUTPUT_DIR = "blanketter";
 /** Folder for the archive the importer needs. */
