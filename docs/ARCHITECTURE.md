@@ -271,6 +271,17 @@ everything the layout reads. Every change goes into the definitions in
 memory; the view checks the form again at once and redraws the preview 400 ms
 after typing pauses. Changes are not saved yet; *Read again* throws them away.
 
+Buttons above the list add a row of a chosen kind after the chosen row, and
+duplicate, move or remove the chosen row; rows can also be dragged by their
+handle or moved with Alt+Up and Alt+Down. The rules (where a new row goes,
+which properties it starts with, the free field name a copy gets) are kernel
+logic in `kernel/design/rowEdits.ts`. While a row's field name is still the one
+suggested from its label, a new Swedish label suggests a new name
+(`suggestKey`: "Födelsedatum" gives `fodelsedatum`, a taken name gets `_2`).
+*Undo* and *Redo* (Ctrl+Z, Ctrl+Y outside text boxes) use
+`kernel/design/history.ts`, which keeps copies of all the definitions: the
+editor records the state before each change, once per typing burst in one box.
+
 ### Importing applications (`kernel/import/importTerm.ts`)
 
 ```mermaid

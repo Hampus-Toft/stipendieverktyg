@@ -78,7 +78,11 @@
       <section class="card designer">
         <div class="designer-head">
           <h2 data-i18n="design-main-heading-forms"></h2>
-          <button type="button" id="designer-reload" class="secondary" data-i18n="design-main-button-reload"></button>
+          <div class="designer-actions">
+            <button type="button" id="designer-undo" class="secondary" data-i18n="design-main-button-undo" disabled></button>
+            <button type="button" id="designer-redo" class="secondary" data-i18n="design-main-button-redo" disabled></button>
+            <button type="button" id="designer-reload" class="secondary" data-i18n="design-main-button-reload"></button>
+          </div>
         </div>
         <p class="help" id="designer-status"></p>
         <div class="designer-grid">
@@ -86,6 +90,18 @@
           <div class="designer-editor" id="designer-editor" hidden>
             <h3 data-i18n="design-main-heading-rows"></h3>
             <p class="help" id="designer-unsaved" data-i18n="design-main-text-unsaved" hidden></p>
+            <div class="row-tools">
+              <label>
+                <span data-i18n="design-main-label-newRowType"></span>
+                <select id="designer-new-type"></select>
+              </label>
+              <button type="button" id="designer-add-row" class="secondary small" data-i18n="design-main-button-addRow"></button>
+              <button type="button" id="designer-duplicate-row" class="secondary small" data-i18n="design-main-button-duplicateRow"></button>
+              <button type="button" id="designer-move-up" class="secondary small" data-i18n="design-main-button-moveUp"></button>
+              <button type="button" id="designer-move-down" class="secondary small" data-i18n="design-main-button-moveDown"></button>
+              <button type="button" id="designer-remove-row" class="secondary small" data-i18n="design-main-button-removeRow"></button>
+            </div>
+            <p class="help" data-i18n="design-main-text-rowKeys"></p>
             <ol class="designer-rows" id="designer-rows"></ol>
             <div class="designer-row" id="designer-row"></div>
           </div>

@@ -14,9 +14,18 @@
  * problem is about. Changing a row's kind drops the properties the new kind
  * does not use, so the saved form never carries leftovers.
  *
- * **Design:** it changes only the model it is given and calls `changed()`;
- * checking, previewing and saving belong to the view around it. Empty number
- * boxes mean "use the default", so the property is left out of the model.
+ * **Changing the list of rows:** the buttons above the list add a row of the
+ * chosen kind after the chosen row, duplicate, move or remove the chosen row
+ * (the rules are in `kernel/design/rowEdits.ts`). Rows can also be dragged to
+ * another place, or moved with Alt+Up and Alt+Down. While a row's field name is
+ * still the one suggested from its label (or the placeholder `falt`), typing a
+ * new Swedish label suggests a new field name.
+ *
+ * **Design:** it changes only the model it is given. It calls `record()`
+ * before a change, once per typing burst in one box, so the view can undo
+ * it, and `changed()` after; checking, previewing, undo and saving belong to
+ * the view around it. Empty number boxes mean "use the default", so the
+ * property is left out of the model.
  *
  * **What you will find here:** {@link setUpRowEditor}, {@link RowEditor} and
  * {@link RowEditorContext}.
@@ -34,6 +43,14 @@ import {
   type RowType,
 } from "../../kernel/model/formDefinition";
 import type { DefinitionProblem } from "../../kernel/build/validate";
+import {
+  addRow,
+  duplicateRow,
+  moveRow,
+  removeRow,
+  suggestKey,
+  takenKeys,
+} from "../../kernel/design/rowEdits";
 import { msg, type Message } from "../../kernel/i18n/messages";
 
 /** What the editor needs from the view around it. */
@@ -42,6 +59,8 @@ export interface RowEditorContext {
   t: (m: Message | string) => string;
   /** A translated message as HTML (escaped, back-quoted words as code). */
   html: (m: Message | string) => string;
+  /** Called before a change to the form, so it can be undone. */
+  record: () => void;
   /** Called after every change to the form, to check it again and redraw the preview. */
   changed: () => void;
 }
@@ -53,8 +72,9 @@ export interface RowEditor {
    * again, which keeps the chosen row.
    * @param form - The form to edit; the editor changes it in place.
    * @param problems - The form's problems, to show on its rows.
+   * @param row - The row to choose, e.g. after an undo; it is kept within the form's rows.
    */
-  show(form: FormDefinition, problems: DefinitionProblem[]): void;
+  show(form: FormDefinition, problems: DefinitionProblem[], row?: number): void;
   /**
    * Shows new problems after a change, without redrawing the panel the user is typing in.
    * @param problems - The form's problems now.
@@ -62,6 +82,8 @@ export interface RowEditor {
   update(problems: DefinitionProblem[]): void;
   /** Hides the editor, e.g. when no project is chosen. */
   hide(): void;
+  /** The position of the chosen row, counted from 0. */
+  chosenRow(): number;
 }
 
 /** The name of each kind of row in the type menu. */
@@ -173,6 +195,23 @@ export function setUpRowEditor(ctx: RowEditorContext): RowEditor {
   let form: FormDefinition | null = null;
   let problems: DefinitionProblem[] = [];
   let chosen = 0;
+  /** The box being typed in since the last recorded state; `null` after a discrete change. */
+  let typingIn: HTMLElement | null = null;
+  const newType = $<HTMLSelectElement>("designer-new-type");
+  for (const type of ROW_TYPES) newType.append(el("option", { value: type, text: ctx.t(msg(TYPE_NAMES[type])) }));
+
+  /**
+   * Records the state before a change: once per typing burst in one box, every time otherwise.
+   * @param input - The box being typed in, if the change is typing.
+   */
+  function begin(input?: HTMLElement) {
+    if (input && input === typingIn) return;
+    ctx.record();
+    typingIn = input ?? null;
+  }
+  panel.addEventListener("focusout", () => {
+    typingIn = null;
+  });
 
   /** The problems of one row. */
   const rowProblems = (index: number) => problems.filter((p) => p.place.kind === "row" && p.place.row === index);
@@ -195,7 +234,7 @@ export function setUpRowEditor(ctx: RowEditorContext): RowEditor {
         count ? el("span", { class: "row-flag warn", text: ctx.t(msg("design-main-status-problems", { count })) }) : null,
         missesEnglish(row) ? el("span", { class: "row-flag", text: ctx.t(msg("design-main-status-noEnglish")) }) : null,
       );
-      return el("li", {}, button);
+      return el("li", { "draggable": "true", "data-row": String(i) }, el("span", { "class": "drag-handle", "aria-hidden": "true", "text": "⋮⋮" }), button);
     }));
   }
 
@@ -236,7 +275,9 @@ export function setUpRowEditor(ctx: RowEditorContext): RowEditor {
       });
       input.value = row[property]?.[lang] ?? "";
       input.addEventListener("input", () => {
+        begin(input);
         const text = row[property] ?? { sv: "", en: "" };
+        if (property === "text" && lang === "sv") followLabel(row, text.sv, input.value);
         text[lang] = input.value;
         if (text.sv || text.en) row[property] = text;
         else delete row[property];
@@ -245,6 +286,20 @@ export function setUpRowEditor(ctx: RowEditorContext): RowEditor {
       return field(labelKey, input);
     };
     return [make("sv", svKey), make("en", enKey)];
+  }
+
+  /**
+   * Suggests a new field name from a new label, while the field name is still
+   * the one suggested from the old label (or the placeholder `falt`).
+   */
+  function followLabel(row: FormRow, before: string, after: string) {
+    if (!form || !ROW_PROPERTIES[row.type].includes("key")) return;
+    const taken = takenKeys(form, row);
+    const suggested = row.key === undefined || /^falt(_\d+)?$/.test(row.key) || row.key === suggestKey(before, taken);
+    if (!suggested || !after.trim()) return;
+    row.key = suggestKey(after, taken);
+    const keyBox = panel.querySelector<HTMLInputElement>("input[data-property='key']");
+    if (keyBox) keyBox.value = row.key;
   }
 
   /** A box for a whole number; empty leaves the property out. */
@@ -257,6 +312,7 @@ export function setUpRowEditor(ctx: RowEditorContext): RowEditor {
     });
     input.value = row[property] === undefined ? "" : String(row[property]);
     input.addEventListener("input", () => {
+      begin(input);
       const value = input.value.trim() === "" ? undefined : Number(input.value);
       if (value === undefined || Number.isNaN(value)) delete row[property];
       else row[property] = value;
@@ -270,6 +326,7 @@ export function setUpRowEditor(ctx: RowEditorContext): RowEditor {
     const input = el("input", { "type": "text", "inputmode": "decimal", "data-property": "columnWidths" });
     input.value = (row.columnWidths ?? []).join(", ");
     input.addEventListener("input", () => {
+      begin(input);
       const parts = input.value.split(",").map((s) => s.trim()).filter(Boolean);
       const numbers = parts.map(Number);
       if (numbers.some((n) => Number.isNaN(n) || n <= 0)) {
@@ -290,6 +347,7 @@ export function setUpRowEditor(ctx: RowEditorContext): RowEditor {
       const input = el("input", { "type": "text", "aria-label": ctx.t(msg(labelKey)), "data-property": "choices" });
       input.value = choice[part];
       input.addEventListener("input", () => {
+        begin(input);
         choice[part] = input.value;
         edited();
       });
@@ -298,6 +356,7 @@ export function setUpRowEditor(ctx: RowEditorContext): RowEditor {
     const lines = choices.map((choice, i) => {
       const remove = el("button", { type: "button", class: "secondary small", text: ctx.t(msg("design-main-button-removeChoice")) });
       remove.addEventListener("click", () => {
+        begin();
         choices.splice(i, 1);
         if (!choices.length) delete row.choices;
         edited();
@@ -322,6 +381,7 @@ export function setUpRowEditor(ctx: RowEditorContext): RowEditor {
     );
     const add = el("button", { type: "button", class: "secondary small", text: ctx.t(msg("design-main-button-addChoice")) });
     add.addEventListener("click", () => {
+      begin();
       row.choices = [...choices, { key: "", sv: "", en: "" }];
       edited();
       renderPanel();
@@ -348,6 +408,7 @@ export function setUpRowEditor(ctx: RowEditorContext): RowEditor {
         });
         input.value = row.key ?? "";
         input.addEventListener("input", () => {
+          begin(input);
           if (input.value) row.key = input.value;
           else delete row.key;
           edited();
@@ -366,6 +427,7 @@ export function setUpRowEditor(ctx: RowEditorContext): RowEditor {
         const input = el("input", { "type": "checkbox", "data-property": "sameLine" });
         input.checked = !!row.sameLine;
         input.addEventListener("change", () => {
+          begin();
           if (input.checked) row.sameLine = true;
           else delete row.sameLine;
           edited();
@@ -389,6 +451,7 @@ export function setUpRowEditor(ctx: RowEditorContext): RowEditor {
     for (const type of ROW_TYPES) typeSelect.append(el("option", { value: type, text: ctx.t(msg(TYPE_NAMES[type])) }));
     typeSelect.value = row.type;
     typeSelect.addEventListener("change", () => {
+      begin();
       const type = typeSelect.value as RowType;
       const keep = new Set<string>([...KEPT, ...ROW_PROPERTIES[type]]);
       for (const name of Object.keys(row) as (keyof FormRow)[]) if (!keep.has(name)) delete row[name];
@@ -400,6 +463,7 @@ export function setUpRowEditor(ctx: RowEditorContext): RowEditor {
     const note = el("textarea", { "rows": "2", "data-property": "note" });
     note.value = row.note ?? "";
     note.addEventListener("input", () => {
+      begin(note);
       if (note.value) row.note = note.value;
       else delete row.note;
       edited();
@@ -415,22 +479,92 @@ export function setUpRowEditor(ctx: RowEditorContext): RowEditor {
     renderProblems();
   }
 
+  /**
+   * Changes the list of rows and chooses a row afterwards.
+   * @param change - Makes the change and returns the row to choose.
+   */
+  function changeRows(change: (form: FormDefinition) => number) {
+    if (!form) return;
+    begin();
+    chosen = Math.max(0, change(form));
+    edited();
+    renderPanel();
+    updateTools();
+    list.querySelector<HTMLButtonElement>(`button[data-row="${chosen}"]`)?.focus();
+  }
+
+  /** Enables the row buttons that can act on the chosen row. */
+  function updateTools() {
+    const count = form?.rows.length ?? 0;
+    const has = chosen < count;
+    $<HTMLButtonElement>("designer-duplicate-row").disabled = !has;
+    $<HTMLButtonElement>("designer-remove-row").disabled = !has;
+    $<HTMLButtonElement>("designer-move-up").disabled = !has || chosen === 0;
+    $<HTMLButtonElement>("designer-move-down").disabled = !has || chosen >= count - 1;
+  }
+
+  $("designer-add-row").addEventListener("click", () => changeRows((f) => addRow(f, newType.value as RowType, f.rows.length ? chosen : -1)));
+  $("designer-duplicate-row").addEventListener("click", () => changeRows((f) => duplicateRow(f, chosen)));
+  $("designer-remove-row").addEventListener("click", () => changeRows((f) => removeRow(f, chosen)));
+  $("designer-move-up").addEventListener("click", () => changeRows((f) => moveRow(f, chosen, chosen - 1)));
+  $("designer-move-down").addEventListener("click", () => changeRows((f) => moveRow(f, chosen, chosen + 1)));
+
   list.addEventListener("click", (e) => {
     const button = (e.target as HTMLElement).closest<HTMLButtonElement>("button[data-row]");
     if (!button) return;
     chosen = Number(button.dataset.row);
     renderRows();
     renderPanel();
+    updateTools();
+  });
+  list.addEventListener("keydown", (e) => {
+    const button = (e.target as HTMLElement).closest<HTMLButtonElement>("button[data-row]");
+    if (!button || !e.altKey || (e.key !== "ArrowUp" && e.key !== "ArrowDown")) return;
+    e.preventDefault();
+    const from = Number(button.dataset.row);
+    changeRows((f) => moveRow(f, from, from + (e.key === "ArrowUp" ? -1 : 1)));
+  });
+  let dragged = -1;
+  list.addEventListener("dragstart", (e) => {
+    const item = (e.target as HTMLElement).closest<HTMLElement>("li[data-row]");
+    if (!item) return;
+    dragged = Number(item.dataset.row);
+    e.dataTransfer?.setData("text/plain", item.dataset.row!);
+  });
+  /** Marks the row a dragged row would land on. */
+  const markTarget = (item: Element | null) => {
+    for (const li of list.querySelectorAll(".drop-target")) if (li !== item) li.classList.remove("drop-target");
+    item?.classList.add("drop-target");
+  };
+  list.addEventListener("dragover", (e) => {
+    if (dragged < 0) return;
+    e.preventDefault();
+    markTarget((e.target as HTMLElement).closest("li[data-row]"));
+  });
+  list.addEventListener("drop", (e) => {
+    const item = (e.target as HTMLElement).closest<HTMLElement>("li[data-row]");
+    if (dragged < 0 || !item) return;
+    e.preventDefault();
+    const from = dragged;
+    dragged = -1;
+    changeRows((f) => moveRow(f, from, Number(item.dataset.row)));
+  });
+  list.addEventListener("dragend", () => {
+    dragged = -1;
+    markTarget(null);
   });
 
   return {
-    show(next, nextProblems) {
-      if (next !== form) chosen = 0;
+    show(next, nextProblems, row) {
+      if (row !== undefined) chosen = Math.max(0, Math.min(row, next.rows.length - 1));
+      else if (next !== form) chosen = 0;
       form = next;
       problems = nextProblems;
+      typingIn = null;
       box.hidden = false;
       renderRows();
       renderPanel();
+      updateTools();
     },
     update(nextProblems) {
       problems = nextProblems;
@@ -441,5 +575,6 @@ export function setUpRowEditor(ctx: RowEditorContext): RowEditor {
       form = null;
       box.hidden = true;
     },
+    chosenRow: () => chosen,
   };
 }
