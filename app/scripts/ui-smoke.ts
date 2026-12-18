@@ -2,7 +2,8 @@
  * # UI smoke test - Test script
  *
  * **What it does:** runs the *built* app window (`dist/`) in Chrome and clicks
- * through it on real sample data: create a project, build all forms, then
+ * through it on real sample data: create a project, build all forms (and the
+ * applicant self-check page next to them), then
  * import a term that includes a photographed paper form. The Tauri bridge (how
  * the window reaches files) is replaced by a stand-in that uses a temporary folder.
  * Finally it checks that no untranslated key is shown, that switching the
@@ -163,6 +164,10 @@ async function main() {
   if (newIds.length !== 14) fail(`expected 14 new versions in mallar/index.json, got ${newIds.length}`);
   if (Object.keys(oldIndex).some((id) => !(id in index))) fail("building removed an older version from mallar/index.json");
   const tid = newIds.find((id) => id.startsWith("ansokan-sv-"))!;
+  // the self-check page was written next to the forms, recognising the new versions (ADR 0011, #91)
+  const selfCheck = join(project, "blanketter", "sjalvkontroll", "index.html");
+  if (!existsSync(selfCheck)) fail("the self-check page was not written into blanketter/sjalvkontroll/");
+  if (!(await readFile(selfCheck, "utf8")).includes(`"${tid}"`)) fail("the self-check page does not know the newly built form versions");
 
   // 3. add a photographed paper form, then import the term
   const ports = await createNodeImportPorts();

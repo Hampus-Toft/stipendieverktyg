@@ -24,6 +24,7 @@ import type {
   QrCodeReader,
   ReviewWorkbookStore,
   ScanRectifier,
+  SelfCheckPageSource,
   SignatureInspector,
   TextMetrics,
 } from "../../src/kernel/ports";
@@ -512,6 +513,25 @@ export function fileSystemReadContract(name: string, make: (files: FileSeed) => 
       expect(await fs.exists(joinPath(root, "bilagor"))).toBe(true);
       expect(await fs.exists(joinPath(root, "missing.pdf"))).toBe(false);
       await expect(fs.readFile(joinPath(root, "missing.pdf"))).rejects.toThrow();
+    });
+  });
+}
+
+// ---------------------------------------------------------------- SelfCheckPageSource
+export function selfCheckPageSourceContract(name: string, make: (files: FileSeed | null) => Promise<SelfCheckPageSource>) {
+  describe(`SelfCheckPageSource contract: ${name}`, () => {
+    it("hands over every file of the page, with paths written with /", async () => {
+      const seed: FileSeed = {
+        "selfcheck.html": new TextEncoder().encode("<html></html>"),
+        "assets/selfcheck-1.js": new TextEncoder().encode("js"),
+      };
+      const files = await (await make(seed)).files();
+      expect(files?.map((f) => f.path).sort()).toEqual(["assets/selfcheck-1.js", "selfcheck.html"]);
+      expect(new TextDecoder().decode(files!.find((f) => f.path === "selfcheck.html")!.data)).toBe("<html></html>");
+    });
+
+    it("answers null when the program has no page", async () => {
+      expect(await (await make(null)).files()).toBeNull();
     });
   });
 }

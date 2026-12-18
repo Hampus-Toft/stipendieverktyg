@@ -39,6 +39,7 @@ export type { MarkerEncoder } from "./MarkerEncoder";
 export type { ScanRectifier, DetectedMarker, PointPair } from "./ScanRectifier";
 export type { QrCodeReader } from "./QrCodeReader";
 export type { ImageDecoder } from "./ImageDecoder";
+export type { SelfCheckPageSource, PageFile } from "./SelfCheckPageSource";
 export type { Hasher } from "./Hasher";
 export type { Clock } from "./Clock";
 export type { Reporter } from "./Reporter";
@@ -57,6 +58,7 @@ import type { QrCodeReader } from "./QrCodeReader";
 import type { ImageDecoder } from "./ImageDecoder";
 import type { Hasher } from "./Hasher";
 import type { Clock } from "./Clock";
+import type { SelfCheckPageSource } from "./SelfCheckPageSource";
 
 /** Everything the "build forms" use case (`kernel/build/buildForms.ts`) needs. */
 export interface BuildPorts {
@@ -72,6 +74,12 @@ export interface BuildPorts {
   clock: Clock;
   /** Makes the corner markers and QR codes for paper copies. */
   markers: MarkerEncoder;
+  /**
+   * The applicant self-check page to publish next to the forms (ADR 0011).
+   * Optional: without it (unit tests), no page is written. When it is given but
+   * has no page, the build says so.
+   */
+  selfCheckPage?: SelfCheckPageSource;
 }
 
 /** What is needed to read paper copies (scans and photos). */

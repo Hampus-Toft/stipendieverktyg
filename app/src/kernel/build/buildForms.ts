@@ -19,6 +19,8 @@
  *    publish) and in `mallar/` under its version id (the archive).
  * 4. Add the version to `mallar/index.json`. Earlier versions are kept, so
  *    forms already handed out can still be read.
+ * 5. Write the applicant self-check page into `blanketter/sjalvkontroll/`, with
+ *    that index embedded, so it recognises every version (`selfCheckPage.ts`).
  *
  * **What you will find here:** {@link buildForms}, {@link layOutForm}, {@link loadDefinitions},
  * {@link saveDefinitions},
@@ -27,6 +29,7 @@
  * @packageDocumentation
  */
 import type { BuildPorts, MarkerEncoder, Reporter } from "../ports";
+import { writeSelfCheckPage } from "./selfCheckPage";
 import { DefinitionError, FileBusyError } from "../model/errors";
 import { MARKER_DICTIONARY, markerCorners } from "../model/scanMarks";
 import {
@@ -76,6 +79,8 @@ export interface BuildReport {
   built: BuiltForm[];
   /** Non-fatal notes for the user, e.g. missing English texts. */
   warnings: Message[];
+  /** The folder the applicant self-check page was written to, or `null` if this program has no page (ADR 0011). */
+  selfCheckPage: string | null;
 }
 
 /** Build settings. */
@@ -228,8 +233,11 @@ export async function buildForms(ports: BuildPorts, projectDir: string, opts: Bu
     }
   }
   await writeTemplateIndex(ports.fs, projectDir, index);
+  const selfCheckPage = await writeSelfCheckPage(ports.fs, ports.selfCheckPage, outDir, index);
+  if (selfCheckPage) opts.reporter?.info(msg("build-log-text-selfCheckPageWritten", { folder: selfCheckPage }));
+  else if (ports.selfCheckPage) warnings.push(msg("build-log-warning-selfCheckPageMissing"));
   for (const w of warnings) opts.reporter?.warn(w);
-  return { built, warnings };
+  return { built, warnings, selfCheckPage };
 }
 
 /**

@@ -28,6 +28,8 @@ import { loadOpenCvWithRequire } from "../../src/adapters/opencv/nodeLoader";
 import { ZxingQrReader } from "../../src/adapters/zxing/ZxingQrReader";
 import { NodeImageDecoder } from "../../src/adapters/node/NodeImageDecoder";
 import { NodeFileSystem } from "../../src/adapters/node/NodeFileSystem";
+import { NodeSelfCheckPage } from "../../src/adapters/node/NodeSelfCheckPage";
+import { FetchedSelfCheckPage } from "../../src/adapters/browser/FetchedSelfCheckPage";
 import { BrowserFileListFileSystem, ROOT } from "../../src/adapters/browser/BrowserFileListFileSystem";
 import {
   fileSystemReadContract,
@@ -39,6 +41,7 @@ import {
   qrContract,
   reviewWorkbookStoreContract,
   scanRectifierContract,
+  selfCheckPageSourceContract,
   signatureInspectorContract,
   textMetricsContract,
 } from "../contracts/contracts";
@@ -95,3 +98,8 @@ scanRectifierContract("OpenCV.js", () => new OpenCvScanRectifier(loadOpenCvWithR
 imageDecoderContract("@napi-rs/canvas", () => new NodeImageDecoder(), encodePng);
 fileSystemReadContract("Node fs", nodeFolder);
 fileSystemReadContract("browser FileList", droppedFiles);
+selfCheckPageSourceContract("Node fs", async (files) => new NodeSelfCheckPage(files ? (await nodeFolder(files)).root : join(tmpdir(), "no-such-page")));
+selfCheckPageSourceContract("bundled in the app (fetch)", async (files) => new FetchedSelfCheckPage(
+  Object.fromEntries(Object.keys(files ?? {}).map((path) => [path, `app://${path}`])),
+  async (url) => files![url.slice("app://".length)],
+));

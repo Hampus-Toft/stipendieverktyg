@@ -35,6 +35,14 @@ Paper copies can be scanned or photographed and are read too.
    välj terminsmappen. Resultatet blir `HT26/ansokningar.xlsx`. Det ni skriver i
    Excel (beslut, kommentarer) finns kvar när ni läser in igen.
 
+**Självkontrollsida för sökande:** **Bygg blanketter** skriver också mappen
+`blanketter/sjalvkontroll`. Lägg ut hela mappen på hemsidan, bredvid blanketterna,
+och länka till den (`.../sjalvkontroll/`). Där kan sökande släppa sina filer och se
+vad som saknas innan de skickar ansökan. Filerna lämnar aldrig deras dator. Sidan
+måste ligga på en webbserver; den fungerar inte om man öppnar filen direkt från
+disken. Bygg om och lägg ut mappen igen varje gång blanketterna ändras, så att sidan
+känner igen de nya versionerna.
+
 **Pappersblanketter:** blanketterna har små markeringar i hörnen och en QR-kod
 överst. En skannad eller fotograferad blankett kan läggas i sökandens mapp som
 PDF eller JPEG; kryssrutorna läses då automatiskt och textfälten listas för

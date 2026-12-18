@@ -14,6 +14,7 @@
  * <project>/
  *   blanketter.json             the nation's description of every form (ADR 0015)
  *   blanketter/                 finished PDFs to publish on the website
+ *     sjalvkontroll/            the applicant self-check page, published with them
  *   mallar/                     archive the importer needs - do not delete
  *     index.json                where every field of every version sits
  *     ansokan-sv-848631.pdf     a copy of each version ever built
@@ -38,6 +39,8 @@ import { joinPath } from "../util/path";
 export const DEFINITIONS_FILE = "blanketter.json";
 /** Folder for the finished PDFs to publish. */
 export const OUTPUT_DIR = "blanketter";
+/** Folder inside {@link OUTPUT_DIR} for the applicant self-check page (ADR 0011). */
+export const SELFCHECK_DIR = "sjalvkontroll";
 /** Folder for the archive the importer needs. */
 export const TEMPLATE_DIR = "mallar";
 /** The template index inside {@link TEMPLATE_DIR}. */
