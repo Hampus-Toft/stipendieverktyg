@@ -86,6 +86,7 @@ first in English in `app/src/locales/en.json` and translated in
 
 If you use [Claude Code](https://docs.claude.com/en/docs/claude-code/overview), the
 project skills in `.claude/skills/` follow these steps for you: `open-pull-request`,
+`ship-pr-stack`, `add-ui-text`, `make-test-applications`, `commit-on-local-checkout`,
 `write-adr`, `write-proposal-report` and `plan-adr-rollout`. They point to this file
 and the ADRs instead of copying them, so when a rule changes, change it here and
 check the skill that uses it in the same PR.
