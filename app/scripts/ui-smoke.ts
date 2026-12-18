@@ -6,8 +6,8 @@
  * import a term that includes a photographed paper form. The Tauri bridge (how
  * the window reaches files) is replaced by a stand-in that uses a temporary folder.
  * Finally it checks that no untranslated key is shown, that switching the
- * language to English works, and that the experimental form designer's tab
- * appears only when its feature toggle is switched on, lists the forms,
+ * language to English works, and that the form designer's tab (on by default)
+ * goes away when its feature toggle is switched off, lists the forms,
  * previews them, redraws the preview when a row is changed, and adds,
  * duplicates, moves and removes rows with undo and redo, and edits a form's
  * settings and the scholarship and shared-text lists, saves them to
@@ -139,14 +139,15 @@ async function main() {
 
   await page.goto(`http://127.0.0.1:${port}/`);
 
-  // 0. with every feature toggle off (the default), there are no tabs and only the main view
-  if (await page.locator("#tabs").isVisible()) fail("tabs shown although the form designer is off");
-  if (await page.locator("#forms-view").isVisible()) fail("forms view shown although the form designer is off");
+  // 0. the form designer is on by default: the tabs are shown, with the main view first
+  if (!(await page.locator("#tabs").isVisible())) fail("tabs missing although the form designer is on by default");
+  if (await page.locator("#forms-view").isVisible()) fail("forms view shown before the Forms tab was chosen");
 
   // 1. create a project from the bundled template
   dialogAnswers.push(project);
   await page.click("#create-project");
   await waitFor("#build-result p code", "#build-result", 30_000);
+  if (!(await readFile(join(project, "blanketter.json"), "utf8").catch(() => "")).includes("schemaVersion")) fail("creating a project did not write blanketter.json");
 
   // 2. build the forms. The sample applications were filled in on older versions
   // of the forms, so the project starts with those versions' mallar/index.json entries.
@@ -190,7 +191,10 @@ async function main() {
   const heading = await page.locator("#build-card h2").innerText();
   if (!heading.includes("Build forms")) fail(`language switch did not apply: ${heading}`);
 
-  // 5. switching the form designer on shows the tabs; the Forms tab swaps the views
+  // 5. switching the form designer off hides the tabs, on again shows them; the Forms tab swaps the views
+  await page.click("#experimental-card summary");
+  await Promise.all([page.waitForEvent("load"), page.click("#feature-formDesigner")]);
+  if (await page.locator("#tabs").isVisible()) fail("tabs shown after switching the form designer off");
   await page.click("#experimental-card summary");
   await Promise.all([page.waitForEvent("load"), page.click("#feature-formDesigner")]);
   if (!(await page.locator("#tabs").isVisible())) fail("tabs missing after switching the form designer on");

@@ -13,9 +13,9 @@
  * npm run cli -- import <term-folder> --templates <project-folder>
  * ```
  * Add `--lang en` at the end for English output (Swedish is the default).
- * Add `--feature formDesigner` to switch on the experimental form designer's
- * behaviour, as its toggle does in the app: `build` then reads the project's
- * `blanketter.json` when it has one (ADR 0015).
+ * The form designer's behaviour is on, as in the app: `build` reads the
+ * project's `blanketter.json` when it has one, and `create` writes one (ADR
+ * 0015). Add `--no-feature formDesigner` to switch it off, as its toggle does in the app.
  *
  * @packageDocumentation
  */
@@ -40,8 +40,10 @@ const language = process.argv.includes("--lang") && isLanguage(langArg) ? langAr
 /** Translates messages into that language. */
 const t = translator(CATALOGS[language]);
 
-/** Experimental features switched on with `--feature <name>` (may be repeated). */
-const features = new Set(process.argv.flatMap((arg, i) => (process.argv[i - 1] === "--feature" ? [arg] : [])));
+/** Features switched on with `--feature <name>` or off with `--no-feature <name>` (each may be repeated). */
+const named = (flag: string) => process.argv.flatMap((arg, i) => (process.argv[i - 1] === flag ? [arg] : []));
+/** The features that are on: the form designer unless switched off, and any switched on. */
+const features = new Set([...named("--feature"), "formDesigner"].filter((f) => !named("--no-feature").includes(f)));
 
 /** Prints progress to the terminal. */
 const reporter: Reporter = {
@@ -82,7 +84,7 @@ async function main() {
     console.log("\n" + t(msg("import-cli-text-done", { path: res.workbookPath })));
   } else {
     console.log("Usage: cli create <folder> | cli convert <project-folder> | cli build <project-folder> [--no-scan-marks] | cli import <term-folder> --templates <project-folder>"
-      + "  (add --lang en for English, --feature formDesigner for the form designer's file)");
+      + "  (add --lang en for English, --no-feature formDesigner to use only the workbook)");
     process.exit(2);
   }
 }

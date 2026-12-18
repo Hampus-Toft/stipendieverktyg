@@ -322,7 +322,7 @@
   "selfcheck-page-warning-witnessNameMissing": "Fyll i namnet på vittne {n}. Se riktlinjerna och exempelansökan. Om du tror att detta är fel får du kontakta stipendiekommittén.",
   "selfcheck-page-warning-witnessNotSigned": "Sidan hittade ingen signatur från vittne {n} ({name}). Skicka blanketten till hen via eduSign och kontrollera att namnet på blanketten är stavat som i signaturen. Se riktlinjerna och exempelansökan.",
   "settings-main-heading-experimental": "Experimentella funktioner",
-  "settings-main-label-formDesigner": "Blankettredigerare: ändra blanketterna i programmet i stället för i Excel (inte klar)",
+  "settings-main-label-formDesigner": "Blankettredigerare: ändra blanketterna i programmet (stäng av för att bara använda blankettdefinitioner.xlsx, som förut)",
   "settings-main-label-language": "Språk",
   "settings-main-option-english": "English",
   "settings-main-option-swedish": "Svenska",
