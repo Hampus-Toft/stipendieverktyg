@@ -20,8 +20,8 @@
  * in words, so the build's error list and the command line can print it as is.
  *
  * **What you will find here:** {@link DefinitionProblem}, {@link ProblemPlace},
- * {@link validateDefinitions}, {@link validateForm}, {@link validateScholarships}
- * and {@link validateRequirements}.
+ * {@link validateDefinitions}, {@link validateForm}, {@link validateScholarships},
+ * {@link validateListKeys} and {@link validateRequirements}.
  *
  * @packageDocumentation
  */
@@ -41,7 +41,9 @@ import { rowRef } from "./texts";
 export type ProblemPlace =
   | { kind: "form"; formId: string }
   | { kind: "row"; formId: string; row: number }
-  | { kind: "scholarship"; index: number };
+  | { kind: "scholarship"; index: number }
+  | { kind: "sharedText"; index: number }
+  | { kind: "documentKind"; index: number };
 
 /** One mistake in the definitions. */
 export interface DefinitionProblem {
@@ -86,6 +88,8 @@ export function validateDefinitions(defs: FormDefinitions): DefinitionProblem[] 
   return [
     ...defs.forms.filter((f) => f.included).flatMap((f) => validateForm(f, defs.scholarships)),
     ...validateScholarships(defs.scholarships),
+    ...validateListKeys("sharedText", defs.sharedTexts),
+    ...validateListKeys("documentKind", defs.documentKinds),
     ...validateRequirements(defs),
   ];
 }
@@ -157,9 +161,45 @@ export function validateForm(form: FormDefinition, scholarships: Scholarship[]):
  * @returns One problem per key that is not lower-case a-z, digits and `_`.
  */
 export function validateScholarships(scholarships: Scholarship[]): DefinitionProblem[] {
-  return scholarships.flatMap((s, index) => KEY_RE.test(s.key)
-    ? []
-    : [{ place: { kind: "scholarship", index }, property: "key", message: msg("build-dialog-error-invalidKey", { where: scholarshipPlace(s, index), key: s.key }) }]);
+  return keyProblems(scholarships, (index) => ({ kind: "scholarship", index }), (index) => scholarshipPlace(scholarships[index], index));
+}
+
+/** The sheet each list was read from, for messages until the workbook is gone (#150). */
+const LIST_SHEETS = {
+  sharedText: "Gemensamt",
+  documentKind: "Dokumenttyper",
+} as const;
+
+/**
+ * Checks the keys of the shared texts or the document kinds: forms name them
+ * as `{key}` and in `requires`, so each must be well formed and used once.
+ * @param kind - Which list it is.
+ * @param items - The list.
+ * @returns One problem per key that is not lower-case a-z, digits and `_`, or is used twice.
+ */
+export function validateListKeys(kind: keyof typeof LIST_SHEETS, items: readonly { key: string }[]): DefinitionProblem[] {
+  return keyProblems(items, (index) => ({ kind, index }), (index) => rowRef(LIST_SHEETS[kind], index + 1));
+}
+
+/**
+ * The key problems of a list: malformed keys and keys used twice.
+ * @param items - The list.
+ * @param place - Where item `index` is.
+ * @param where - Item `index`'s place in words.
+ */
+function keyProblems(
+  items: readonly { key: string }[],
+  place: (index: number) => ProblemPlace,
+  where: (index: number) => ParamValue,
+): DefinitionProblem[] {
+  const seen = new Set<string>();
+  return items.flatMap((item, index) => {
+    const message = !KEY_RE.test(item.key)
+      ? msg("build-dialog-error-invalidKey", { where: where(index), key: item.key })
+      : seen.has(item.key) ? msg("build-dialog-error-keyUsedTwiceInList", { where: where(index), key: item.key }) : null;
+    seen.add(item.key);
+    return message ? [{ place: place(index), property: "key", message }] : [];
+  });
 }
 
 /**

@@ -117,3 +117,50 @@ describe("definition problems", () => {
     expect(validateDefinitions(defs)).toEqual([]);
   });
 });
+
+describe("list keys", () => {
+  it("ties malformed and repeated keys of every list to the item", () => {
+    const defs = defsWith([], [
+      "abc",
+      "abc",
+    ]);
+    defs.forms[0].requires = [];
+    defs.sharedTexts = [
+      { key: "nation", sv: "GH", en: "" },
+      { key: "Nation", sv: "GH", en: "" },
+    ];
+    defs.documentKinds = [
+      {
+        key: "ladok_intyg",
+        sv: "Ladok",
+        en: "",
+        keywords: [],
+        pdf: true,
+      },
+      {
+        key: "ladok_intyg",
+        sv: "Ladok",
+        en: "",
+        keywords: [],
+        pdf: true,
+      },
+    ];
+    expect(validateDefinitions(defs).map(show)).toEqual([
+      {
+        place: { kind: "scholarship", index: 1 },
+        property: "key",
+        text: "Stipendier row 2: the key 'abc' is already used earlier in this list",
+      },
+      {
+        place: { kind: "sharedText", index: 1 },
+        property: "key",
+        text: "Gemensamt row 2: the key 'Nation' may only contain a–z, 0–9 and _",
+      },
+      {
+        place: { kind: "documentKind", index: 1 },
+        property: "key",
+        text: "Dokumenttyper row 2: the key 'ladok_intyg' is already used earlier in this list",
+      },
+    ]);
+  });
+});

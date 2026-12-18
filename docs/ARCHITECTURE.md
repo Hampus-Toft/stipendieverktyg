@@ -282,6 +282,17 @@ suggested from its label, a new Swedish label suggests a new name
 `kernel/design/history.ts`, which keeps copies of all the definitions: the
 editor records the state before each change, once per typing burst in one box.
 
+A form's own settings (built or not, titles, file names, witnesses,
+certifiers, what must be sent with it, label width) are in a *Form settings*
+panel above the rows (`src/ui/designer/formSettings.ts`); its id is shown but
+not editable, because requirements and built forms name it. Below the forms,
+*Shared texts*, *Scholarships* and *Document kinds* open the list editor
+(`src/ui/designer/listEditor.ts`), one card per item. Both describe their
+boxes with `Field` (`src/ui/designer/fields.ts`), so every panel has the same
+labels, "empty means default" rule, problem marking and undo recording. The
+keys of the three lists are checked like row keys: well formed and used once
+(`validateScholarships`, `validateListKeys`).
+
 ### Importing applications (`kernel/import/importTerm.ts`)
 
 ```mermaid

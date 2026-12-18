@@ -14,6 +14,11 @@
  * **Changes are not saved yet:** edits change the forms in memory only;
  * *Read again* throws them away. Saving to `blanketter.json` comes with #146.
  *
+ * **Lists:** below the forms, *Shared texts*, *Scholarships* and *Document
+ * kinds* open the {@link setUpListEditor | list editor} in place of the rows;
+ * the preview keeps showing the last chosen form, so a changed shared text or
+ * scholarship shows there.
+ *
  * **Undo:** the view keeps an {@link UndoHistory} of all the definitions.
  * *Undo* and *Redo* (or Ctrl+Z and Ctrl+Y, outside text boxes, which keep
  * their own undo) step through it, also across forms.
@@ -31,13 +36,26 @@
 import type { AllPorts, GrayImage } from "../../kernel/ports";
 import { loadDefinitions } from "../../kernel/build/buildForms";
 import { previewForm } from "../../kernel/build/previewForm";
-import { validateForm } from "../../kernel/build/validate";
+import {
+  validateForm,
+  validateListKeys,
+  validateRequirements,
+  validateScholarships,
+  type DefinitionProblem,
+} from "../../kernel/build/validate";
 import type { Lang } from "../../kernel/build/layoutEngine";
-import type { FormDefinitions } from "../../kernel/model/formDefinition";
+import type { FormDefinition, FormDefinitions } from "../../kernel/model/formDefinition";
 import { UserError } from "../../kernel/model/errors";
 import { msg, type Message } from "../../kernel/i18n/messages";
 import { escapeHtml } from "../html";
 import { setUpRowEditor } from "./rowEditor";
+import { setUpFormSettings } from "./formSettings";
+import {
+  DOCUMENT_KINDS,
+  SCHOLARSHIPS,
+  SHARED_TEXTS,
+  setUpListEditor,
+} from "./listEditor";
 import { UndoHistory } from "../../kernel/design/history";
 
 /** What the view needs from the window around it. */
@@ -57,6 +75,16 @@ export interface FormsViewContext {
 /** How long the preview waits after a change before it is drawn again, in milliseconds. */
 export const PREVIEW_DELAY_MS = 400;
 
+/** The lists the designer edits besides the forms, as named in {@link FormDefinitions}. */
+type ListName = "sharedTexts" | "scholarships" | "documentKinds";
+
+/** The translation key of each list's button. */
+const LIST_BUTTONS: Readonly<Record<ListName, string>> = {
+  sharedTexts: "design-main-button-sharedTexts",
+  scholarships: "design-main-button-scholarships",
+  documentKinds: "design-main-button-documentKinds",
+};
+
 /** Shorthand for `document.getElementById`. */
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -73,6 +101,9 @@ export function setUpFormsView(ctx: FormsViewContext): () => void {
   const reload = $<HTMLButtonElement>("designer-reload");
   let defs: FormDefinitions | null = null;
   let chosen: string | null = null;
+  /** What the middle column shows: the chosen form, or one of the lists. */
+  let section: "form" | ListName = "form";
+  const lists = $<HTMLUListElement>("designer-lists");
   let lang: Lang = ctx.language;
   /** Counts previews, so an older, slower one never replaces a newer one. */
   let previewRun = 0;
@@ -82,14 +113,58 @@ export function setUpFormsView(ctx: FormsViewContext): () => void {
   const history = new UndoHistory<FormDefinitions>();
   const undoButton = $<HTMLButtonElement>("designer-undo");
   const redoButton = $<HTMLButtonElement>("designer-redo");
-  const editor = setUpRowEditor({
+  const hooks = {
     t: ctx.t,
     html: ctx.html,
     record: () => {
       if (defs) history.record(defs);
     },
     changed,
-  });
+  };
+  const editor = setUpRowEditor(hooks);
+  const settings = setUpFormSettings(hooks);
+  const listEditor = setUpListEditor(hooks);
+
+  /**
+   * All problems of a form: its rows, its settings and its requirements.
+   * @param form - The form.
+   */
+  const formProblems = (form: FormDefinition): DefinitionProblem[] => [
+    ...validateForm(form, defs!.scholarships),
+    ...validateRequirements(defs!).filter((p) => p.place.kind === "form" && p.place.formId === form.id),
+  ];
+
+  /**
+   * The problems of one of the lists.
+   * @param name - The list.
+   */
+  function listProblems(name: ListName): DefinitionProblem[] {
+    if (name === "scholarships") {
+      return [...validateScholarships(defs!.scholarships), ...validateRequirements(defs!).filter((p) => p.place.kind === "scholarship")];
+    }
+    return validateListKeys(name === "sharedTexts" ? "sharedText" : "documentKind", defs![name]);
+  }
+
+  /**
+   * Shows the chosen form's rows and settings, or the chosen list, in the middle column.
+   * @param row - The row to choose, e.g. after an undo.
+   */
+  function showSection(row?: number) {
+    const form = chosenForm();
+    if (!defs) return;
+    if (section === "form" && form) {
+      listEditor.hide();
+      const problems = formProblems(form);
+      editor.show(form, problems, row);
+      settings.show(form, problems.filter((p) => p.place.kind === "form"));
+    } else if (section !== "form") {
+      editor.hide();
+      const problems = listProblems(section);
+      if (section === "sharedTexts") listEditor.show(SHARED_TEXTS, defs.sharedTexts, problems);
+      else if (section === "scholarships") listEditor.show(SCHOLARSHIPS, defs.scholarships, problems);
+      else listEditor.show(DOCUMENT_KINDS, defs.documentKinds, problems);
+    }
+  }
 
   /** The chosen form, if any. */
   const chosenForm = () => defs?.forms.find((f) => f.id === chosen);
@@ -101,6 +176,8 @@ export function setUpFormsView(ctx: FormsViewContext): () => void {
     $("designer-preview").hidden = true;
     $("designer-unsaved").hidden = true;
     editor.hide();
+    listEditor.hide();
+    lists.innerHTML = "";
     history.clear();
     updateUndo();
     const dir = ctx.projectDir();
@@ -126,25 +203,45 @@ export function setUpFormsView(ctx: FormsViewContext): () => void {
     if (!defs) return;
     list.innerHTML = "";
     for (const form of defs.forms) {
-      const problems = validateForm(form, defs.scholarships).length;
+      const problems = formProblems(form).length;
       const state = !form.included
         ? msg("design-main-status-leftOut")
         : problems ? msg("design-main-status-problems", { count: problems }) : msg("design-main-status-ready");
       const item = document.createElement("li");
-      item.innerHTML = `<button type="button" data-form="${escapeHtml(form.id)}" aria-pressed="${form.id === chosen}">`
+      item.innerHTML = `<button type="button" data-form="${escapeHtml(form.id)}" aria-pressed="${section === "form" && form.id === chosen}">`
         + `<span class="form-title">${escapeHtml(form.title.sv || form.id)}</span>`
         + `<span class="form-state ${problems ? "warn" : ""}">${ctx.html(state)}</span></button>`;
       list.append(item);
+    }
+    lists.innerHTML = "";
+    for (const name of Object.keys(LIST_BUTTONS) as ListName[]) {
+      const problems = listProblems(name).length;
+      const state = problems ? msg("design-main-status-problems", { count: problems }) : msg("design-main-status-items", { count: defs[name].length });
+      const item = document.createElement("li");
+      item.innerHTML = `<button type="button" data-list="${name}" aria-pressed="${section === name}">`
+        + `<span class="form-title">${ctx.html(msg(LIST_BUTTONS[name]))}</span>`
+        + `<span class="form-state ${problems ? "warn" : ""}">${ctx.html(state)}</span></button>`;
+      lists.append(item);
     }
   }
 
   /** Marks a form as chosen, opens its rows and previews it. */
   function choose(formId: string) {
     chosen = formId;
-    for (const b of list.querySelectorAll<HTMLButtonElement>("button")) b.setAttribute("aria-pressed", String(b.dataset.form === formId));
-    const form = chosenForm();
-    if (defs && form) editor.show(form, validateForm(form, defs.scholarships));
+    section = "form";
+    renderForms();
+    showSection();
     void preview();
+  }
+
+  /**
+   * Opens one of the lists in the middle column; the preview stays.
+   * @param name - The list.
+   */
+  function chooseList(name: ListName) {
+    section = name;
+    renderForms();
+    showSection();
   }
 
   /** Enables *Undo* and *Redo* when there is something to undo or redo. */
@@ -163,16 +260,20 @@ export function setUpFormsView(ctx: FormsViewContext): () => void {
     if (!state) return;
     defs = state;
     if (!chosenForm()) chosen = defs.forms[0]?.id ?? null;
-    const form = chosenForm();
-    if (form) editor.show(form, validateForm(form, defs.scholarships), editor.chosenRow());
+    showSection(editor.chosenRow());
     afterChange();
   }
 
   /** The chosen form was changed: check it again, update the lists and redraw the preview once typing pauses. */
   function changed() {
     const form = chosenForm();
-    if (!defs || !form) return;
-    editor.update(validateForm(form, defs.scholarships));
+    if (!defs) return;
+    if (section !== "form") listEditor.update(listProblems(section));
+    else if (form) {
+      const problems = formProblems(form);
+      editor.update(problems);
+      settings.update(problems.filter((p) => p.place.kind === "form"));
+    }
     afterChange();
   }
 
@@ -215,6 +316,10 @@ export function setUpFormsView(ctx: FormsViewContext): () => void {
   list.addEventListener("click", (e) => {
     const button = (e.target as HTMLElement).closest<HTMLButtonElement>("button[data-form]");
     if (button) choose(button.dataset.form!);
+  });
+  lists.addEventListener("click", (e) => {
+    const button = (e.target as HTMLElement).closest<HTMLButtonElement>("button[data-list]");
+    if (button) chooseList(button.dataset.list as ListName);
   });
   languageSelect.addEventListener("change", () => {
     lang = languageSelect.value as Lang;

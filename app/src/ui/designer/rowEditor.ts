@@ -52,6 +52,8 @@ import {
   takenKeys,
 } from "../../kernel/design/rowEdits";
 import { msg, type Message } from "../../kernel/i18n/messages";
+import { el } from "../html";
+import { markProblems, undoRecorder } from "./fields";
 
 /** What the editor needs from the view around it. */
 export interface RowEditorContext {
@@ -155,26 +157,6 @@ const KEPT: readonly (keyof FormRow)[] = [
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
 /**
- * Makes an element.
- * @param tag - The element's tag.
- * @param attrs - Attributes to set; `text` sets the text content.
- * @param children - Elements to put inside it.
- */
-function el<K extends keyof HTMLElementTagNameMap>(
-  tag: K,
-  attrs: Record<string, string> = {},
-  ...children: (Node | null)[]
-): HTMLElementTagNameMap[K] {
-  const e = document.createElement(tag);
-  for (const [name, value] of Object.entries(attrs)) {
-    if (name === "text") e.textContent = value;
-    else e.setAttribute(name, value);
-  }
-  for (const child of children) if (child) e.append(child);
-  return e;
-}
-
-/**
  * Whether a row has a Swedish text whose English text is missing.
  * @param row - The row.
  */
@@ -195,23 +177,11 @@ export function setUpRowEditor(ctx: RowEditorContext): RowEditor {
   let form: FormDefinition | null = null;
   let problems: DefinitionProblem[] = [];
   let chosen = 0;
-  /** The box being typed in since the last recorded state; `null` after a discrete change. */
-  let typingIn: HTMLElement | null = null;
   const newType = $<HTMLSelectElement>("designer-new-type");
   for (const type of ROW_TYPES) newType.append(el("option", { value: type, text: ctx.t(msg(TYPE_NAMES[type])) }));
 
-  /**
-   * Records the state before a change: once per typing burst in one box, every time otherwise.
-   * @param input - The box being typed in, if the change is typing.
-   */
-  function begin(input?: HTMLElement) {
-    if (input && input === typingIn) return;
-    ctx.record();
-    typingIn = input ?? null;
-  }
-  panel.addEventListener("focusout", () => {
-    typingIn = null;
-  });
+  const recorder = undoRecorder(box, ctx.record);
+  const begin = recorder.begin;
 
   /** The problems of one row. */
   const rowProblems = (index: number) => problems.filter((p) => p.place.kind === "row" && p.place.row === index);
@@ -243,11 +213,7 @@ export function setUpRowEditor(ctx: RowEditorContext): RowEditor {
     const own = rowProblems(chosen);
     const target = $("designer-row-problems");
     target.innerHTML = own.length ? `<ul>${own.map((p) => `<li>${ctx.html(p.message)}</li>`).join("")}</ul>` : "";
-    const wrong = new Set(own.map((p) => p.property));
-    for (const input of panel.querySelectorAll<HTMLElement>("[data-property]")) {
-      if (wrong.has(input.dataset.property)) input.setAttribute("aria-invalid", "true");
-      else input.removeAttribute("aria-invalid");
-    }
+    markProblems(panel, own);
   }
 
   /** Something in the row changed: show it in the list and let the view check and redraw. */
@@ -560,7 +526,7 @@ export function setUpRowEditor(ctx: RowEditorContext): RowEditor {
       else if (next !== form) chosen = 0;
       form = next;
       problems = nextProblems;
-      typingIn = null;
+      recorder.reset();
       box.hidden = false;
       renderRows();
       renderPanel();
