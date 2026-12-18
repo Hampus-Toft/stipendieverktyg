@@ -3,7 +3,7 @@ import PDFDocument from "pdfkit";
 import { createWriteStream } from "node:fs";
 import { ArucoQrMarkerEncoder } from "../../src/adapters/aruco-qrcode/ArucoQrMarkerEncoder";
 import { loadNodeFormFonts } from "../../src/composition/node";
-import { CELL_H, CELL_W, CORNERS, INSET, MM, TO_TICK, VARIANTS, markerBox, markerId, qrBox, qrText, tickBoxes } from "./variants";
+import { CELL_H, CELL_W, CORNERS, INSET, MM, SHEETS, TO_TICK, VARIANTS, markerBox, markerId, qrBox, qrText, tickBoxes } from "./variants";
 const enc = new ArucoQrMarkerEncoder();
 const fonts = await loadNodeFormFonts();
 const doc = new PDFDocument({ size: "A4", margin: 0, autoFirstPage: false, info: { Title: "Scan mark test sheets" } });
@@ -27,7 +27,22 @@ function modules(m: boolean[][], ox: number, oyTop: number, size: number, ink: n
   });
   doc.fill();
 }
-for (let sheet = 0; sheet < 2; sheet++) {
+/** A made-up seal (no real logo): rings, rays, a star and lettering, 80 mm across, centred near the cell's outer page corner so about half of it leaves the paper. */
+function seal(ox: number, oy: number, q: number, ink: number) {
+  const r = 40 * MM;
+  const cx = ox + (q % 2 ? CELL_W - 12 * MM : 12 * MM), cy = oy + (q < 2 ? 12 * MM : CELL_H - 12 * MM);
+  const col = grey(ink);
+  doc.save().rect(ox, oy, CELL_W, CELL_H).clip();
+  doc.lineWidth(3).strokeColor(col).circle(cx, cy, r).stroke().lineWidth(1.2).circle(cx, cy, r - 6).stroke().circle(cx, cy, r * 0.55).stroke();
+  for (let a = 0; a < 48; a++) { const t = (a / 48) * 2 * Math.PI; doc.moveTo(cx + Math.cos(t) * r * 0.58, cy + Math.sin(t) * r * 0.58).lineTo(cx + Math.cos(t) * (r - 9), cy + Math.sin(t) * (r - 9)).lineWidth(0.8).stroke(); }
+  const pts: number[][] = []; for (let k = 0; k < 10; k++) { const t = -Math.PI / 2 + (k * Math.PI) / 5, rr = k % 2 ? r * 0.22 : r * 0.5; pts.push([cx + Math.cos(t) * rr, cy + Math.sin(t) * rr]); }
+  doc.polygon(...(pts as [number, number][])).fillColor(col).fill();
+  doc.font("b").fontSize(11).fillColor(col);
+  const word = "SIGILLUM · NATIONIS · TESTENSIS · MMXXVI · ";
+  [...word].forEach((ch, k) => { const t = (k / word.length) * 2 * Math.PI; doc.save().translate(cx + Math.cos(t) * (r - 3.5 - 8), cy + Math.sin(t) * (r - 3.5 - 8)).rotate((t * 180) / Math.PI + 90).text(ch, -3, -5, { lineBreak: false }).restore(); });
+  doc.restore();
+}
+for (let sheet = 0; sheet < SHEETS; sheet++) {
   doc.addPage();
   // cut lines
   doc.save().lineWidth(0.4).strokeColor("#bbbbbb").dash(3, { space: 3 });
@@ -37,18 +52,24 @@ for (let sheet = 0; sheet < 2; sheet++) {
     const cell = sheet * 4 + q, v = VARIANTS[cell];
     const ox = (q % 2) * CELL_W, oy = Math.floor(q / 2) * CELL_H; // top-left of cell, y-down
     const Y = (yUp: number) => oy + (CELL_H - yUp); // cell y-up -> page y-down
+    if (v.logoInk !== undefined) seal(ox, oy, q, v.logoInk);
     for (let c = 0; c < 4; c++) {
       const b = markerBox(v, c);
+      const qz = (v.quiet ?? 0) * MM;
+      doc.fillColor("#ffffff").rect(ox + b.x - qz, Y(b.y + b.size) - qz, b.size + 2 * qz, b.size + 2 * qz).fill();
       modules(enc.alignmentMarker(markerId(cell, c)), ox + b.x, Y(b.y + b.size), b.size, v.mkInk);
     }
     const qb = qrBox(v);
+    const qq = (v.quiet ?? 0) * MM + (v.logoInk !== undefined ? 1.5 * MM : 0); // a QR code needs its own white margin over a logo
+    if (qq) doc.fillColor("#ffffff").rect(ox + qb.x - qq, Y(qb.y + qb.size) - qq, qb.size + 2 * qq, qb.size + 2 * qq).fill();
     modules(enc.qrCode(qrText(cell)), ox + qb.x, Y(qb.y + qb.size), qb.size, v.qrInk);
     // content, kept clear of marks
     const left = ox + 16 * MM, top = oy + INSET + 8 * MM + 6 * MM;
     doc.fillColor("#000").font("b").fontSize(13).text(`Testruta ${v.code}  (ark ${sheet + 1})`, left, top, { lineBreak: false });
     doc.font("r").fontSize(7.5).fillColor("#5A6270")
       .text(`Markörer ${v.mk} mm ${v.mkInk ? "grå " + v.mkInk : "svart"} · QR ${v.qk} mm ${v.qrInk ? "grå " + v.qrInk : "svart"}`, left, top + 17, { lineBreak: false });
-    const fieldY = top + 32;
+    if (v.logoInk !== undefined) doc.text(`Logga grå ${v.logoInk} under markörerna · vit kant runt markör ${v.quiet} mm`, left, top + 26, { lineBreak: false });
+    const fieldY = top + 38;
     for (const [i, lbl] of ["Namn", "Personnummer", "E-post"].entries()) {
       doc.fillColor("#000").font("r").fontSize(8).text(lbl, left, fieldY + i * 18 + 3, { lineBreak: false });
       doc.rect(left + 70, fieldY + i * 18, 142, 13).fillAndStroke("#EEF3FB", "#7A8CA8");

@@ -2,7 +2,7 @@
 export const MM = 72 / 25.4;
 export const CELL_W = 105 * MM, CELL_H = 148.5 * MM; // A4 split in 2x2
 export const INSET = 6 * MM;
-export interface Variant { code: string; mk: number; mkInk: number; qk: number; qrInk: number; note: string }
+export interface Variant { code: string; mk: number; mkInk: number; qk: number; qrInk: number; note: string; logoInk?: number; quiet?: number }
 // sheet 1 = cells 0-3, sheet 2 = cells 4-7 (top-left, top-right, bottom-left, bottom-right)
 export const VARIANTS: Variant[] = [
   { code: "A", mk: 8, mkInk: 0, qk: 8, qrInk: 0, note: "today" },
@@ -13,7 +13,13 @@ export const VARIANTS: Variant[] = [
   { code: "F", mk: 6, mkInk: 120, qk: 6, qrInk: 0, note: "QR 6 mm" },
   { code: "G", mk: 6, mkInk: 120, qk: 8, qrInk: 70, note: "grey QR" },
   { code: "H", mk: 6, mkInk: 160, qk: 8, qrInk: 0, note: "light markers" },
+  // sheet 3: a large logo bleeding off the outer corner, under the markers (grey = how a colour logo prints in black and white)
+  { code: "I", mk: 6, mkInk: 120, qk: 8, qrInk: 0, note: "faint logo, white margin", logoInk: 210, quiet: 2 },
+  { code: "J", mk: 6, mkInk: 120, qk: 8, qrInk: 0, note: "dark logo, white margin", logoInk: 140, quiet: 2 },
+  { code: "K", mk: 6, mkInk: 120, qk: 8, qrInk: 0, note: "faint logo, no margin", logoInk: 210, quiet: 0 },
+  { code: "L", mk: 8, mkInk: 0, qk: 8, qrInk: 0, note: "today's markers, dark logo, white margin", logoInk: 140, quiet: 2 },
 ];
+export const SHEETS = Math.ceil(VARIANTS.length / 4);
 export const CORNERS = ["tl", "tr", "br", "bl"] as const;
 export const markerId = (cell: number, c: number) => cell * 4 + c;
 /** Marker box (x, y bottom-left, size) in cell points, y-up. */
@@ -42,4 +48,4 @@ export function tickBoxes(): [number, number, number, number][] {
   return out;
 }
 /** Which boxes (0-5) the tester ticks by hand in each cell. */
-export const TO_TICK: number[][] = [[0, 4], [1, 5], [2, 3], [0, 5], [1, 3], [2, 4], [0, 4], [1, 5]];
+export const TO_TICK: number[][] = [[0, 4], [1, 5], [2, 3], [0, 5], [1, 3], [2, 4], [0, 4], [1, 5], [2, 3], [0, 5], [1, 4], [2, 3]];

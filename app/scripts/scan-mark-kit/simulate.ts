@@ -5,7 +5,7 @@ import { createNodePorts } from "../../src/composition/node";
 import { loadOpenCvWithRequire } from "../../src/adapters/opencv/nodeLoader";
 import { S, penCross, rng } from "../../test/support/paper";
 import type { GrayImage } from "../../src/kernel/ports";
-import { CELL_H, CELL_W, TO_TICK, tickBoxes } from "./variants";
+import { CELL_H, CELL_W, SHEETS, TO_TICK, tickBoxes } from "./variants";
 const { cv } = await loadOpenCvWithRequire();
 const { createCanvas, loadImage } = await import("@napi-rs/canvas");
 const ports = await createNodePorts();
@@ -60,7 +60,7 @@ async function shoot(img: GrayImage, c: Cond, seed: number): Promise<GrayImage> 
 
 
 const PH = 841.89;
-for (let sheet = 0; sheet < 2; sheet++) {
+for (let sheet = 0; sheet < SHEETS; sheet++) {
   const page = await r.renderPage(sheet, S);
   for (let q = 0; q < 4; q++) {
     const cell = sheet * 4 + q, ox = (q % 2) * CELL_W, oy = q < 2 ? CELL_H : 0;
