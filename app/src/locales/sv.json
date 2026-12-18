@@ -38,8 +38,12 @@
   "common-dialog-error-unexpected": "Ett oväntat fel inträffade:\n{details}",
   "common-main-heading-appTitle": "Stipendieverktyg",
   "common-main-heading-log": "Logg",
+  "common-main-tab-buildAndImport": "Bygg och läs in",
   "common-main-text-appIntro": "Ifyllbara blanketter för stipendieansökningar, och inläsning av inkomna ansökningar till Excel.",
   "common-main-text-working": "Arbetar…",
+  "design-main-heading-forms": "Blanketter",
+  "design-main-tab-forms": "Blanketter",
+  "design-main-text-comingSoon": "Blankettredigeraren håller på att byggas. Tills den är klar ändrar du i `blankettdefinitioner.xlsx` och klickar på Bygg blanketter.",
   "import-cli-text-done": "Klart: {path}",
   "import-dialog-error-folderMissing": "Hittar inte mappen {folder}",
   "import-dialog-error-templateIndexMissing": "Hittar inte {file} i {folder}. Bygg blanketterna först.",
@@ -184,7 +188,10 @@
   "selfcheck-page-warning-witnessIsApplicant": "Vittne {n} verkar vara du själv. Ett vittne ska vara någon annan än den som söker. Se riktlinjerna och exempelansökan.",
   "selfcheck-page-warning-witnessNameMissing": "Fyll i namnet på vittne {n}. Se riktlinjerna och exempelansökan. Om du tror att detta är fel får du kontakta stipendiekommittén.",
   "selfcheck-page-warning-witnessNotSigned": "Sidan hittade ingen signatur från vittne {n} ({name}). Skicka blanketten till hen via eduSign och kontrollera att namnet på blanketten är stavat som i signaturen. Se riktlinjerna och exempelansökan.",
+  "settings-main-heading-experimental": "Experimentella funktioner",
+  "settings-main-label-formDesigner": "Blankettredigerare: ändra blanketterna i programmet i stället för i Excel (inte klar)",
   "settings-main-label-language": "Språk",
   "settings-main-option-english": "English",
-  "settings-main-option-swedish": "Svenska"
+  "settings-main-option-swedish": "Svenska",
+  "settings-main-text-experimentalHelp": "Funktioner som fortfarande byggs. De kan vara ofärdiga, ändras eller försvinna. Fönstret laddas om när du slår av eller på en."
 }

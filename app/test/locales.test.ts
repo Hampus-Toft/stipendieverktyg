@@ -32,6 +32,7 @@ const PROCEDURES = [
   "scan",
   "settings",
   "selfcheck",
+  "design",
   "common",
 ];
 const WINDOWS = [
@@ -55,6 +56,7 @@ const ELEMENTS = [
   "sheet",
   "option",
   "status",
+  "tab",
 ];
 
 function files(dir: string, ext: string[]): string[] {

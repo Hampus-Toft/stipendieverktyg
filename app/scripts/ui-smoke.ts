@@ -5,8 +5,9 @@
  * through it on real sample data: create a project, build all forms, then
  * import a term that includes a photographed paper form. The Tauri bridge (how
  * the window reaches files) is replaced by a stand-in that uses a temporary folder.
- * Finally it checks that no untranslated key is shown and that switching the
- * language to English works.
+ * Finally it checks that no untranslated key is shown, that switching the
+ * language to English works, and that the experimental form designer's tab
+ * appears only when its feature toggle is switched on.
  *
  * **Why it exists:** it is the only test of the app's own wiring
  * (`composition/tauri.ts`): the browser picture decoder, pdf.js with its
@@ -134,6 +135,10 @@ async function main() {
 
   await page.goto(`http://127.0.0.1:${port}/`);
 
+  // 0. with every feature toggle off (the default), there are no tabs and only the main view
+  if (await page.locator("#tabs").isVisible()) fail("tabs shown although the form designer is off");
+  if (await page.locator("#forms-view").isVisible()) fail("forms view shown although the form designer is off");
+
   // 1. create a project from the bundled template
   dialogAnswers.push(project);
   await page.click("#create-project");
@@ -174,19 +179,28 @@ async function main() {
   if (!existsSync(join(term, "ansokningar.xlsx"))) fail("ansokningar.xlsx was not written");
 
   // 4. every text is translated, and the language can be switched to English
-  const KEY = new RegExp(`\\b(?:project|build|import|scan|settings|common)(?:-${KEY_PART}){3}\\b`, "g");
+  const KEY = new RegExp(`\\b(?:project|build|import|scan|settings|design|common)(?:-${KEY_PART}){3}\\b`, "g");
   const untranslated = (await page.locator("body").innerText()).match(KEY);
   if (untranslated) fail(`untranslated keys shown: ${untranslated.join(", ")}`);
   await Promise.all([page.waitForEvent("load"), page.selectOption("#language", "en")]);
   const heading = await page.locator("#build-card h2").innerText();
   if (!heading.includes("Build forms")) fail(`language switch did not apply: ${heading}`);
 
+  // 5. switching the form designer on shows the tabs; the Forms tab swaps the views
+  await page.click("#experimental-card summary");
+  await Promise.all([page.waitForEvent("load"), page.click("#feature-formDesigner")]);
+  if (!(await page.locator("#tabs").isVisible())) fail("tabs missing after switching the form designer on");
+  await page.click("#tab-forms");
+  if (!(await page.locator("#forms-view").isVisible()) || await page.locator("#main-view").isVisible()) fail("the Forms tab did not switch views");
+  await page.click("#tab-main");
+  if (!(await page.locator("#build-card").isVisible())) fail("the main tab did not switch back");
+
   const relevant = errors;
   if (relevant.length) fail("browser errors:\n" + relevant.join("\n"));
 
   await browser.close();
   server.close();
-  console.log(`UI smoke test passed: 14 forms built, ${rows.length - 1} applicants imported (incl. a photographed paper form), English switch works.`);
+  console.log(`UI smoke test passed: 14 forms built, ${rows.length - 1} applicants imported (incl. a photographed paper form), English switch works, form designer toggle works.`);
 }
 
 main().catch((e) => fail(String(e?.stack ?? e)));

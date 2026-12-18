@@ -38,8 +38,12 @@
   "common-dialog-error-unexpected": "An unexpected error occurred:\n{details}",
   "common-main-heading-appTitle": "Scholarship tool",
   "common-main-heading-log": "Log",
+  "common-main-tab-buildAndImport": "Build and import",
   "common-main-text-appIntro": "Fillable forms for scholarship applications, and reading submitted applications into Excel.",
   "common-main-text-working": "Working…",
+  "design-main-heading-forms": "Forms",
+  "design-main-tab-forms": "Forms",
+  "design-main-text-comingSoon": "The form designer is being built. Until it is finished, edit `blankettdefinitioner.xlsx` and press Build forms.",
   "import-cli-text-done": "Done: {path}",
   "import-dialog-error-folderMissing": "Cannot find the folder {folder}",
   "import-dialog-error-templateIndexMissing": "Cannot find {file} in {folder}. Build the forms first.",
@@ -184,7 +188,10 @@
   "selfcheck-page-warning-witnessIsApplicant": "Witness {n} seems to be you. A witness must be someone other than the applicant. See the guidelines and the example application.",
   "selfcheck-page-warning-witnessNameMissing": "Fill in the name of witness {n}. See the guidelines and the example application. If you believe this is wrong, you may contact the scholarship committee.",
   "selfcheck-page-warning-witnessNotSigned": "This page found no signature by witness {n} ({name}). Send the form to them through eduSign, and check that their name on the form is spelled as in their signature. See the guidelines and the example application.",
+  "settings-main-heading-experimental": "Experimental features",
+  "settings-main-label-formDesigner": "Form designer: edit the forms in the app instead of in Excel (not finished)",
   "settings-main-label-language": "Language",
   "settings-main-option-english": "English",
-  "settings-main-option-swedish": "Svenska"
+  "settings-main-option-swedish": "Svenska",
+  "settings-main-text-experimentalHelp": "Features that are still being built. They may be incomplete, change or disappear. The window reloads when you switch one."
 }
