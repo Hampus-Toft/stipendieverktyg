@@ -1,0 +1,171 @@
+/**
+ * # Forms view - User interface
+ *
+ * **What it is:** the code behind the *Forms* tab of the form designer
+ * (ADR 0015), shown only with the experimental feature `formDesigner` on. It
+ * lists the project's forms with their status and shows a live preview of the
+ * chosen form in the chosen language.
+ *
+ * **Where the forms come from:** until the designer can save
+ * `blanketter.json` (#146), the forms are read from the project's
+ * `blankettdefinitioner.xlsx` and converted, exactly as *Build forms* does.
+ *
+ * **Design:** thin, like the main window. It calls the kernel's
+ * `loadDefinitions`, `validateForm` and `previewForm` and only shows what they
+ * return. The preview's grey page pictures are drawn on `<canvas>` elements.
+ *
+ * **What you will find here:** {@link setUpFormsView} and {@link FormsViewContext}.
+ *
+ * @packageDocumentation
+ */
+import type { AllPorts, GrayImage } from "../../kernel/ports";
+import { loadDefinitions } from "../../kernel/build/buildForms";
+import { previewForm } from "../../kernel/build/previewForm";
+import { validateForm } from "../../kernel/build/validate";
+import type { Lang } from "../../kernel/build/layoutEngine";
+import type { FormDefinitions } from "../../kernel/model/formDefinition";
+import { UserError } from "../../kernel/model/errors";
+import { msg, type Message } from "../../kernel/i18n/messages";
+import { escapeHtml } from "../html";
+
+/** What the view needs from the window around it. */
+export interface FormsViewContext {
+  /** The app's adapters, once they are loaded. */
+  ports: Promise<AllPorts>;
+  /** The chosen project folder, or `null`. */
+  projectDir: () => string | null;
+  /** Translates a message into the window's language. */
+  t: (m: Message | string) => string;
+  /** A translated message as HTML (escaped, back-quoted words as code). */
+  html: (m: Message | string) => string;
+  /** The window's language, the preview's first language. */
+  language: Lang;
+}
+
+/** Shorthand for `document.getElementById`. */
+const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+
+/**
+ * Connects the Forms tab. The forms are read the first time the tab is shown,
+ * and again when the user presses *Read again*.
+ * @param ctx - What the view needs from the window.
+ * @returns A function to call each time the tab is shown.
+ */
+export function setUpFormsView(ctx: FormsViewContext): () => void {
+  const list = $<HTMLUListElement>("designer-forms");
+  const status = $("designer-status");
+  const languageSelect = $<HTMLSelectElement>("designer-language");
+  const reload = $<HTMLButtonElement>("designer-reload");
+  let defs: FormDefinitions | null = null;
+  let chosen: string | null = null;
+  let lang: Lang = ctx.language;
+  /** Counts previews, so an older, slower one never replaces a newer one. */
+  let previewRun = 0;
+  languageSelect.value = lang;
+
+  /** Reads the forms of the project and lists them. */
+  async function load() {
+    defs = null;
+    list.innerHTML = "";
+    $("designer-preview").hidden = true;
+    const dir = ctx.projectDir();
+    if (!dir) {
+      status.innerHTML = ctx.html(msg("design-main-text-noProject"));
+      return;
+    }
+    status.innerHTML = `<em>${ctx.html(msg("common-main-text-working"))}</em>`;
+    try {
+      defs = await loadDefinitions(await ctx.ports, dir);
+    } catch (e) {
+      status.innerHTML = `<div class="error">${escapeHtml(e instanceof UserError ? e.toText(ctx.t) : String(e))}</div>`;
+      return;
+    }
+    status.innerHTML = ctx.html(msg("design-main-text-intro"));
+    for (const form of defs.forms) {
+      const problems = validateForm(form, defs.scholarships).length;
+      const state = !form.included
+        ? msg("design-main-status-leftOut")
+        : problems ? msg("design-main-status-problems", { count: problems }) : msg("design-main-status-ready");
+      const item = document.createElement("li");
+      item.innerHTML = `<button type="button" data-form="${escapeHtml(form.id)}" aria-pressed="false">`
+        + `<span class="form-title">${escapeHtml(form.title.sv || form.id)}</span>`
+        + `<span class="form-state ${problems ? "warn" : ""}">${ctx.html(state)}</span></button>`;
+      list.append(item);
+    }
+    const first = chosen && defs.forms.some((f) => f.id === chosen) ? chosen : defs.forms[0]?.id;
+    if (first) choose(first);
+  }
+
+  /** Marks a form as chosen and previews it. */
+  function choose(formId: string) {
+    chosen = formId;
+    for (const b of list.querySelectorAll<HTMLButtonElement>("button")) b.setAttribute("aria-pressed", String(b.dataset.form === formId));
+    void preview();
+  }
+
+  /** Draws the chosen form in the chosen language. */
+  async function preview() {
+    if (!defs || !chosen) return;
+    const run = ++previewRun;
+    const box = $("designer-preview");
+    box.hidden = false;
+    $("designer-info").innerHTML = `<em>${ctx.html(msg("design-main-text-drawing"))}</em>`;
+    const started = performance.now();
+    const result = await previewForm(await ctx.ports, defs, chosen, lang);
+    if (run !== previewRun) return;
+    const ms = Math.round(performance.now() - started);
+    const problems = $("designer-problems");
+    problems.innerHTML = result.problems.length
+      ? `<p><strong>${ctx.html(msg("design-main-heading-problems"))}</strong></p><ul>`
+        + result.problems.map((p) => `<li>${ctx.html(p.message)}</li>`).join("") + "</ul>"
+      : "";
+    if (result.problems.length) {
+      $("designer-info").innerHTML = "";
+      return;
+    }
+    $("designer-info").innerHTML = ctx.html(msg("design-main-text-previewInfo", { hash: result.hash, pages: result.pages.length, ms }));
+    const pages = $("designer-pages");
+    pages.innerHTML = "";
+    const title = defs.forms.find((f) => f.id === chosen)?.title.sv ?? chosen;
+    result.pages.forEach((page, i) => pages.append(pageCanvas(page, ctx.t(msg("design-main-text-pageLabel", { n: i + 1, total: result.pages.length, form: title })))));
+  }
+
+  list.addEventListener("click", (e) => {
+    const button = (e.target as HTMLElement).closest<HTMLButtonElement>("button[data-form]");
+    if (button) choose(button.dataset.form!);
+  });
+  languageSelect.addEventListener("change", () => {
+    lang = languageSelect.value as Lang;
+    void preview();
+  });
+  reload.addEventListener("click", () => void load());
+
+  let loaded = false;
+  return () => {
+    if (!loaded) void load();
+    loaded = true;
+  };
+}
+
+/**
+ * A canvas showing one grey page picture.
+ * @param page - The picture.
+ * @param label - What a screen reader says for it.
+ */
+function pageCanvas(page: GrayImage, label: string): HTMLCanvasElement {
+  const canvas = document.createElement("canvas");
+  canvas.width = page.width;
+  canvas.height = page.height;
+  canvas.setAttribute("role", "img");
+  canvas.setAttribute("aria-label", label);
+  const image = new ImageData(page.width, page.height);
+  for (let i = 0; i < page.pixels.length; i++) {
+    const grey = page.pixels[i];
+    image.data[i * 4] = grey;
+    image.data[i * 4 + 1] = grey;
+    image.data[i * 4 + 2] = grey;
+    image.data[i * 4 + 3] = 255;
+  }
+  canvas.getContext("2d")!.putImageData(image, 0, 0);
+  return canvas;
+}

@@ -11,7 +11,7 @@
  *
  * **Views:** with the experimental feature `formDesigner` switched on, tabs
  * appear under the header to switch between building and importing and the
- * form designer (still empty, ADR 0015). With it off, the window has one view.
+ * form designer (ADR 0015, `designer/formsView.ts`). With it off, the window has one view.
  *
  * **Texts:** the window names every text by its key (`data-i18n` attributes in
  * `index.html`, keys in this file) and shows it in the chosen language, Swedish
@@ -40,7 +40,9 @@ import {
   type Message,
 } from "../kernel/i18n/messages";
 import { CATALOGS } from "../locales/catalogs";
+import { setUpFormsView } from "./designer/formsView";
 import { isFeatureOn, setFeature } from "./features";
+import { escapeHtml } from "./html";
 import { loadSetting, saveSetting } from "./settings";
 
 /** The app's adapters, loading in the background (the form fonts are read first), so the window shows at once. */
@@ -70,17 +72,6 @@ const reporter: Reporter = {
 function appendLog(line: string) {
   log.textContent += line + "\n";
   log.scrollTop = log.scrollHeight;
-}
-
-/** Makes text safe to put into HTML (file and folder names can contain anything). */
-function escapeHtml(s: string): string {
-  return s.replace(/[&<>"']/g, (c) => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;",
-  })[c]!);
 }
 
 /** A translated text as HTML: escaped, with back-quoted words shown as code. */
@@ -170,6 +161,13 @@ function setUpViews() {
   });
   if (!designer.checked) return;
   $("tabs").hidden = false;
+  const showForms = setUpFormsView({
+    ports: portsReady,
+    projectDir: () => projectDir,
+    t,
+    html,
+    language,
+  });
   const tabs = [...document.querySelectorAll<HTMLButtonElement>("#tabs [role=tab]")];
   for (const tab of tabs) {
     tab.addEventListener("click", () => {
@@ -178,6 +176,7 @@ function setUpViews() {
         other.setAttribute("aria-selected", String(chosen));
         $(other.getAttribute("aria-controls")!).hidden = !chosen;
       }
+      if (tab.id === "tab-forms") showForms();
     });
   }
 }

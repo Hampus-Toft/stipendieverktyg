@@ -7,7 +7,8 @@
  * the window reaches files) is replaced by a stand-in that uses a temporary folder.
  * Finally it checks that no untranslated key is shown, that switching the
  * language to English works, and that the experimental form designer's tab
- * appears only when its feature toggle is switched on.
+ * appears only when its feature toggle is switched on, lists the forms and
+ * previews them.
  *
  * **Why it exists:** it is the only test of the app's own wiring
  * (`composition/tauri.ts`): the browser picture decoder, pdf.js with its
@@ -192,6 +193,17 @@ async function main() {
   if (!(await page.locator("#tabs").isVisible())) fail("tabs missing after switching the form designer on");
   await page.click("#tab-forms");
   if (!(await page.locator("#forms-view").isVisible()) || await page.locator("#main-view").isVisible()) fail("the Forms tab did not switch views");
+  // 6. the Forms tab lists the project's forms and previews the first one; another form and English can be chosen
+  await waitFor("#designer-pages canvas", "#designer-status", 60_000);
+  const formCount = await page.locator("#designer-forms button").count();
+  if (formCount !== 7) fail(`expected 7 forms in the Forms tab, got ${formCount}`);
+  const firstInfo = await page.locator("#designer-info").innerText();
+  await page.click('#designer-forms button[data-form="bevakning"]');
+  await page.waitForFunction("document.querySelector('#designer-pages canvas')?.getAttribute('aria-label').endsWith('Bevakningsblankett')");
+  // the window is in English by now, so the preview starts in English; Swedish gives the Swedish version code
+  await page.selectOption("#designer-language", "sv");
+  await page.waitForFunction("document.querySelector('#designer-info').innerText.includes('2440ec')");
+  const previewInfo = await page.locator("#designer-info").innerText();
   await page.click("#tab-main");
   if (!(await page.locator("#build-card").isVisible())) fail("the main tab did not switch back");
 
@@ -201,6 +213,7 @@ async function main() {
   await browser.close();
   server.close();
   console.log(`UI smoke test passed: 14 forms built, ${rows.length - 1} applicants imported (incl. a photographed paper form), English switch works, form designer toggle works.`);
+  console.log(`Form designer previews: ansokan (first): ${firstInfo}; bevakning (sv): ${previewInfo}`);
 }
 
 main().catch((e) => fail(String(e?.stack ?? e)));
