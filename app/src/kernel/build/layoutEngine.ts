@@ -315,13 +315,14 @@ export class FormLayout {
   private drawModules(modules: boolean[][], x: number, y: number, size: number) {
     const moduleCount = modules.length;
     const cell = size / moduleCount;
-    // white backing so nothing underneath can interfere
+    // white backing so nothing underneath can interfere (PoC: plus a quiet zone around it)
+    const halo = Number(process.env.POC_HALO_MM ?? 0) * 72 / 25.4;
     this.items.push({
       kind: "rect",
-      x,
-      y,
-      width: size,
-      height: size,
+      x: x - halo,
+      y: y - halo,
+      width: size + 2 * halo,
+      height: size + 2 * halo,
       fill: WHITE,
       lineWidth: 0,
     });
@@ -871,20 +872,27 @@ export class FormLayout {
     });
     this.closeLine();
     this.footer();
-    const mark = this.form.watermark;
-    if (mark) {
-      for (let p = 0; p < this.pages.length; p++) {
-        const saved = this.page;
-        this.page = p;
-        const before = this.items.length;
+    const raw = this.form.watermark as unknown;
+    const marks = (Array.isArray(raw) ? raw : raw ? [raw] : []) as NonNullable<FormDefinition["watermark"]>[];
+    for (let p = 0; p < this.pages.length; p++) {
+      const saved = this.page;
+      this.page = p;
+      const before = this.items.length;
+      for (const mark of marks) {
         const w = mark.width * 72 / 25.4;
         const image = (this.defs.images ?? []).find((i) => i.key === mark.image);
         const h = image ? w * image.pixelHeight / image.pixelWidth : 0;
-        this.imageItem(mark.image, (PAGE_W - w) / 2, (PAGE_H + h) / 2, w, mark.opacity, true);
-        const added = this.items.splice(before);
-        this.items.unshift(...added);
-        this.page = saved;
+        if (mark.corner) {
+          // only `visible` (0-1) of the image shows; the rest bleeds off the page
+          const v = mark.visible ?? 0.5;
+          const x = mark.corner.endsWith("r") ? PAGE_W - v * w : -(1 - v) * w;
+          const yTop = mark.corner.startsWith("t") ? PAGE_H + (1 - v) * h : v * h;
+          this.imageItem(mark.image, x, yTop, w, mark.opacity, true);
+        } else this.imageItem(mark.image, (PAGE_W - w) / 2, (PAGE_H + h) / 2, w, mark.opacity, true);
       }
+      const added = this.items.splice(before);
+      this.items.unshift(...added);
+      this.page = saved;
     }
     return {
       document: {

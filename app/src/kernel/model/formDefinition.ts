@@ -223,7 +223,7 @@ export interface FormDefinition {
   /** PoC: an image above the title (key into `images`). */
   header?: { image: string; align: "left" | "center" | "right" | "both"; width: number };
   /** PoC: a faint image behind the text of every page. */
-  watermark?: { image: string; opacity: number; width: number };
+  watermark?: { image: string; opacity: number; width: number; corner?: "tl" | "tr" | "br" | "bl"; visible?: number };
   /** PoC: title alignment. */
   titleAlign?: "left" | "center";
 }

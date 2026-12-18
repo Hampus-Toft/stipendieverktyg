@@ -30,6 +30,12 @@ async function main() {
   const out = process.argv[2];
   const dir = await mkdtemp(join(tmpdir(), "marks-"));
   await copyFile(join(FIX, "blanketter.json"), join(dir, "blanketter.json"));
+  if (process.env.POC_WM) {
+    const defs = JSON.parse(await readFile(join(dir, "blanketter.json"), "utf8"));
+    defs.images = JSON.parse(await readFile("/tmp/img/images.json", "utf8"));
+    for (const f of defs.forms) f.watermark = JSON.parse(process.env.POC_WM);
+    await writeFile(join(dir, "blanketter.json"), JSON.stringify(defs));
+  }
   const report = await buildForms(await createNodeBuildPorts(), dir);
   const built = report.built.find((f) => f.formId === "ansokan" && f.lang === "sv")!;
   const tid = templateId(built.formId, built.lang, built.hash);
@@ -57,9 +63,12 @@ async function main() {
       const jpg = await photograph(img, { seed, rotate180: seed % 2 === 0 });
       const gray = await ports.scans.images.decode(jpg, ".jpg");
       const res = await readScannedPage(ports.scans, gray!, index);
-      const ticksOk = res.entry && ticked.every((t) => res.values[t] === true || res.values[t] === "true" || res.values[t] === "X" || !!res.values[t]);
-      if (res.entry && res.note === null && ticksOk) ok++; else fails.push(res.note ? (res.note as any).key ?? JSON.stringify(res.note) : "ticks");
-      if (out && seed === 1 && name !== "good") await writeFile(join(out, `${name}.jpg`), jpg);
+      const truth = (f: { name: string; kind: string; value?: string }) => ticked.includes(f.name);
+      const wrong = res.entry ? entry.fields.filter((f) => f.page === 0 && f.kind === "check").filter((f) => !!res.values[f.name] !== truth(f)).map((f) => f.name) : [];
+      if (wrong.length) fails.push("wrongTicks:" + wrong.join("+"));
+      const ticksOk = res.entry && wrong.length === 0;
+      if (res.entry && res.note === null && ticksOk) ok++; else if (res.note) fails.push((res.note as any).key ?? JSON.stringify(res.note));
+      if (out && seed === 1) await writeFile(join(out, `${name}.jpg`), jpg);
     }
     result[name] = `${ok}/${seeds}` + (fails.length ? " " + [...new Set(fails)].map((f) => f.replace("import-log-warning-", "")).join(",") : "");
   }
