@@ -18,7 +18,6 @@ import {
 import { createNodeBuildPorts } from "../../src/composition/node";
 import { convertWorkbook, ROW_TYPE_NAMES } from "../../src/kernel/build/convertWorkbook";
 import { parseDefinitionsFile, serializeDefinitions } from "../../src/kernel/build/definitionsFile";
-import { TYPES } from "../../src/kernel/build/validate";
 import { ROW_TYPES, type FormDefinitions } from "../../src/kernel/model/formDefinition";
 import type { SheetData } from "../../src/kernel/ports";
 import { DefinitionError } from "../../src/kernel/model/errors";
@@ -27,6 +26,34 @@ import { CATALOGS } from "../../src/locales/catalogs";
 
 const t = translator(CATALOGS.en);
 let defs: FormDefinitions;
+
+/** The workbook's row types, as listed on its "Läs mig" sheet. */
+const WORKBOOK_TYPES = [
+  "fält",
+  "siffror",
+  "datum",
+  "belopp",
+  "kryss",
+  "val",
+  "flerrad",
+  "krysslista",
+  "stipendielista",
+  "tabell",
+  "kolumnrubriker",
+  "rubrik",
+  "text",
+  "fet text",
+  "liten text",
+  "mellanrum",
+  "sidbrytning",
+  "signatur",
+  "vittnen",
+];
+
+/** A copy without the `source` properties, which only exist while converting. */
+function withoutSource<T>(value: T): T {
+  return JSON.parse(JSON.stringify(value, (k, v) => (k === "source" ? undefined : v)));
+}
 
 beforeAll(async () => {
   const ports = await createNodeBuildPorts();
@@ -68,7 +95,7 @@ function errorOf(sheets: SheetData[]): string {
 
 describe("converting the definitions workbook", () => {
   it("has a model name for every row type the workbook knows, and no more", () => {
-    expect(Object.keys(ROW_TYPE_NAMES).sort()).toEqual([...TYPES].sort());
+    expect(Object.keys(ROW_TYPE_NAMES).sort()).toEqual([...WORKBOOK_TYPES].sort());
     expect(Object.values(ROW_TYPE_NAMES).sort()).toEqual([...ROW_TYPES].sort());
   });
 
@@ -82,7 +109,7 @@ describe("converting the definitions workbook", () => {
       "ansokan_rese",
       "reseberattelse",
     ]);
-    const { rows, ...settings } = defs.forms[0];
+    const { rows, ...settings } = withoutSource(defs.forms[0]);
     expect(settings).toEqual({
       id: "ansokan",
       included: true,
@@ -97,7 +124,7 @@ describe("converting the definitions workbook", () => {
   });
 
   it("converts every kind of cell in a row", () => {
-    const rows = defs.forms[0].rows;
+    const rows = withoutSource(defs.forms[0].rows);
     expect(rows.find((r) => r.key === "personnummer")).toEqual({
       type: "digits",
       key: "personnummer",
@@ -142,6 +169,7 @@ describe("converting the definitions workbook", () => {
       note: "Nationens namn i löptext",
     });
     expect(defs.scholarships).toHaveLength(21);
+    expect(defs.scholarships[0].source?.params).toEqual({ sheet: "Stipendier", row: "2" });
     // an empty English name stays empty: the scholarship is left off the English forms
     expect(defs.scholarships.find((s) => s.key === "blombergsson")?.en).toBe("");
     expect(defs.documentKinds.map((k) => k.key)).toEqual([
@@ -152,7 +180,7 @@ describe("converting the definitions workbook", () => {
   });
 
   it("survives a trip through blanketter.json", () => {
-    expect(parseDefinitionsFile(serializeDefinitions(defs))).toEqual(defs);
+    expect(parseDefinitionsFile(serializeDefinitions(defs))).toEqual(withoutSource(defs));
   });
 
   it("leaves out comment rows and rows without a type, and keeps forms that are left out of the build", () => {
@@ -166,18 +194,31 @@ describe("converting the definitions workbook", () => {
     sheets[0].rows[1].push("nej");
     const converted = convertWorkbook(sheets);
     expect(converted.forms[0].included).toBe(false);
-    expect(converted.forms[0].rows).toEqual([
+    expect(converted.forms[0].rows[1].source?.params).toEqual({ sheet: "test", row: "5" });
+    expect(withoutSource(converted.forms[0].rows)).toEqual([
       { type: "heading", text: { sv: "Rubrik", en: "" } },
       { type: "space", height: 12.5 },
     ]);
   });
 
   it("names the sheet and row of a cell it cannot convert", () => {
-    expect(errorOf(workbook([{ typ: "rubrik" }, { typ: "feild", nyckel: "x" }]))).toBe("test row 3: unknown type 'feild'");
+    expect(errorOf(workbook([{ typ: "rubrik" }, { typ: "feild", nyckel: "x" }]))).toContain("test row 3: unknown type 'feild'");
     const field = { typ: "fält", nyckel: "x", svenska: "X" };
     expect(errorOf(workbook([{ ...field, bredd: "bred" }]))).toContain("test row 2");
     const choice = { typ: "val", nyckel: "v", val_svenska: "A;B" };
     expect(errorOf(workbook([{ ...choice, delnycklar: "a" }]))).toContain("test row 2");
     expect(errorOf(workbook([{ ...choice, delnycklar: "a;b", val_english: "X" }]))).toContain("test row 2");
+  });
+
+  it("lists every cell it cannot convert at once", () => {
+    expect(errorOf(workbook([
+      { typ: "feild" },
+      { typ: "rubrik" },
+      { typ: "fält", nyckel: "x", bredd: "bred" },
+    ]))).toBe([
+      "Mistakes in blankettdefinitioner.xlsx:",
+      "  - test row 2: unknown type 'feild'",
+      "  - test row 4: 'bred' is not a number",
+    ].join("\n"));
   });
 });

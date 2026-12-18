@@ -15,7 +15,7 @@
  *
  * **How a page is filled:** a cursor `y` starts at the top margin and moves down
  * as elements are placed. When the next element does not fit above the bottom
- * margin, a new page starts. Fields that share a line (`samma_rad`) are placed
+ * margin, a new page starts. Fields that share a line (`sameLine`) are placed
  * left to right on the current "row".
  *
  * **Text roles:** every text it places also says what it is (title, section
@@ -48,16 +48,15 @@ import {
   qrPlacement,
   type MarkerPlacement,
 } from "../model/scanMarks";
-import type { Definitions, FormDef, Row } from "./definitions";
 import {
-  fillText,
-  findLinks,
-  num,
-  rowRef,
-  split,
-} from "./texts";
+  LINE_ROW_TYPES,
+  type FormDefinition,
+  type FormDefinitions,
+  type FormRow,
+  type LocalText,
+} from "../model/formDefinition";
+import { fillText, findLinks, rowRef } from "./texts";
 import { msg, type Message, type ParamValue } from "../i18n/messages";
-import { ROW_TYPES } from "./validate";
 import { roundCoordinate } from "./versionHash";
 import { wrapText } from "./wrap";
 
@@ -118,11 +117,6 @@ interface TextStyle {
 /** The style of the grey help texts. */
 const HELP_STYLE = { size: 7.5, color: GREY } as const;
 
-/** Workbook columns per language: main text, choices, help text. */
-const LANG_COLS = {
-  sv: ["svenska", "val_svenska", "hjälp_svenska"],
-  en: ["english", "val_english", "hjälp_english"],
-} as const;
 
 /** Form language. */
 export type Lang = "sv" | "en";
@@ -171,12 +165,14 @@ export interface LayoutOptions {
  * Use: `new FormLayout(defs, form, "sv", metrics, encoder).build()`.
  */
 export class FormLayout {
-  private readonly form: FormDef;
+  private readonly form: FormDefinition;
   private readonly shared: Record<string, string>;
+  /** Where the row being laid out is, for messages: `"ansokan row 14"`. */
+  private where: ParamValue = "";
   private pages: LayoutPage[] = [{ items: [] }];
   private page = 0;
   private y = TOP;
-  /** The line of side-by-side fields being filled (`samma_rad`): its top, where the next field starts, and its lowest point. */
+  /** The line of side-by-side fields being filled (`sameLine`): its top, where the next field starts, and its lowest point. */
   private line: { top: number; x: number; bottom: number } | null = null;
   private fields: FieldPlacement[] = [];
   private radioLabels: Record<string, Record<string, string>> = {};
@@ -198,22 +194,21 @@ export class FormLayout {
    * @param opts - Page count, version code and scan-mark switch.
    */
   constructor(
-    private readonly defs: Definitions,
-    formDef: FormDef,
+    private readonly defs: FormDefinitions,
+    formDef: FormDefinition,
     private readonly lang: Lang,
     private readonly metrics: TextMetrics,
     private readonly markerEncoder: MarkerEncoder | null,
     opts: LayoutOptions = {},
   ) {
     this.form = formDef;
-    this.shared = defs.gem[lang];
+    this.shared = sharedTexts(defs, lang);
     this.totalPages = opts.totalPages;
     this.hash = opts.formHash ?? "------";
     this.scanMarks = (opts.scanMarks ?? true) && markerEncoder !== null;
-    const meta = formDef.meta;
-    this.labelWidth = num(meta.etikettbredd, 150, "Blanketter/etikettbredd");
-    this.nWitness = Math.trunc(num(meta.vittnen, 0, "Blanketter/vittnen"));
-    this.nCert = Math.trunc(num(meta.intygare, 0, "Blanketter/intygare"));
+    this.labelWidth = formDef.labelWidth;
+    this.nWitness = formDef.witnesses;
+    this.nCert = formDef.certifiers;
   }
 
   // ------------------------------------------------------------------ helpers
@@ -227,16 +222,24 @@ export class FormLayout {
     return this.shared[key] ?? "";
   }
 
-  /** Row text in the current language (0 = main, 1 = val, 2 = help text); falls back to Swedish. */
-  private rowText(row: Row, column: 0 | 1 | 2 = 0): string {
-    const swedishColumn = LANG_COLS.sv[column];
-    const englishColumn = LANG_COLS.en[column];
-    let text = row[this.lang === "en" ? englishColumn : swedishColumn] ?? "";
-    if (!text && this.lang === "en") {
-      text = row[swedishColumn] ?? "";
-      if (text && column === 0) this.warnings.push(msg("build-log-warning-englishTextMissing", { where: rowRef(this.form.id, row._rad) }));
+  /**
+   * A row's text in the current language, with placeholders filled; an empty
+   * English text falls back to the Swedish one.
+   * @param text - The text, or `undefined` for none.
+   * @param warn - Warn when the English text is missing (done for labels, not help texts or choices).
+   */
+  private rowText(text: LocalText | undefined, warn = false): string {
+    let value = (this.lang === "en" ? text?.en : text?.sv) ?? "";
+    if (!value && this.lang === "en") {
+      value = text?.sv ?? "";
+      if (value && warn) this.warnings.push(msg("build-log-warning-englishTextMissing", { where: this.where }));
     }
-    return this.fill(text, undefined, rowRef(this.form.id, row._rad));
+    return this.fill(value, undefined, this.where);
+  }
+
+  /** The texts of a row's choices in the current language (see {@link rowText}). */
+  private choiceTexts(row: FormRow): string[] {
+    return (row.choices ?? []).map((c) => this.rowText(c));
   }
 
   /** Text width in points. */
@@ -439,15 +442,14 @@ export class FormLayout {
   // ------------------------------------------------------------------ row elements
   /**
    * A field row: label on the left, then the field, then an optional help text.
-   * Handles every type in `ROW_TYPES`, alone or sharing a line with the previous row.
+   * Handles every type in `LINE_ROW_TYPES`, alone or sharing a line with the previous row.
    */
-  private rowElement(row: Row, sameLine: boolean, lastInLine: boolean) {
-    const rowType = row.typ;
-    const key = row.nyckel ?? "";
-    const where = rowRef(this.form.id, row._rad);
-    const labelText = this.rowText(row);
-    let hint = this.rowText(row, 2);
-    if (rowType === "datum" && !hint) hint = this.fill(this.sharedText("datumhjalp"));
+  private rowElement(row: FormRow, sameLine: boolean, lastInLine: boolean) {
+    const rowType = row.type;
+    const key = row.key ?? "";
+    const labelText = this.rowText(row.text, true);
+    let hint = this.rowText(row.help);
+    if (rowType === "date" && !hint) hint = this.fill(this.sharedText("datumhjalp"));
     const right = MARGIN + CONTENT_WIDTH;
 
     // 1. The label: after the previous field on a shared line, or in the label column of a new line.
@@ -464,13 +466,13 @@ export class FormLayout {
       labelBottom = top - BOX_HEIGHT;
     } else {
       this.closeLine();
-      const labelLines = rowType !== "kryss" ? this.wrap(labelText, this.labelWidth - 10) : [];
+      const labelLines = rowType !== "checkbox" ? this.wrap(labelText, this.labelWidth - 10) : [];
       const estimatedHeight = Math.max(BOX_HEIGHT, labelLines.length * 10.5) + (hint ? 11 : 0);
       this.ensureSpace(estimatedHeight + ROW_GAP);
       top = this.y;
       this.lines(MARGIN, top - 11.5, labelLines, 10.5, LABEL);
       labelBottom = top - Math.max(BOX_HEIGHT, labelLines.length * 10.5 + 2);
-      x = rowType === "kryss" ? MARGIN : MARGIN + this.labelWidth;
+      x = rowType === "checkbox" ? MARGIN : MARGIN + this.labelWidth;
       this.line = { top, x, bottom: labelBottom };
     }
 
@@ -482,40 +484,38 @@ export class FormLayout {
     let endX: number;
     let bottom: number;
 
-    if (rowType === "kryss") {
+    if (rowType === "checkbox") {
       this.checkbox(key, x, boxY + 2.5, tooltip);
       const lines = this.wrap(labelText, right - x - 16, 9);
       this.lines(x + 16, top - 11, lines, 10.5, LABEL);
       endX = x + 16 + Math.max(...lines.map((l) => this.width(l)));
       bottom = top - Math.max(BOX_HEIGHT, lines.length * 10.5 + 3);
-    } else if (rowType === "val") {
-      const options = split(this.rowText(row, 1));
-      const keys = split(row.delnycklar);
-      const swedishOptions = split(row.val_svenska);
+    } else if (rowType === "choice") {
+      const options = this.choiceTexts(row);
+      const choices = row.choices ?? [];
       const labels: Record<string, string> = {};
-      keys.forEach((choiceKey, i) => { if (i < swedishOptions.length) labels[choiceKey] = swedishOptions[i]; });
+      for (const choice of choices) labels[choice.key] = choice.sv;
       this.radioLabels[key] = labels;
-      const count = Math.min(keys.length, options.length);
-      for (let i = 0; i < count; i++) {
+      for (let i = 0; i < choices.length; i++) {
         const option = options[i];
-        this.radio(key, keys[i], x, boxY + 2.5, `${labelText}: ${option}`);
+        this.radio(key, choices[i].key, x, boxY + 2.5, `${labelText}: ${option}`);
         this.label(x + 15, boxY + 4.5, option, LABEL);
         x += 15 + this.width(option) + 14;
       }
       endX = x - 14;
       bottom = boxY;
     } else {
-      let maxLength: number | undefined = Math.trunc(num(row.max_tecken, 0, where)) || undefined;
+      let maxLength: number | undefined = row.maxLength || undefined;
       let boxWidth: number;
-      if (rowType === "siffror") boxWidth = (maxLength ?? 0) * 13.5;
-      else if (rowType === "datum") { boxWidth = 72; maxLength = 10; }
-      else if (rowType === "belopp") boxWidth = 100;
-      else if (row.bredd) boxWidth = (num(row.bredd, undefined, where) / 100) * (CONTENT_WIDTH - this.labelWidth);
+      if (rowType === "digits") boxWidth = (maxLength ?? 0) * 13.5;
+      else if (rowType === "date") { boxWidth = 72; maxLength = 10; }
+      else if (rowType === "amount") boxWidth = 100;
+      else if (row.width) boxWidth = (row.width / 100) * (CONTENT_WIDTH - this.labelWidth);
       else boxWidth = available;
-      const unit = rowType === "belopp" ? this.fill(this.shared.kr ?? "kr") : "";
+      const unit = rowType === "amount" ? this.fill(this.shared.kr ?? "kr") : "";
       const unitWidth = unit ? this.width(unit) + 4 : 0;
       boxWidth = Math.max(24, Math.min(boxWidth, available - unitWidth));
-      this.textbox(key, x, boxY, boxWidth, BOX_HEIGHT, tooltip, { maxLength, comb: rowType === "siffror" });
+      this.textbox(key, x, boxY, boxWidth, BOX_HEIGHT, tooltip, { maxLength, comb: rowType === "digits" });
       endX = x + boxWidth;
       if (unit) {
         this.label(endX + 4, boxY + 4.5, unit, LABEL);
@@ -525,7 +525,7 @@ export class FormLayout {
     }
 
     // 3. The help text: beside the field if it fits on the line, otherwise below it.
-    if (hint && rowType !== "kryss") {
+    if (hint && rowType !== "checkbox") {
       const hintWidth = this.width(hint, 7.5);
       if (lastInLine && endX + 8 + hintWidth <= right) {
         this.label(endX + 8, boxY + 4.5, hint, HELP, HELP_STYLE);
@@ -544,7 +544,7 @@ export class FormLayout {
 
   // ------------------------------------------------------------------ block elements
   /** A section heading with a thin line above it. */
-  private heading(row: Row) {
+  private heading(row: FormRow) {
     this.closeLine();
     this.ensureSpace(60);
     if (this.y < TOP - 1) this.y -= 8;
@@ -558,7 +558,7 @@ export class FormLayout {
       width: 0.5,
     });
     this.y -= 15;
-    this.label(MARGIN, this.y, this.rowText(row), HEADING, { size: 10.5, font: "bold" });
+    this.label(MARGIN, this.y, this.rowText(row.text, true), HEADING, { size: 10.5, font: "bold" });
     this.y -= 11;
   }
 
@@ -581,13 +581,13 @@ export class FormLayout {
     this.y -= 5;
   }
 
-  /** A label and a large multi-line text box (`rader` lines high). */
-  private multiline(row: Row) {
+  /** A label and a large multi-line text box (`lines` lines high, 3 if not given). */
+  private multiline(row: FormRow) {
     this.closeLine();
-    const key = row.nyckel;
-    const labelText = this.rowText(row);
-    const hint = this.rowText(row, 2);
-    const lineCount = Math.trunc(num(row.rader, 3, rowRef(this.form.id, row._rad)));
+    const key = row.key ?? "";
+    const labelText = this.rowText(row.text, true);
+    const hint = this.rowText(row.help);
+    const lineCount = row.lines ?? 3;
     const height = lineCount * 11 + 6;
     const labelLines = this.wrap(labelText, CONTENT_WIDTH);
     this.ensureSpace(labelLines.length * 10.5 + height + 4);
@@ -602,12 +602,12 @@ export class FormLayout {
     else this.y -= ROW_GAP;
   }
 
-  /** Tick boxes in columns (`kolumner`), continuing on the next page if needed. */
-  private checklist(row: Row, items: [string, string][]) {
+  /** Tick boxes in columns (`columns`, 2 if not given), continuing on the next page if needed. */
+  private checklist(row: FormRow, items: [string, string][]) {
     this.closeLine();
-    const labelText = this.rowText(row);
+    const labelText = this.rowText(row.text, true);
     if (labelText) this.paragraph(labelText, LABEL);
-    const columns = Math.max(1, Math.trunc(num(row.kolumner, 2, rowRef(this.form.id, row._rad))));
+    const columns = Math.max(1, row.columns ?? 2);
     const perColumn = Math.ceil(items.length / columns);
     const columnWidth = CONTENT_WIDTH / columns;
     const pitch = 15;
@@ -632,10 +632,10 @@ export class FormLayout {
   }
 
   /** Bold headings above side-by-side fields. */
-  private columnHeadings(row: Row) {
+  private columnHeadings(row: FormRow) {
     this.closeLine();
-    const headings = split(this.rowText(row, 1));
-    const widths = split(row.bredd).map((b) => num(b, undefined, rowRef(this.form.id, row._rad)));
+    const headings = this.choiceTexts(row);
+    const widths = row.columnWidths ?? [];
     this.ensureSpace(40);
     let x = MARGIN + this.labelWidth;
     const columnWidths = widths.length ? widths : headings.map(() => 100 / Math.max(headings.length, 1));
@@ -647,17 +647,16 @@ export class FormLayout {
     this.y -= 14;
   }
 
-  /** A table of text boxes: `rader` rows x one column per `delnycklar` entry. */
-  private table(row: Row) {
+  /** A table of text boxes: `lines` rows (3 if not given) x one column per choice. */
+  private table(row: FormRow) {
     this.closeLine();
-    const where = rowRef(this.form.id, row._rad);
-    const key = row.nyckel;
-    const labelText = this.rowText(row);
-    const headings = split(this.rowText(row, 1));
-    const subKeys = split(row.delnycklar);
-    const given = split(row.bredd).map((b) => num(b, undefined, where));
+    const key = row.key ?? "";
+    const labelText = this.rowText(row.text, true);
+    const headings = this.choiceTexts(row);
+    const subKeys = (row.choices ?? []).map((c) => c.key);
+    const given = row.columnWidths ?? [];
     const widths = given.length ? given : subKeys.map(() => 100 / subKeys.length);
-    const rowCount = Math.trunc(num(row.rader, 3, where));
+    const rowCount = row.lines ?? 3;
     if (labelText) this.paragraph(labelText, LABEL);
     const gap = 6;
     const usable = CONTENT_WIDTH - gap * (subKeys.length - 1);
@@ -717,9 +716,9 @@ export class FormLayout {
   }
 
   /** One name + contact line per witness, plus instructions. */
-  private witnesses(row: Row) {
+  private witnesses(row: FormRow) {
     this.closeLine();
-    const text = this.rowText(row);
+    const text = this.rowText(row.text, true);
     const lines = this.wrap(text, CONTENT_WIDTH, 9);
     const instructions = this.wrap(this.fill(this.sharedText("vittnesinstruktion")), CONTENT_WIDTH, 7.5);
     const height = lines.length * 11.7 + 6 + this.nWitness * (BOX_HEIGHT + ROW_GAP) + instructions.length * 9.5 + 6;
@@ -757,8 +756,8 @@ export class FormLayout {
   // ------------------------------------------------------------------ driver
   /** The form's title in the current language (English falls back to Swedish). */
   private titleText(): string {
-    const meta = this.form.meta;
-    return this.lang === "sv" ? meta.titel_svenska : meta.titel_english || meta.titel_svenska;
+    const title = this.form.title;
+    return this.lang === "sv" ? title.sv : title.en || title.sv;
   }
 
   /** Title and subtitle at the top of the first page. */
@@ -772,42 +771,39 @@ export class FormLayout {
   /**
    * Lays out the whole form.
    * @returns The layout, the field positions and related facts.
-   * @throws `DefinitionError` for unknown placeholders or bad numbers in the rows.
+   * @throws `DefinitionError` for unknown placeholders in the texts.
    */
   build(): LayoutResult {
     this.title();
-    const rows = this.form.rows.filter((row) => !(row.typ ?? "").startsWith("#"));
+    const rows = this.form.rows;
     rows.forEach((row, i) => {
-      const rowType = row.typ ?? "";
-      const next: Row = rows[i + 1] ?? {};
-      const sameLine = !!row.samma_rad;
-      const lastInLine = !(next.samma_rad && ROW_TYPES.has(next.typ ?? ""));
-      if (ROW_TYPES.has(rowType)) this.rowElement(row, sameLine, lastInLine);
-      else if (rowType === "rubrik") this.heading(row);
-      else if (rowType === "text") this.paragraph(this.rowText(row));
-      else if (rowType === "fet text") this.paragraph(this.rowText(row), PARAGRAPH, 9, "bold");
-      else if (rowType === "liten text") this.paragraph(this.rowText(row), PARAGRAPH, 7.5, "regular", GREY);
-      else if (rowType === "flerrad") this.multiline(row);
-      else if (rowType === "krysslista") {
-        const keys = split(row.delnycklar);
-        const options = split(this.rowText(row, 1));
-        const items: [string, string][] = [];
-        for (let index = 0; index < Math.min(keys.length, options.length); index++) {
-          items.push([`${row.nyckel}_${keys[index]}`, options[index]]);
-        }
+      this.where = row.source ?? rowRef(this.form.id, i + 1);
+      const next = rows[i + 1];
+      const sameLine = !!row.sameLine;
+      const lastInLine = !(next?.sameLine && LINE_ROW_TYPES.has(next.type));
+      if (LINE_ROW_TYPES.has(row.type)) this.rowElement(row, sameLine, lastInLine);
+      else if (row.type === "heading") this.heading(row);
+      else if (row.type === "paragraph") this.paragraph(this.rowText(row.text, true));
+      else if (row.type === "boldText") this.paragraph(this.rowText(row.text, true), PARAGRAPH, 9, "bold");
+      else if (row.type === "smallText") this.paragraph(this.rowText(row.text, true), PARAGRAPH, 7.5, "regular", GREY);
+      else if (row.type === "multiline") this.multiline(row);
+      else if (row.type === "checklist") {
+        const texts = this.choiceTexts(row);
+        const items: [string, string][] = (row.choices ?? []).map((c, index) => [`${row.key}_${c.key}`, texts[index]]);
         this.checklist(row, items);
-      } else if (rowType === "stipendielista") {
-        const column = this.lang === "en" ? "english" : "svenska";
-        const items: [string, string][] = this.defs.stip.filter((s) => s[column]).map((s) => [`stip_${s.nyckel}`, s[column]]);
+      } else if (row.type === "scholarshipList") {
+        const items: [string, string][] = this.defs.scholarships
+          .map((s): [string, string] => [`stip_${s.key}`, this.lang === "en" ? s.en : s.sv])
+          .filter(([, name]) => name);
         this.checklist(row, items);
-      } else if (rowType === "kolumnrubriker") this.columnHeadings(row);
-      else if (rowType === "tabell") this.table(row);
-      else if (rowType === "signatur") this.signature();
-      else if (rowType === "vittnen") this.witnesses(row);
-      else if (rowType === "mellanrum") {
+      } else if (row.type === "columnHeadings") this.columnHeadings(row);
+      else if (row.type === "table") this.table(row);
+      else if (row.type === "signature") this.signature();
+      else if (row.type === "witnesses") this.witnesses(row);
+      else if (row.type === "space") {
         this.closeLine();
-        this.y -= num(row.rader, 10);
-      } else if (rowType === "sidbrytning") this.newPage();
+        this.y -= row.height ?? 10;
+      } else if (row.type === "pageBreak") this.newPage();
     });
     this.closeLine();
     this.footer();
@@ -828,4 +824,17 @@ export class FormLayout {
       markers: this.markers,
     };
   }
+}
+
+/**
+ * The shared texts in one language, keyed by name. An empty English text
+ * falls back to the Swedish one.
+ * @param defs - The definitions.
+ * @param lang - The language.
+ * @returns Name to text, ready for `{name}` placeholders.
+ */
+export function sharedTexts(defs: FormDefinitions, lang: Lang): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const t of defs.sharedTexts) out[t.key] = lang === "en" ? t.en || t.sv : t.sv;
+  return out;
 }

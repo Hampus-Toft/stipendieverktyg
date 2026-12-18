@@ -13,6 +13,8 @@
  * - `;`-separated choices and their `delnycklar` become one list of `{ key, sv, en }`
  * - number cells become numbers, `samma_rad` becomes `true`, `kräver` a list
  * - comment rows (a `typ` starting with `#`) and rows without a type are left out
+ * - each form, row and scholarship remembers its sheet and row in `source`, so
+ *   messages still point into the workbook (not saved in `blanketter.json`)
  *
  * **What you will find here:** {@link convertWorkbook} and {@link ROW_TYPE_NAMES}.
  *
@@ -31,7 +33,8 @@ import {
   type SharedText,
 } from "../model/formDefinition";
 import { DefinitionError } from "../model/errors";
-import { msg, type ParamValue } from "../i18n/messages";
+import { msg, type Message, type ParamValue } from "../i18n/messages";
+import { DEFINITIONS_FILE } from "../project/projectFiles";
 import {
   parseDefinitions,
   parseDocumentKinds,
@@ -120,11 +123,31 @@ function convertRow(row: Row, formId: string): FormRow | undefined {
   out.maxLength = whole(row.max_tecken, where);
   if (row.samma_rad) out.sameLine = true;
   if (row.anteckning) out.note = row.anteckning;
+  out.source = where;
   return Object.fromEntries(Object.entries(out).filter(([, v]) => v !== undefined)) as FormRow;
 }
 
+/**
+ * Runs `convert` on each item, collecting the problems instead of stopping at the first.
+ * @param problems - Receives the message of every `DefinitionError` thrown.
+ * @returns The converted items; an item that failed is left out.
+ */
+function each<T, U>(items: T[], problems: Message[], convert: (item: T) => U | undefined): U[] {
+  const out: U[] = [];
+  for (const item of items) {
+    try {
+      const converted = convert(item);
+      if (converted !== undefined) out.push(converted);
+    } catch (e) {
+      if (!(e instanceof DefinitionError)) throw e;
+      problems.push(e.text);
+    }
+  }
+  return out;
+}
+
 /** Converts one row of the "Blanketter" sheet and the rows of the form's own sheet. */
-function convertForm(meta: Row, sheet: SheetData | undefined): FormDefinition {
+function convertForm(meta: Row, sheet: SheetData | undefined, problems: Message[]): FormDefinition {
   const where = rowRef("Blanketter", meta._rad);
   const med = (meta.med ?? "ja").toLowerCase();
   return {
@@ -141,7 +164,8 @@ function convertForm(meta: Row, sheet: SheetData | undefined): FormDefinition {
     certifiers: Math.trunc(num(meta.intygare, 0, where)),
     requires: split(meta["kräver"]).filter((k) => k),
     labelWidth: num(meta.etikettbredd, 150, where),
-    rows: sheet ? rowsOf(sheet).flatMap((r) => convertRow(r, meta.id) ?? []) : [],
+    rows: sheet ? each(rowsOf(sheet), problems, (r) => convertRow(r, meta.id)) : [],
+    source: where,
   };
 }
 
@@ -151,16 +175,15 @@ function convertForm(meta: Row, sheet: SheetData | undefined): FormDefinition {
  * @returns The definitions, with every form (also those whose `med` column
  *   leaves them out, as `included: false`), shared text, scholarship and
  *   document kind, in sheet order.
- * @throws `DefinitionError` for a missing sheet, an unknown row type, a
- *   number cell that is not a number, or choice lists of different lengths,
- *   naming the sheet and row.
+ * @throws `DefinitionError` for a missing sheet; or one listing every
+ *   unknown row type, number cell that is not a number, and pair of choice
+ *   lists of different lengths, each with its sheet and row.
  */
 export function convertWorkbook(sheets: SheetData[]): FormDefinitions {
   parseDefinitions(sheets); // the same checks for missing sheets as a build makes
   const byName = new Map(sheets.map((s) => [s.name, s]));
-  const forms = rowsOf(byName.get("Blanketter")!)
-    .filter((r) => r.id)
-    .map((r) => convertForm(r, byName.get(r.id)));
+  const problems: Message[] = [];
+  const forms = each(rowsOf(byName.get("Blanketter")!).filter((r) => r.id), problems, (r) => convertForm(r, byName.get(r.id), problems));
   const sharedTexts: SharedText[] = rowsOf(byName.get("Gemensamt")!)
     .filter((r) => r.nyckel)
     .map((r) => {
@@ -176,8 +199,10 @@ export function convertWorkbook(sheets: SheetData[]): FormDefinitions {
       en: r.english ?? "",
       requires: split(r["kräver"]).filter((k) => k),
       reminder: { sv: r["påminnelse_svenska"] ?? "", en: r["påminnelse_english"] ?? "" },
+      source: rowRef("Stipendier", r._rad),
     }));
   const kindSheet = byName.get("Dokumenttyper");
+  if (problems.length) throw new DefinitionError(msg("build-dialog-error-definitionMistakes", { file: DEFINITIONS_FILE }), problems);
   return {
     schemaVersion: SCHEMA_VERSION,
     forms,

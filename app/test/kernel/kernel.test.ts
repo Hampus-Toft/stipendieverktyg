@@ -33,6 +33,8 @@ import {
   split,
 } from "../../src/kernel/build/texts";
 import { parseDefinitions, parseDocumentKinds } from "../../src/kernel/build/definitions";
+import { convertWorkbook } from "../../src/kernel/build/convertWorkbook";
+import { DefinitionError } from "../../src/kernel/model/errors";
 import { FormLayout } from "../../src/kernel/build/layoutEngine";
 import type { LayoutText } from "../../src/kernel/model/layout";
 import { validateForm, validateRequirements } from "../../src/kernel/build/validate";
@@ -450,7 +452,7 @@ describe("definitions", () => {
     expect(parseDefinitions(sheets([])).kinds).toBeUndefined();
   });
   it("reports every problem with sheet and row", () => {
-    const defs = parseDefinitions(sheets([
+    const rows = [
       [
         "fält",
         "Namn",
@@ -471,17 +473,23 @@ describe("definitions", () => {
         "",
         "",
       ],
-    ]));
-    const errs = validateForm(defs.forms[0], defs.stip);
-    expect(errs.map((e) => e.key)).toEqual([
-      "build-dialog-error-invalidKey",
-      "build-dialog-error-choicesSubKeysMismatch",
-      "build-dialog-error-unknownType",
-    ]);
-    expect(errs.map(translator(CATALOGS.en))).toEqual([
-      "test row 2: the key 'Namn' may only contain a–z, 0–9 and _",
+    ];
+    // rows that cannot be converted are all reported together
+    let error: unknown;
+    try {
+      convertWorkbook(sheets(rows));
+    } catch (e) {
+      error = e;
+    }
+    expect(error).toBeInstanceOf(DefinitionError);
+    expect((error as DefinitionError).details.map(translator(CATALOGS.en))).toEqual([
       "test row 3: 2 choices in val_svenska but 1 sub-keys (delnycklar)",
       "test row 4: unknown type 'unknown'",
+    ]);
+    // the rest is checked once the workbook converts
+    const defs = convertWorkbook(sheets(rows.slice(0, 1)));
+    expect(validateForm(defs.forms[0], defs.scholarships).map(translator(CATALOGS.en))).toEqual([
+      "test row 2: the key 'Namn' may only contain a–z, 0–9 and _",
     ]);
   });
   it("stops on a kräver column that names an unknown kind of document", () => {
@@ -492,43 +500,34 @@ describe("definitions", () => {
       return sh;
     };
     // without a Dokumenttyper sheet, the kinds in code are known
-    expect(validateRequirements(parseDefinitions(withRequirement("test; ladok_intyg")))).toEqual([]);
+    expect(validateRequirements(convertWorkbook(withRequirement("test; ladok_intyg")))).toEqual([]);
     const typo = withRequirement("ladok_intg");
-    expect(validateRequirements(parseDefinitions(typo)).map(translator(CATALOGS.en))).toEqual([
+    expect(validateRequirements(convertWorkbook(typo)).map(translator(CATALOGS.en))).toEqual([
       "Blanketter row 2: kräver names 'ladok_intg', which is neither on the sheet Dokumenttyper nor a form. Check the spelling, or add the kind to Dokumenttyper.",
     ]);
     // with the sheet, only its kinds are known
     const withSheet = withRequirement("medlemskap; ladok_intyg");
     withSheet.push({ name: "Dokumenttyper", rows: [["nyckel", "pdf"], ["medlemskap", "False"]] });
-    expect(validateRequirements(parseDefinitions(withSheet)).map((e) => e.params?.kind)).toEqual(["ladok_intyg"]);
+    expect(validateRequirements(convertWorkbook(withSheet)).map((e) => e.params?.kind)).toEqual(["ladok_intyg"]);
     // the Stipendier sheet's kräver is checked too
     const onStip = withRequirement("");
     onStip[2].rows = [["nyckel", "kräver"], ["resa", "personbevis; personbvis"]];
-    expect(validateRequirements(parseDefinitions(onStip)).map(translator(CATALOGS.en))).toEqual([
+    expect(validateRequirements(convertWorkbook(onStip)).map(translator(CATALOGS.en))).toEqual([
       "Stipendier row 2: kräver names 'personbvis', which is neither on the sheet Dokumenttyper nor a form. Check the spelling, or add the kind to Dokumenttyper.",
     ]);
   });
   it("stores the requirements and reminders of the scholarships on a form", () => {
-    const stip: Record<string, string>[] = [
-      {
-        nyckel: "resa",
-        "kräver": "personbevis; ",
-        "påminnelse_svenska": "Bifoga personbevis.",
-        "påminnelse_english": "",
-        _rad: "2",
-      },
-      {
-        nyckel: "flit",
-        "kräver": "",
-        "påminnelse_svenska": "",
-        "påminnelse_english": "",
-        _rad: "3",
-      },
-      {
-        nyckel: "annan",
-        "kräver": "ladok_intyg",
-        _rad: "4",
-      },
+    const scholarship = (key: string, requires: string[], reminder = "") => ({
+      key,
+      sv: key,
+      en: key,
+      requires,
+      reminder: { sv: reminder, en: "" },
+    });
+    const stip = [
+      scholarship("resa", ["personbevis"], "Bifoga personbevis."),
+      scholarship("flit", []),
+      scholarship("annan", ["ladok_intyg"]),
     ];
     const field = (name: string) => ({
       name,
@@ -630,7 +629,7 @@ describe("definitions", () => {
     ]);
   });
   it("says what each text is: title, headings, labels, help texts, footer", () => {
-    const defs = parseDefinitions([
+    const defs = convertWorkbook([
       {
         name: "Blanketter",
         rows: [

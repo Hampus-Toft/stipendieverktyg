@@ -3,7 +3,6 @@
   "build-dialog-error-choicesLanguageMismatch": "{where}: different number of choices in Swedish ({sv}) and English ({en})",
   "build-dialog-error-choicesMissing": "{where}: val_svenska is missing",
   "build-dialog-error-choicesSubKeysMismatch": "{where}: {choices} choices in val_svenska but {subKeys} sub-keys (delnycklar)",
-  "build-dialog-error-columnNotANumber": "{where}: the column {column} must be a number, not '{value}'",
   "build-dialog-error-definitionMistakes": "Mistakes in {file}:",
   "build-dialog-error-definitionsFileNotJson": "{file} cannot be read: it is not valid JSON ({details}). Undo the last change made to it outside the app, or restore a copy.",
   "build-dialog-error-definitionsFileTooNew": "{file} was saved by a newer version of the app (format {version}). Update the app to open it.",
