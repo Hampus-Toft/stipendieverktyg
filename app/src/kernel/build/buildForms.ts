@@ -111,9 +111,15 @@ export async function layOutForm(
   lang: Lang,
   encoder: MarkerEncoder | null,
 ): Promise<{ layout: LayoutResult; hash: string }> {
-  const first = new FormLayout(defs, form, lang, ports.metrics, encoder).build();
+  const breakBefore = new Set<number>();
+  let first = new FormLayout(defs, form, lang, ports.metrics, encoder).build();
+  // PoC: move orphaned headings to the next page, one at a time from the top
+  for (let pass = 0; pass < 10 && first.orphans.some((o) => !breakBefore.has(o)); pass++) {
+    breakBefore.add(first.orphans.find((o) => !breakBefore.has(o))!);
+    first = new FormLayout(defs, form, lang, ports.metrics, encoder, { breakBefore }).build();
+  }
   const hash = await geometryHash(ports.hasher, form.id, lang, first.fields);
-  const layout = new FormLayout(defs, form, lang, ports.metrics, encoder, { totalPages: first.pageCount, formHash: hash }).build();
+  const layout = new FormLayout(defs, form, lang, ports.metrics, encoder, { totalPages: first.pageCount, formHash: hash, breakBefore }).build();
   return { layout, hash };
 }
 

@@ -220,6 +220,23 @@ export interface FormDefinition {
   labelWidth: number;
   /** The rows, top to bottom. */
   rows: FormRow[];
+  /** PoC: an image above the title (key into `images`). */
+  header?: { image: string; align: "left" | "center" | "right" | "both"; width: number };
+  /** PoC: a faint image behind the text of every page. */
+  watermark?: { image: string; opacity: number; width: number };
+  /** PoC: title alignment. */
+  titleAlign?: "left" | "center";
+}
+
+/** PoC: an image the forms can use, stored in the definitions file. */
+export interface FormImage {
+  key: string;
+  /** `data:image/png;base64,...` */
+  dataUrl: string;
+  /** Pixel size, for the aspect ratio. */
+  pixelWidth: number;
+  pixelHeight: number;
+  alt: LocalText;
 }
 
 /** A text forms can use anywhere as `{key}`, such as the nation's name or the footer. */
@@ -263,4 +280,6 @@ export interface FormDefinitions {
    * the list built into the app.
    */
   documentKinds: DocumentKind[];
+  /** PoC: images. */
+  images?: FormImage[];
 }

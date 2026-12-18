@@ -139,6 +139,8 @@ export interface LayoutResult {
   nCert: number;
   /** Every scan marker drawn (empty when scan marks are off). */
   markers: MarkerPlacement[];
+  /** PoC: headings (0-based rows) left at the bottom of a page without their first rows. */
+  orphans: number[];
 }
 
 /** Settings for one layout pass. */
@@ -152,6 +154,8 @@ export interface LayoutOptions {
   formHash?: string;
   /** Print the scan marks for paper copies. Default `true`. */
   scanMarks?: boolean;
+  /** PoC: rows (0-based) that start a new page, found by an earlier pass. */
+  breakBefore?: ReadonlySet<number>;
 }
 
 /**
@@ -170,6 +174,9 @@ export class FormLayout {
   /** Where the row being laid out is, for messages: `"ansokan row 14"`. */
   private where: ParamValue = "";
   private pages: LayoutPage[] = [{ items: [] }];
+  private readonly breakBefore: ReadonlySet<number>;
+  /** PoC: the page each row ended on. */
+  private rowPages: number[] = [];
   private page = 0;
   private y = TOP;
   /** The line of side-by-side fields being filled (`sameLine`): its top, where the next field starts, and its lowest point. */
@@ -206,6 +213,7 @@ export class FormLayout {
     this.totalPages = opts.totalPages;
     this.hash = opts.formHash ?? "------";
     this.scanMarks = (opts.scanMarks ?? true) && markerEncoder !== null;
+    this.breakBefore = opts.breakBefore ?? new Set();
     this.labelWidth = formDef.labelWidth;
     this.nWitness = formDef.witnesses;
     this.nCert = formDef.certifiers;
@@ -329,7 +337,7 @@ export class FormLayout {
           y: y + size - (rowIndex + 1) * cell,
           width: (column - runStart) * cell,
           height: cell,
-          fill: BLACK,
+          fill: process.env.POC_MARK_GREY ? { r: Number(process.env.POC_MARK_GREY), g: Number(process.env.POC_MARK_GREY), b: Number(process.env.POC_MARK_GREY) } : BLACK,
           lineWidth: 0,
         });
       }
@@ -562,6 +570,17 @@ export class FormLayout {
     this.y -= 11;
   }
 
+  /** PoC: an image from the definitions. */
+  private imageItem(key: string, x: number, yTop: number, widthPt: number, opacity: number, decorative: boolean): number {
+    const image = (this.defs.images ?? []).find((i) => i.key === key);
+    if (!image) return 0;
+    const h = widthPt * image.pixelHeight / image.pixelWidth;
+    const item: LayoutItem = { kind: "image", dataUrl: image.dataUrl, x, y: yTop - h, width: widthPt, height: h, opacity };
+    if (!decorative) item.alt = this.rowText(image.alt);
+    this.items.push(item);
+    return h;
+  }
+
   /** Running text across the full width (`role` says whether it is a paragraph, a label or a help text). */
   private paragraph(text: string, role: TextRole = PARAGRAPH, size = 9, font: FontStyle = "regular", color: Rgb = BLACK) {
     this.closeLine();
@@ -762,9 +781,39 @@ export class FormLayout {
 
   /** Title and subtitle at the top of the first page. */
   private title() {
-    this.label(MARGIN, this.y - 16, this.fill(this.titleText()), TITLE, { size: 16, font: "bold" });
+    const header = this.form.header;
+    const center = this.form.titleAlign === "center";
+    if (header) {
+      const w = header.width * 72 / 25.4;
+      // stay below the QR code
+      const top = this.y + 2;
+      let h = 0;
+      if (header.align === "left") {
+        h = this.imageItem(header.image, MARGIN, top, w, 1, false);
+        const tx = MARGIN + w + 14;
+        this.label(tx, top - h / 2 - 2, this.fill(this.titleText()), TITLE, { size: 16, font: "bold" });
+        this.label(tx, top - h / 2 - 16, this.fill(this.sharedText("undertitel")), PARAGRAPH, { size: 8.5, color: GREY });
+        this.y = top - h - 10;
+        return;
+      }
+      if (header.align === "both") {
+        h = this.imageItem(header.image, MARGIN, top, w, 1, false);
+        this.imageItem(header.image, PAGE_W - MARGIN - w, top, w, 1, true);
+        // title sits between the two images
+        this.label(PAGE_W / 2, top - h / 2 - 2, this.fill(this.titleText()), TITLE, { size: 16, font: "bold", align: "center" });
+        this.label(PAGE_W / 2, top - h / 2 - 16, this.fill(this.sharedText("undertitel")), PARAGRAPH, { size: 8.5, color: GREY, align: "center" });
+        this.y = top - h - 10;
+        return;
+      }
+      const x = header.align === "center" ? (PAGE_W - w) / 2 : header.align === "right" ? PAGE_W - MARGIN - w : MARGIN;
+      h = this.imageItem(header.image, x, top, w, 1, false);
+      this.y = top - h - 8;
+    }
+    const x = center ? PAGE_W / 2 : MARGIN;
+    const align = center ? "center" : "left";
+    this.label(x, this.y - 16, this.fill(this.titleText()), TITLE, { size: 16, font: "bold", align });
     this.y -= 31;
-    this.label(MARGIN, this.y, this.fill(this.sharedText("undertitel")), PARAGRAPH, { size: 8.5, color: GREY });
+    this.label(x, this.y, this.fill(this.sharedText("undertitel")), PARAGRAPH, { size: 8.5, color: GREY, align });
     this.y -= 14;
   }
 
@@ -781,6 +830,7 @@ export class FormLayout {
       const next = rows[i + 1];
       const sameLine = !!row.sameLine;
       const lastInLine = !(next?.sameLine && LINE_ROW_TYPES.has(next.type));
+      if (this.breakBefore.has(i) && this.y < TOP - 1) this.newPage();
       if (LINE_ROW_TYPES.has(row.type)) this.rowElement(row, sameLine, lastInLine);
       else if (row.type === "heading") this.heading(row);
       else if (row.type === "paragraph") this.paragraph(this.rowText(row.text, true));
@@ -804,9 +854,38 @@ export class FormLayout {
         this.closeLine();
         this.y -= row.height ?? 10;
       } else if (row.type === "pageBreak") this.newPage();
+      this.rowPages[i] = this.page;
+    });
+    // PoC: a heading is orphaned when its third row (or its last, in a shorter section) is on a later page
+    const orphans: number[] = [];
+    rows.forEach((row, i) => {
+      if (row.type !== "heading") return;
+      let seen = 0;
+      let last = i;
+      for (let j = i + 1; j < rows.length && rows[j].type !== "heading" && rows[j].type !== "pageBreak"; j++) {
+        if (rows[j].sameLine) continue;
+        last = j;
+        if (++seen === 3) break;
+      }
+      if (this.rowPages[last] !== this.rowPages[i] && process.env.POC_KEEP !== "0") orphans.push(i);
     });
     this.closeLine();
     this.footer();
+    const mark = this.form.watermark;
+    if (mark) {
+      for (let p = 0; p < this.pages.length; p++) {
+        const saved = this.page;
+        this.page = p;
+        const before = this.items.length;
+        const w = mark.width * 72 / 25.4;
+        const image = (this.defs.images ?? []).find((i) => i.key === mark.image);
+        const h = image ? w * image.pixelHeight / image.pixelWidth : 0;
+        this.imageItem(mark.image, (PAGE_W - w) / 2, (PAGE_H + h) / 2, w, mark.opacity, true);
+        const added = this.items.splice(before);
+        this.items.unshift(...added);
+        this.page = saved;
+      }
+    }
     return {
       document: {
         title: this.fill(this.titleText()),
@@ -822,6 +901,7 @@ export class FormLayout {
       nWitness: this.nWitness,
       nCert: this.nCert,
       markers: this.markers,
+      orphans,
     };
   }
 }

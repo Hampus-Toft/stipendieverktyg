@@ -228,6 +228,20 @@ export class PdfKitFormRenderer implements PdfFormRenderer {
             this.drawTaggedText(pdf, openText, item, height);
             break;
           }
+          case "image": {
+            closeText();
+            if (item.alt) {
+              const figure = pdf.struct("Figure", { alt: item.alt } as never, () => {
+                doc.save().opacity(item.opacity).image(item.dataUrl, item.x, height - item.y - item.height, { width: item.width, height: item.height }).restore();
+              });
+              root.add(figure);
+            } else {
+              pdf.markContent("Artifact", { type: "Layout" });
+              doc.save().opacity(item.opacity).image(item.dataUrl, item.x, height - item.y - item.height, { width: item.width, height: item.height }).restore();
+              pdf.endMarkedContent();
+            }
+            break;
+          }
           case "line":
             pdf.markContent("Artifact", { type: "Layout" });
             doc.save()

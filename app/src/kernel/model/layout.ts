@@ -135,6 +135,7 @@ export type LayoutItem =
       multiline: boolean;
       style: FieldStyle;
     }
+  | { kind: "image"; dataUrl: string; x: number; y: number; width: number; height: number; opacity: number; alt?: string }
   | { kind: "checkBox"; name: string; x: number; y: number; size: number; tooltip: string; style: FieldStyle }
   | { kind: "radio"; name: string; value: string; x: number; y: number; size: number; tooltip: string; style: FieldStyle };
 

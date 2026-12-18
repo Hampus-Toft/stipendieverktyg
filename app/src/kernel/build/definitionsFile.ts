@@ -206,6 +206,9 @@ function readForm(value: unknown, path: Path): FormDefinition {
     "requires",
     "labelWidth",
     "rows",
+    "header",
+    "watermark",
+    "titleAlign",
   ]);
   return {
     id: r.text("id"),
@@ -217,6 +220,9 @@ function readForm(value: unknown, path: Path): FormDefinition {
     requires: r.texts("requires"),
     labelWidth: r.number("labelWidth", true) ?? 150,
     rows: r.list("rows", readRow, []),
+    ...(r.has("header") ? { header: r.value("header") as FormDefinition["header"] } : {}),
+    ...(r.has("watermark") ? { watermark: r.value("watermark") as FormDefinition["watermark"] } : {}),
+    ...(r.has("titleAlign") ? { titleAlign: r.value("titleAlign") as FormDefinition["titleAlign"] } : {}),
   };
 }
 
@@ -296,6 +302,7 @@ export function parseDefinitionsFile(text: string): FormDefinitions {
     "sharedTexts",
     "scholarships",
     "documentKinds",
+    "images",
   ]);
   const version = r.count("schemaVersion");
   if (version > SCHEMA_VERSION) throw new DefinitionError(msg("build-dialog-error-definitionsFileTooNew", { file: DEFINITIONS_FILE, version }));
@@ -305,6 +312,7 @@ export function parseDefinitionsFile(text: string): FormDefinitions {
     sharedTexts: r.list("sharedTexts", readSharedText, []),
     scholarships: r.list("scholarships", readScholarship, []),
     documentKinds: r.list("documentKinds", readDocumentKind, []),
+    ...(r.has("images") ? { images: r.value("images") as FormDefinitions["images"] } : {}),
   };
 }
 

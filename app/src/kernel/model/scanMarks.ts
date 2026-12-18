@@ -40,9 +40,9 @@ export const A4_HEIGHT = 841.8897637795277;
 /** Distance from the paper edge to every mark: 8 mm, safely inside what all common printers can print. */
 export const PRINT_SAFE_INSET = 8 * MM;
 /** Side length of a corner marker: 8 mm. */
-export const MARKER_SIZE = 8 * MM;
+export const MARKER_SIZE = Number(process.env.POC_MARK_MM ?? 8) * MM;
 /** Side length of the QR code: 8 mm. */
-export const QR_SIZE = 8 * MM;
+export const QR_SIZE = Number(process.env.POC_QR_MM ?? 8) * MM;
 /** Marker family. Must match the MarkerEncoder and ScanRectifier adapters. */
 export const MARKER_DICTIONARY = "DICT_4X4_50";
 /** A marker is 6 x 6 squares: 4 x 4 data squares plus a black border. */
