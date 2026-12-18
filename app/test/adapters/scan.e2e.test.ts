@@ -39,7 +39,7 @@ describe("paper copies (scan marks)", () => {
 
   beforeAll(async () => {
     dir = await mkdtemp(join(tmpdir(), "scan-"));
-    await copyFile(join(FIX, "blankettdefinitioner.xlsx"), join(dir, "blankettdefinitioner.xlsx"));
+    await copyFile(join(FIX, "blanketter.json"), join(dir, "blanketter.json"));
     const report = await buildForms(await createNodeBuildPorts(), dir);
     const built = report.built.find((f) => f.formId === "ansokan" && f.lang === "sv")!;
     tid = templateId(built.formId, built.lang, built.hash);

@@ -2,12 +2,11 @@
 
 Stipendieverktyg: a Tauri + TypeScript desktop app for a student nation
 (Gästrike-Hälsinge nation, Uppsala). It **builds** fillable PDF scholarship
-forms from `blankettdefinitioner.xlsx` and **imports** submitted applications
+forms from `blanketter.json` (edited in the app's form designer) and **imports** submitted applications
 (digital, eduSign-signed, or scanned/photographed paper) into `ansokningar.xlsx`.
 Full explanation: `docs/ARCHITECTURE.md`. Read it before any non-trivial change.
 
-The app lives in `app/`. At the root, `blankettdefinitioner.xlsx` (and the same
-definitions as `blanketter.json`, ADR 0015), `blanketter/`, `mallar/` and
+The app lives in `app/`. At the root, `blanketter.json` (ADR 0015), `blanketter/`, `mallar/` and
 `exempel/` are the nation's form definitions, published forms, template archive
 and samples. Do not modify them by hand.
 
@@ -24,7 +23,6 @@ npm run build && npm run test:ui  # built UI and self-check page end to end in C
 npm run build:selfcheck           # only the applicant self-check page, into dist-selfcheck/
 npm run app:build                 # native installer (needs Rust; Linux: libwebkit2gtk-4.1-dev etc.)
 npm run cli -- build <project>    # same use cases from the terminal
-npm run cli -- convert <project>  # write blanketter.json from the project's workbook
 ```
 
 ## Architecture rules (enforced by `test/architecture.test.ts`)
@@ -120,9 +118,6 @@ replaced by rewriting one adapter.
 
 ## Pitfalls already solved (don't reintroduce)
 
-- **ExcelJS cannot read `blankettdefinitioner.xlsx`** (comment parts stored with
-  absolute paths). Reading uses `read-excel-file`; ExcelJS is used only to write
-  the review workbook.
 - **pdf.js drops text outside the page box.** The text adapter reads from a copy
   with enlarged boxes (`withEnlargedPageBoxes`), needed for overflowing text in flattened fields.
 - **PDFKit's form helpers write no appearances and no `MaxLen`.** The PDFKit
@@ -143,7 +138,7 @@ replaced by rewriting one adapter.
 
 ## Test data
 
-`app/test/fixtures/`: `blankettdefinitioner.xlsx` (and `blanketter.json`), sample applications in
+`app/test/fixtures/`: `blanketter.json`, sample applications in
 `exempel/HT26/inkommet/` (signed and flattened, unsigned, missing witness,
 misspelled witness, overflow, invalid personnummer). They were filled in on
 older form versions, whose entries are in `test/fixtures/mallar/index.json`;

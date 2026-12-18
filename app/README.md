@@ -33,7 +33,7 @@ src/ui/            the app window (index.html is in this folder)
 src-tauri/         the native shell (Rust): window, file and dialog plugins
 test/              tests; fixtures/ holds the sample definitions and applications
 scripts/           command line, UI smoke test, generators
-resources/         starter blankettdefinitioner.xlsx shipped with the app
+resources/         starter blanketter.json shipped with the app
 ```
 
 Every file starts with a banner explaining what it is; hover any function in

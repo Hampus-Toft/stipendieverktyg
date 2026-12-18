@@ -7,10 +7,8 @@
  * 2. no mark, including its white margin, overlaps anything on the form
  * 3. every page has four markers with numbers unique to that page
  */
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { convertWorkbook } from "../../src/kernel/build/convertWorkbook";
+import { testDefinitions } from "../support/definitions";
 import { FormLayout, PAGE_H, PAGE_W } from "../../src/kernel/build/layoutEngine";
 import { validateForm } from "../../src/kernel/build/validate";
 import type { LayoutItem } from "../../src/kernel/model/layout";
@@ -39,8 +37,7 @@ const WORST_PRINTER_MARGIN = 6.35 * MM;
 
 async function allLayouts() {
   const ports = await createNodeBuildPorts();
-  const bytes = new Uint8Array(await readFile(join(__dirname, "..", "fixtures", "blankettdefinitioner.xlsx")));
-  const defs = convertWorkbook(await ports.spreadsheet.readSheets(bytes));
+  const defs = await testDefinitions();
   defs.forms.forEach((f) => expect(validateForm(f, defs.scholarships)).toEqual([]));
   return defs.forms.flatMap((form) =>
     (["sv", "en"] as const).map((lang) => ({

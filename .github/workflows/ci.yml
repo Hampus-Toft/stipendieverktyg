@@ -75,6 +75,6 @@ jobs:
           echo "$VERAPDF_SHA256  $jar" | sha256sum --check
           project="$RUNNER_TEMP/forms"
           mkdir -p "$project"
-          cp test/fixtures/blankettdefinitioner.xlsx "$project/"
+          cp test/fixtures/blanketter.json "$project/"
           npm run cli -- build "$project"
           java -cp "$jar" org.verapdf.apps.GreenfieldCliWrapper --flavour ua1 --format text "$project"/blanketter/*.pdf

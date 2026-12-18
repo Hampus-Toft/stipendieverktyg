@@ -28,8 +28,8 @@ to *How the code is organised*) needs no programming knowledge.
 Stipendieverktyg is a desktop app for Windows, Mac and Linux. It does two jobs
 for a student nation's scholarship committee:
 
-1. **Builds the application forms.** From one Excel workbook the nation creates
-   fillable PDF forms, in Swedish and English, to publish on its website.
+1. **Builds the application forms.** From the forms the nation describes in the
+   app's form designer it creates fillable PDF forms, in Swedish and English, to publish on its website.
    Applicants fill them in on a computer and sign them with eduSign.
 2. **Reads the applications.** It reads every submitted form (and its
    attachments) into one Excel workbook. It checks signatures, personal identity
@@ -61,7 +61,7 @@ regardless of technical skill, and that a machine can read straight into Excel.
 ```mermaid
 flowchart LR
   subgraph Nation["The nation"]
-    D["blankettdefinitioner.xlsx<br/>(texts and questions)"]
+    D["blanketter.json<br/>(texts and questions,<br/>edited in the app)"]
     R["ansokningar.xlsx<br/>(review workbook)"]
   end
   subgraph App["Stipendieverktyg"]
@@ -77,8 +77,8 @@ flowchart LR
   B -.-> P -.-> I
 ```
 
-**Building forms.** The nation describes each form in Excel, one row per line on
-the form ("a text field for the name", "a heading", "tick boxes for every
+**Building forms.** The nation describes each form in the app's form designer
+(*Blanketter* tab), one row per line on the form ("a text field for the name", "a heading", "tick boxes for every
 scholarship"). Pressing *Bygg blanketter* creates every form in both languages.
 Every field gets a fixed name; that name later becomes a column in the review
 workbook.
@@ -144,7 +144,7 @@ flowchart TB
   end
   P -. "kept by" .-> A
   subgraph Adapters["Adapters — one library each (src/adapters)"]
-    A["pdf-lib · pdf.js · PKI.js · ExcelJS · read-excel-file<br/>OpenCV · zxing · Tauri fs · …"]
+    A["pdf-lib · pdf.js · PKI.js · ExcelJS<br/>OpenCV · zxing · Tauri fs · …"]
   end
   C["Composition roots<br/>src/composition"] -- "chooses" --> A
 ```
@@ -194,10 +194,10 @@ stipendieverktyg/                   the repository
 │  │  ├─ locales/                   en.json (source language) and sv.json: every text the user sees
 │  │  └─ ui/                        the app window's code (index.html is in app/)
 │  ├─ src-tauri/                    the native shell (Rust): opens the window; file, folder-dialog and folder-memory plugins
-│  ├─ resources/                    the starter blankettdefinitioner.xlsx shipped with the app
+│  ├─ resources/                    the starter blanketter.json shipped with the app
 │  ├─ scripts/                      command line, UI smoke test, icon and marker-table generators
 │  └─ test/                         unit, contract, architecture and end-to-end tests (+ fixtures)
-├─ blankettdefinitioner.xlsx        the nation's form definitions
+├─ blanketter.json                 the nation's form definitions
 ├─ blanketter/, mallar/, exempel/   published forms, template archive and samples
 ├─ .github/workflows/               CI (tests on every pull request) and Release (installers for every OS)
 ├─ docs/ARCHITECTURE.md             this document
@@ -216,14 +216,14 @@ documentation cannot quietly fall behind the code.
 
 ### Building forms (`kernel/build/buildForms.ts`)
 
-1. **Read the definitions** (`SpreadsheetReader` port) and convert the sheets
-   into the typed form definition model (`convertWorkbook.ts`,
-   `model/formDefinition.ts`, ADR 0015). Cells that cannot be converted (an
-   unknown type, a number that is not a number) are listed together.
+1. **Read the definitions**: `blanketter.json` through the `FileSystem` port,
+   parsed into the typed form definition model (`definitionsFile.ts`,
+   `model/formDefinition.ts`, ADR 0015). A file that cannot be read lists
+   every wrong value with its place in the file.
 2. **Check every row** (`validate.ts`). All mistakes are listed together with
-   sheet and row number, such as *"ansokan rad 14: okänd typ 'fätl'"*, and
-   nothing is written until the workbook is correct. Every name in a `kräver`
-   column must be a kind on the *Dokumenttyper* sheet (or, without that sheet,
+   form and row number, such as *"ansokan rad 14: …"*, and
+   nothing is written until the definitions are correct. Every required
+   attachment must be one of the document kinds (or, when there are none,
    a kind in `DOC_TYPES`) or a form id, so a typo cannot silently drop a
    requirement (ADR 0012, rule 4).
    Each problem is a `DefinitionProblem` that also says which form and row
@@ -313,8 +313,8 @@ flowchart LR
    - **What is it?** (`classify.ts`) Our own forms are recognised by the code in
      their footer. Attachments are recognised by keywords (for example "Ladok",
      "Resultatintyg"), taken from the document kinds stored with the most
-     recently built form version (the *Dokumenttyper* sheet, ADR 0012); an index
-     built before that sheet existed falls back to `DOC_TYPES` in the code. Kinds
+     recently built form version (the definitions' document kinds, ADR 0012); an index
+     built before document kinds were stored falls back to `DOC_TYPES` in the code. Kinds
      that need not be a PDF are never recognised. Old paper versions of our own
      forms are recognised by keywords in the code. Anything else is listed for a
      person to look at.
@@ -394,7 +394,7 @@ Pages from several files (one photo per page) are merged per form.
 
 | Path | What it is | Who writes it |
 |---|---|---|
-| `blankettdefinitioner.xlsx` | The nation's description of every form | the nation, in Excel |
+| `blanketter.json` | The nation's description of every form | the nation, in the app's form designer |
 | `blanketter/*.pdf` | Finished forms to publish | the app |
 | `mallar/index.json` | Template index: where every field of every version is | the app (never edit or delete) |
 | `mallar/<id>-<lang>-<code>.pdf` | Archive copy of every version ever built | the app |
@@ -406,45 +406,35 @@ Pages from several files (one photo per page) are merged per form.
 | `inkommet/<applicant>/…` | One folder per applicant with all their files (subfolders allowed) |
 | `ansokningar.xlsx` | The review workbook written by the app |
 
-### `blankettdefinitioner.xlsx`
+### `blanketter.json` (ADR 0015)
 
-| Sheet | One row per | Important columns |
+The nation's description of every form, edited in the app's form designer
+(*Blanketter* tab). It is described by `app/src/kernel/model/formDefinition.ts`
+and read and written by `app/src/kernel/build/definitionsFile.ts`. It starts
+with `schemaVersion` (1), then:
+
+| Part | One entry per | Holds |
 |---|---|---|
-| **Blanketter** | form | `id` (also the name of its sheet), `med` (include? ja/nej), `titel_svenska`, `titel_english`, `filnamn_svenska`, `filnamn_english`, `vittnen` (witnesses), `intygare` (certifiers), `kräver` (required attachments, `;`-separated), `etikettbredd` (label width) |
-| **Gemensamt** | shared text | `nyckel`, `svenska`, `english`. Use anywhere as `{nyckel}`. |
-| **Stipendier** | scholarship | `nyckel`, `svenska`, `english`, and optionally `kräver` (document kinds required when the scholarship is ticked, `;`-separated), `påminnelse_svenska` and `påminnelse_english` (a reminder for the applicant) |
-| **Dokumenttyper** (optional) | kind of document an applicant attaches | `nyckel` (used in `kräver`), `svenska`, `english`, `nyckelord` (keywords, `;`-separated; any of them in a PDF's text identifies the kind), `pdf` (checkbox; empty counts as ticked; unticked means any file format, never checked by the app) |
-| *one per form* | line on the form | `typ`, `nyckel` (field name: a–z, 0–9, _), `svenska`, `english`, `val_svenska`/`val_english` (choices, `;`-separated), `delnycklar` (sub-field names), `bredd`, `rader`, `kolumner`, `max_tecken`, `samma_rad` (same line as previous), `hjälp_svenska`/`hjälp_english` (help text) |
+| `forms` | form | `id`, whether it is built, titles and file names in Swedish and English, witnesses, certifiers, required attachments (`requires`), label width, and its `rows` |
+| `rows` (in a form) | line on the form | `type` (an English identifier: `text`, `digits`, `choice`, `heading`, ...), `key` (field name: a–z, 0–9, _), texts, choices (`{ key, sv, en }`), sub-keys, width, lines, columns, maximum characters, same line as previous, help texts |
+| `sharedTexts` | shared text | `key`, `sv`, `en`. Use anywhere as `{key}`. |
+| `scholarships` | scholarship | `key`, `sv`, `en`, and optionally the document kinds required when it is ticked and a reminder for the applicant |
+| `documentKinds` | kind of document an applicant attaches | `key` (used in `requires`), `sv`, `en`, keywords (any of them in a PDF's text identifies the kind), and whether it must be a PDF |
 
-Row types are listed in `ROW_TYPE_NAMES` in `app/src/kernel/build/convertWorkbook.ts`. The workbook's own
-**Läs mig** sheet explains them for the people who edit it.
-
-### `blanketter.json` (being introduced, ADR 0015)
-
-The form designer keeps the same definitions in one JSON file in the project
-folder, described by `app/src/kernel/model/formDefinition.ts` and read and
-written by `app/src/kernel/build/definitionsFile.ts`. It starts with
-`schemaVersion` (1), then `forms` (each with its `rows`), `sharedTexts`,
-`scholarships` and `documentKinds`. Row types are English identifiers
-(`text`, `digits`, `choice`, `heading`, ...) and choices are lists of
-`{ key, sv, en }`. Reading rejects unknown properties and wrong values with the
-place in the file, such as `forms/ansokan/rows/6/type`; writing always gives
-the same text for the same definitions. `app/src/kernel/build/convertWorkbook.ts`
-converts a workbook into this model, keeping every cell's meaning.
-
-Which file is read (`readDefinitions` in `kernel/build/buildForms.ts`):
-`blanketter.json` when the project has one, otherwise the workbook. The
-designer and the build read the same file, and the designer's first save in an
-older project creates it. Building from a saved file
-gives the same version codes as building from the workbook it came from
-(`test/kernel/definitionsSource.test.ts`).
+Reading rejects unknown properties and wrong values with the place in the
+file, such as `forms/ansokan/rows/6/type`; writing always gives the same text
+for the same definitions. Row types are listed in `ROW_TYPES` in
+`app/src/kernel/model/formDefinition.ts`, and the designer explains each one.
 
 The nation's definitions (repository root), the template a new project starts
 from (`app/resources/`) and the test project (`app/test/fixtures/`) each ship a
-`blanketter.json` beside the workbook, made with `npm run cli -- convert
-<folder>`. `test/kernel/shippedDefinitions.test.ts` checks that each holds
-exactly what its workbook says. *Create project* writes both files when the
-form designer is on, as it is by default.
+`blanketter.json`. `test/kernel/shippedDefinitions.test.ts` checks that each
+reads without problems and is saved in the layout the app writes.
+*Create project* copies the template into a new folder.
+
+Forms used to be described in an Excel workbook (`blankettdefinitioner.xlsx`).
+It was converted once into these files and then removed (#150); the app no
+longer reads it.
 
 ### Template index (`mallar/index.json`)
 
@@ -452,7 +442,7 @@ Keyed by `<id>-<lang>-<code>` (for example `ansokan-sv-848631`). Each entry hold
 title, required witnesses and attachments, build time, every field's page and
 rectangle (`[left, bottom, right, top]` in PDF points from the bottom-left), the
 labels of choose-one groups, for versions with scan marks every marker's
-corners, when the definitions have a *Dokumenttyper* sheet the document
+corners, when the definitions list document kinds those
 kinds (`documentKinds`), and the requirements and reminders of the
 scholarships on the form that have any (`scholarshipRules`).
 
@@ -476,7 +466,6 @@ every applicant at once, and a form still looks and reads the same. Types: `app/
 | Port (`src/kernel/ports`) | What it promises | Adapter (`src/adapters`) | Library |
 |---|---|---|---|
 | `FileSystem` | read/write files and folders | `tauri/TauriFileSystem` (app), `node/NodeFileSystem` (Node), `browser/BrowserFileListFileSystem` (self-check page; read-only, over the dropped files) | Tauri fs plugin; Node; the browser's `File` |
-| `SpreadsheetReader` | read every sheet of an .xlsx as text | `read-excel-file/ReadExcelFileSpreadsheetReader` | read-excel-file |
 | `TextMetrics` | width of text in the form font | `pdfkit/PdfKitTextMetrics` | PDFKit (fontkit), Noto Sans |
 | `PdfFormRenderer` | draw a layout as a fillable, tagged PDF/UA-1 file | `pdfkit/PdfKitFormRenderer` | PDFKit (fontkit), Noto Sans |
 | `PdfFormFieldReader` | read answers of fillable fields | `pdf-lib/PdfLibFieldReader` | pdf-lib |
@@ -505,7 +494,6 @@ every applicant at once, and a form still looks and reads the same. Types: `app/
 | **pdfjs-dist** (pdf.js) | 6.5 | Apache-2.0 | Reading text with positions; drawing pages as pictures | Mozilla maintains it actively; alternative: PDFium compiled to WebAssembly |
 | **pkijs**, **asn1js** | 4.x | BSD-3-Clause | Checking PDF digital signatures (CMS/PKCS #7) | Maintained by PeculiarVentures; alternative: a Rust signature crate via Tauri |
 | **exceljs** | 4.4.0 | MIT | Writing the review workbook with colours, frozen headings and drop-down lists | Maintenance is slow but the library is stable. Alternative: SheetJS Pro, xlsx-populate |
-| **read-excel-file** | 9.3 | MIT | Reading the definitions workbook | SheetJS (from its own website), ExcelJS (once its comment bug is fixed) |
 | **@techstark/opencv-js** (OpenCV) | 5.0.0-release.1 (pinned exactly) | Apache-2.0 | Finding corner markers, correcting perspective in photos | `@ar-js-org/aruco-rs` (markers) plus any homography routine |
 | **zxing-wasm** | 3.1 | MIT | Reading QR codes in photos | `jsQR`; OpenCV's own QR reader (weaker) |
 | **qrcode-generator** | 2.0 | MIT | Making the QR codes to print | `qrcode` |
@@ -567,10 +555,6 @@ every applicant at once, and a form still looks and reads the same. Types: `app/
   adapter reports facts (intact? covers the whole file?) and the kernel decides
   what is "OK". A new library therefore cannot silently change the rules.
 - **Library swaps that already happened:**
-  - *Reading the definitions:* ExcelJS could not open the workbook (it fails on
-    comment files stored with absolute paths, which openpyxl writes). The
-    adapter was switched to `read-excel-file`; nothing else changed. ExcelJS still
-    writes the review workbook, which it handles well.
   - *Reading QR codes:* OpenCV's QR reader missed small codes in photos. QR
     reading became its own port, backed by zxing; OpenCV keeps markers and
     straightening.
@@ -695,9 +679,9 @@ cancels the older run, to save Actions minutes (issue #78).
 
 | I want to… | Where |
 |---|---|
-| change texts, add a question, add a form | `blankettdefinitioner.xlsx` only, then *Bygg blanketter* |
-| add a new kind of row | `ROW_TYPES` in `kernel/model/formDefinition.ts`, its workbook name in `ROW_TYPE_NAMES` (`kernel/build/convertWorkbook.ts`), its checks in `kernel/build/validate.ts` and its layout in `kernel/build/layoutEngine.ts`. This changes no existing version code unless existing rows move; `test/kernel/layoutPin.test.ts` shows whether any did. |
-| recognise a new kind of attachment | a row on the *Dokumenttyper* sheet of `blankettdefinitioner.xlsx`, then *Bygg blanketter* (`DOC_TYPES` in `kernel/import/classify.ts` is only the fallback for older indexes) |
+| change texts, add a question, add a form | the *Blanketter* tab (form designer), *Spara*, then *Bygg blanketter* |
+| add a new kind of row | `ROW_TYPES` in `kernel/model/formDefinition.ts`, its settings in `ROW_PROPERTIES` and texts in the locales (the designer), its checks in `kernel/build/validate.ts` and its layout in `kernel/build/layoutEngine.ts`. This changes no existing version code unless existing rows move; `test/kernel/layoutPin.test.ts` shows whether any did. |
+| recognise a new kind of attachment | a document kind in the form designer (*Dokumenttyper*), then *Bygg blanketter* (`DOC_TYPES` in `kernel/import/classify.ts` is only the fallback for older indexes) |
 | add a check on answers | `kernel/import/inspectFile.ts` (`typedValueWarnings`, `tickWarnings`) or `kernel/import/checks.ts`; give its warning a row in `kernel/selfcheck/warningResults.ts` (*problem* only if it is certain) and an applicant text `selfcheck-page-warning-*` |
 | change the review workbook's columns or colours | `kernel/import/reviewBook.ts`; colours in the ExcelJS adapter |
 | change the scan marks | `kernel/model/scanMarks.ts`; run `test/kernel/scanMarks.test.ts` and the paper end-to-end test |

@@ -37,7 +37,7 @@ import {
   type SharedText,
 } from "../model/formDefinition";
 import { DefinitionError } from "../model/errors";
-import { DEFINITIONS_JSON_FILE } from "../project/projectFiles";
+import { DEFINITIONS_FILE } from "../project/projectFiles";
 import { msg, type Message } from "../i18n/messages";
 
 /** A JSON object, as read from the file. */
@@ -48,7 +48,7 @@ type Path = string;
 
 /** Throws the error for a value that does not fit, naming where it is. */
 function wrong(path: Path, problem: Message): never {
-  throw new DefinitionError(msg("build-dialog-error-definitionsFileValue", { file: DEFINITIONS_JSON_FILE, path, problem }));
+  throw new DefinitionError(msg("build-dialog-error-definitionsFileValue", { file: DEFINITIONS_FILE, path, problem }));
 }
 
 /** Reads the properties of one object, rejecting properties the model does not have. */
@@ -288,7 +288,7 @@ export function parseDefinitionsFile(text: string): FormDefinitions {
   try {
     json = JSON.parse(text);
   } catch (e) {
-    throw new DefinitionError(msg("build-dialog-error-definitionsFileNotJson", { file: DEFINITIONS_JSON_FILE, details: String((e as Error).message) }));
+    throw new DefinitionError(msg("build-dialog-error-definitionsFileNotJson", { file: DEFINITIONS_FILE, details: String((e as Error).message) }));
   }
   const r = new ObjectReader(json, "", [
     "schemaVersion",
@@ -298,7 +298,7 @@ export function parseDefinitionsFile(text: string): FormDefinitions {
     "documentKinds",
   ]);
   const version = r.count("schemaVersion");
-  if (version > SCHEMA_VERSION) throw new DefinitionError(msg("build-dialog-error-definitionsFileTooNew", { file: DEFINITIONS_JSON_FILE, version }));
+  if (version > SCHEMA_VERSION) throw new DefinitionError(msg("build-dialog-error-definitionsFileTooNew", { file: DEFINITIONS_FILE, version }));
   return {
     schemaVersion: SCHEMA_VERSION,
     forms: r.list("forms", readForm, []),

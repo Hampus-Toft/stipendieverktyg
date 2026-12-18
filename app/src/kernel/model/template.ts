@@ -68,16 +68,16 @@ export interface TemplateEntry {
    */
   scan?: ScanMarkInfo;
   /**
-   * The kinds of document an applicant can attach, from the *Dokumenttyper*
-   * sheet of the definitions when this version was built. Absent when the
-   * definitions had no such sheet (or it was empty); the importer then uses the
+   * The kinds of document an applicant can attach, from the definitions'
+   * document kinds when this version was built. Absent when the definitions
+   * had none; the importer then uses the
    * list in code (`DOC_TYPES` in `kernel/import/classify.ts`).
    */
   documentKinds?: DocumentKind[];
   /**
    * What the scholarships an applicant can tick on this version ask for, from
-   * the *Stipendier* sheet's `kräver` and `påminnelse_*` columns when this
-   * version was last built (ADR 0012). Only scholarships with a requirement or a
+   * the scholarships' `requires` and `reminder` when this version was last
+   * built (ADR 0012). Only scholarships with a requirement or a
    * reminder are listed; absent when there are none.
    */
   scholarshipRules?: ScholarshipRule[];
@@ -95,9 +95,9 @@ export interface ScholarshipRule {
   reminderEn: string;
 }
 
-/** One kind of document an applicant can attach, from the *Dokumenttyper* sheet (ADR 0012). */
+/** One kind of document an applicant can attach, as the definitions describe it (ADR 0012). */
 export interface DocumentKind {
-  /** Key used in the `kräver` columns, e.g. `"personbevis"`. */
+  /** Key used in `requires` of forms and scholarships, e.g. `"personbevis"`. */
   key: string;
   /** Swedish name shown to people. */
   sv: string;

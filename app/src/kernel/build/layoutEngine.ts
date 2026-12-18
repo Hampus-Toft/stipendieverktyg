@@ -777,7 +777,7 @@ export class FormLayout {
     this.title();
     const rows = this.form.rows;
     rows.forEach((row, i) => {
-      this.where = row.source ?? rowRef(this.form.id, i + 1);
+      this.where = rowRef(this.form.id, i + 1);
       const next = rows[i + 1];
       const sameLine = !!row.sameLine;
       const lastInLine = !(next?.sameLine && LINE_ROW_TYPES.has(next.type));

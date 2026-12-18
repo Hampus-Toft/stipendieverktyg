@@ -21,7 +21,6 @@ import { CATALOGS } from "../locales/catalogs";
 import type { AllPorts, BuildPorts, ImportPorts } from "../kernel/ports";
 import { NodeFileSystem } from "../adapters/node/NodeFileSystem";
 import { NodeImageDecoder } from "../adapters/node/NodeImageDecoder";
-import { ReadExcelFileSpreadsheetReader } from "../adapters/read-excel-file/ReadExcelFileSpreadsheetReader";
 import { PdfKitTextMetrics } from "../adapters/pdfkit/PdfKitTextMetrics";
 import { PdfKitFormRenderer } from "../adapters/pdfkit/PdfKitFormRenderer";
 import { PdfLibFieldReader } from "../adapters/pdf-lib/PdfLibFieldReader";
@@ -46,7 +45,6 @@ export async function createNodeBuildPorts(): Promise<BuildPorts> {
   const fonts = await loadNodeFormFonts();
   return {
     fs: new NodeFileSystem(),
-    spreadsheet: new ReadExcelFileSpreadsheetReader(),
     metrics: new PdfKitTextMetrics(fonts),
     renderer: new PdfKitFormRenderer(fonts),
     hasher: new WebCryptoHasher(),

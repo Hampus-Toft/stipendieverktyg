@@ -17,7 +17,6 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import type { GrayImage } from "../../src/kernel/ports";
 import { createNodeImportPorts, loadNodeFormFonts } from "../../src/composition/node";
-import { ReadExcelFileSpreadsheetReader } from "../../src/adapters/read-excel-file/ReadExcelFileSpreadsheetReader";
 import { PdfKitFormRenderer } from "../../src/adapters/pdfkit/PdfKitFormRenderer";
 import { PdfKitTextMetrics } from "../../src/adapters/pdfkit/PdfKitTextMetrics";
 import { PdfLibFieldReader } from "../../src/adapters/pdf-lib/PdfLibFieldReader";
@@ -41,7 +40,6 @@ import {
   reviewWorkbookStoreContract,
   scanRectifierContract,
   signatureInspectorContract,
-  spreadsheetReaderContract,
   textMetricsContract,
 } from "../contracts/contracts";
 
@@ -86,7 +84,6 @@ async function encodePng(img: GrayImage): Promise<Uint8Array> {
 }
 
 textMetricsContract("pdfkit", () => new PdfKitTextMetrics(fonts), { renderer: new PdfKitFormRenderer(fonts), text: node.textInspector });
-spreadsheetReaderContract("read-excel-file", () => new ReadExcelFileSpreadsheetReader());
 pdfFormRendererContract("pdfkit", () => new PdfKitFormRenderer(fonts), { fields: new PdfLibFieldReader(), text: node.textInspector });
 pdfFormFieldReaderContract("pdf-lib", () => new PdfLibFieldReader());
 pdfTextInspectorContract("pdf.js", () => node.textInspector);

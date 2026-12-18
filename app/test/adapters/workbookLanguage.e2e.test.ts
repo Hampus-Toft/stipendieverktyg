@@ -52,7 +52,7 @@ describe("review workbook language", () => {
     // entries come from an earlier mallar/index.json; building again must keep them.
     await mkdir(join(project, "mallar"), { recursive: true });
     await copyFile(join(FIX, "mallar", "index.json"), join(project, "mallar", "index.json"));
-    await copyFile(join(FIX, "blankettdefinitioner.xlsx"), join(project, "blankettdefinitioner.xlsx"));
+    await copyFile(join(FIX, "blanketter.json"), join(project, "blanketter.json"));
     await buildForms(await createNodeBuildPorts(), project);
     termDir = join(dir, "exempel", "HT26");
   });

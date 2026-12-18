@@ -28,10 +28,10 @@ import {
  * Attachments recognised by words in their text: kind -> words, any of which
  * identifies it. The first match wins, so order matters.
  *
- * Since ADR 0012 the committee describes these kinds on the *Dokumenttyper*
- * sheet of the definitions, and the build stores them with each form version
- * ({@link TemplateEntry.documentKinds}). This list is only the fallback for a
- * template index built before that sheet existed.
+ * Since ADR 0012 the committee describes these kinds in the definitions
+ * (*Document kinds* in the form designer), and the build stores them with each
+ * form version ({@link TemplateEntry.documentKinds}). This list is only the
+ * fallback when the definitions have none.
  *
  * The words are matched against the documents' own text, so they are data, not
  * user-interface text.

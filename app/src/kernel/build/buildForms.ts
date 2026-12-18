@@ -5,10 +5,8 @@
  * the project's form definitions. It is what happens when the user presses
  * "Bygg blanketter".
  *
- * **Where the definitions come from:** `blanketter.json`, the file the form
- * designer saves ({@link saveDefinitions}, ADR 0015). A project that has only
- * `blankettdefinitioner.xlsx` is read from it, converted into the same model
- * (`convertWorkbook.ts`).
+ * **Where the definitions come from:** the project's `blanketter.json`, the
+ * file the form designer saves ({@link saveDefinitions}, ADR 0015).
  *
  * **Steps:**
  * 1. Read the definitions and check every row (all mistakes are reported
@@ -23,7 +21,7 @@
  *    forms already handed out can still be read.
  *
  * **What you will find here:** {@link buildForms}, {@link layOutForm}, {@link loadDefinitions},
- * {@link readDefinitions}, {@link saveDefinitions}, {@link LoadedDefinitions},
+ * {@link saveDefinitions},
  * {@link formatTimestamp}, {@link scholarshipRules}, and the {@link BuildReport} / {@link BuiltForm} result types.
  *
  * @packageDocumentation
@@ -40,13 +38,11 @@ import {
 import { baseName, joinPath } from "../util/path";
 import {
   DEFINITIONS_FILE,
-  DEFINITIONS_JSON_FILE,
   projectPaths,
   readTemplateIndex,
   writeTemplateIndex,
 } from "../project/projectFiles";
 import type { FormDefinition, FormDefinitions, Scholarship } from "../model/formDefinition";
-import { convertWorkbook } from "./convertWorkbook";
 import { parseDefinitionsFile, serializeDefinitions } from "./definitionsFile";
 import {
   FormLayout,
@@ -90,14 +86,6 @@ export interface BuildOptions {
   reporter?: Reporter;
 }
 
-/** Form definitions, and which file they were read from. */
-export interface LoadedDefinitions {
-  /** The definitions. */
-  defs: FormDefinitions;
-  /** The file's name: `blanketter.json` or `blankettdefinitioner.xlsx`. */
-  file: string;
-}
-
 /** Local date and time as `"YYYY-MM-DD HH:MM"`, as stored in the template index. */
 export function formatTimestamp(d: Date): string {
   const p = (n: number) => String(n).padStart(2, "0");
@@ -130,44 +118,16 @@ export async function layOutForm(
 }
 
 /**
- * Reads a project's form definitions: `blanketter.json` when the project has
- * one, otherwise `blankettdefinitioner.xlsx`, converted.
- * @param ports - Files, and the spreadsheet reader for the workbook.
- * @param projectDir - The project folder.
- * @returns The definitions and the file they came from.
- * @throws `DefinitionError` if no file is there, the workbook is locked by Excel,
- *   or a value cannot be read.
- */
-export async function readDefinitions(
-  ports: Pick<BuildPorts, "fs" | "spreadsheet">,
-  projectDir: string,
-): Promise<LoadedDefinitions> {
-  const paths = projectPaths(projectDir);
-  if (await ports.fs.exists(paths.definitionsFile)) {
-    return { defs: parseDefinitionsFile(await ports.fs.readTextFile(paths.definitionsFile)), file: DEFINITIONS_JSON_FILE };
-  }
-  if (!(await ports.fs.exists(paths.definitions))) {
-    throw new DefinitionError(msg("build-dialog-error-definitionsMissing", { file: DEFINITIONS_FILE, folder: projectDir }));
-  }
-  let bytes: Uint8Array;
-  try {
-    bytes = await ports.fs.readFile(paths.definitions);
-  } catch (e) {
-    if (e instanceof FileBusyError) throw new DefinitionError(msg("build-dialog-error-definitionsLocked", { file: DEFINITIONS_FILE }));
-    throw e;
-  }
-  return { defs: convertWorkbook(await ports.spreadsheet.readSheets(bytes)), file: DEFINITIONS_FILE };
-}
-
-/**
- * Reads a project's form definitions (see {@link readDefinitions}).
- * @param ports - Files, and the spreadsheet reader for the workbook.
+ * Reads a project's form definitions from its `blanketter.json`.
+ * @param ports - Files.
  * @param projectDir - The project folder.
  * @returns The definitions.
- * @throws `DefinitionError` as {@link readDefinitions}.
+ * @throws `DefinitionError` if the file is missing or a value in it cannot be read.
  */
-export async function loadDefinitions(ports: Pick<BuildPorts, "fs" | "spreadsheet">, projectDir: string): Promise<FormDefinitions> {
-  return (await readDefinitions(ports, projectDir)).defs;
+export async function loadDefinitions(ports: Pick<BuildPorts, "fs">, projectDir: string): Promise<FormDefinitions> {
+  const path = projectPaths(projectDir).definitions;
+  if (!(await ports.fs.exists(path))) throw new DefinitionError(msg("build-dialog-error-definitionsMissing", { file: DEFINITIONS_FILE, folder: projectDir }));
+  return parseDefinitionsFile(await ports.fs.readTextFile(path));
 }
 
 /**
@@ -179,7 +139,7 @@ export async function loadDefinitions(ports: Pick<BuildPorts, "fs" | "spreadshee
  * @returns The file's full path.
  */
 export async function saveDefinitions(ports: Pick<BuildPorts, "fs">, projectDir: string, defs: FormDefinitions): Promise<string> {
-  const path = projectPaths(projectDir).definitionsFile;
+  const path = projectPaths(projectDir).definitions;
   await ports.fs.writeTextFile(path, serializeDefinitions(defs));
   return path;
 }
@@ -187,17 +147,17 @@ export async function saveDefinitions(ports: Pick<BuildPorts, "fs">, projectDir:
 /**
  * Builds every form in both languages.
  * @param ports - The adapters to use (see `BuildPorts`).
- * @param projectDir - The project folder (contains `blankettdefinitioner.xlsx`).
+ * @param projectDir - The project folder (contains `blanketter.json`).
  * @param opts - Scan marks on/off and a progress reporter.
  * @returns What was built, and any notes for the user.
  * @throws `DefinitionError` listing every mistake in the definitions, or naming
  *   a PDF that is open in another program.
  */
 export async function buildForms(ports: BuildPorts, projectDir: string, opts: BuildOptions = {}): Promise<BuildReport> {
-  const { defs, file } = await readDefinitions(ports, projectDir);
+  const defs = await loadDefinitions(ports, projectDir);
   const forms = defs.forms.filter((f) => f.included);
   const problems = validateDefinitions(defs);
-  if (problems.length) throw new DefinitionError(msg("build-dialog-error-definitionMistakes", { file }), problems.map((p) => p.message));
+  if (problems.length) throw new DefinitionError(msg("build-dialog-error-definitionMistakes", { file: DEFINITIONS_FILE }), problems.map((p) => p.message));
 
   const paths = projectPaths(projectDir);
   const outDir = paths.outputDir;

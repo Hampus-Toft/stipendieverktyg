@@ -92,7 +92,6 @@ export function duplicateRow(form: FormDefinition, index: number): number {
   const original = form.rows[index];
   const copy: FormRow = JSON.parse(JSON.stringify(original));
   if (copy.key) copy.key = suggestKey(copy.key, takenKeys(form));
-  delete copy.source;
   form.rows.splice(index + 1, 0, copy);
   return index + 1;
 }

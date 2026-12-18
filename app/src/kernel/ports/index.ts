@@ -21,7 +21,6 @@
  */
 import type { Catalogs } from "../i18n/messages";
 export type { FileSystem, DirEntry } from "./FileSystem";
-export type { SpreadsheetReader, SheetData } from "./SpreadsheetReader";
 export type { TextMetrics } from "./TextMetrics";
 export type { PdfFormRenderer } from "./PdfFormRenderer";
 export type { PdfFormFieldReader, LiveFieldValue, LiveFieldType } from "./PdfFormFieldReader";
@@ -45,7 +44,6 @@ export type { Clock } from "./Clock";
 export type { Reporter } from "./Reporter";
 
 import type { FileSystem } from "./FileSystem";
-import type { SpreadsheetReader } from "./SpreadsheetReader";
 import type { TextMetrics } from "./TextMetrics";
 import type { PdfFormRenderer } from "./PdfFormRenderer";
 import type { PdfFormFieldReader } from "./PdfFormFieldReader";
@@ -62,10 +60,8 @@ import type { Clock } from "./Clock";
 
 /** Everything the "build forms" use case (`kernel/build/buildForms.ts`) needs. */
 export interface BuildPorts {
-  /** Reads the definitions workbook, writes PDFs and the template index. */
+  /** Reads `blanketter.json`, writes PDFs and the template index. */
   fs: FileSystem;
-  /** Reads `blankettdefinitioner.xlsx`. */
-  spreadsheet: SpreadsheetReader;
   /** Measures text for the layout. */
   metrics: TextMetrics;
   /** Draws the finished layout as a fillable PDF. */

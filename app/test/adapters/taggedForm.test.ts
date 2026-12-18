@@ -11,8 +11,6 @@
  * **How:** the PDF is opened with pdf-lib's low-level objects, so the test reads
  * the file itself rather than trusting the renderer.
  */
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
 import {
   PDFArray,
   PDFBool,
@@ -32,10 +30,9 @@ import {
   it,
 } from "vitest";
 import { createNodeBuildPorts } from "../../src/composition/node";
-import { convertWorkbook } from "../../src/kernel/build/convertWorkbook";
+import { testDefinitions } from "../support/definitions";
 import { FormLayout } from "../../src/kernel/build/layoutEngine";
 
-const FIX = join(__dirname, "..", "fixtures");
 
 let pdf: PDFDocument;
 
@@ -69,7 +66,7 @@ function annotations(): PDFDict[] {
 describe("tagged form (PDF/UA essentials)", () => {
   beforeAll(async () => {
     const ports = await createNodeBuildPorts();
-    const defs = convertWorkbook(await ports.spreadsheet.readSheets(new Uint8Array(await readFile(join(FIX, "blankettdefinitioner.xlsx")))));
+    const defs = await testDefinitions();
     const form = defs.forms.find((f) => f.id === "ansokan")!;
     const { document } = new FormLayout(defs, form, "sv", ports.metrics, ports.markers, { totalPages: 3, formHash: "abcdef" }).build();
     pdf = await PDFDocument.load(await ports.renderer.render(document), { updateMetadata: false });

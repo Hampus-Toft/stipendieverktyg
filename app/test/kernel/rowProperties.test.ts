@@ -9,20 +9,14 @@
  * **How:** the test forms only use listed properties, and laying them out
  * with a value added for every unlisted property gives exactly the same forms.
  */
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { createNodeBuildPorts } from "../../src/composition/node";
-import { convertWorkbook } from "../../src/kernel/build/convertWorkbook";
+import { testDefinitions } from "../support/definitions";
 import { FormLayout } from "../../src/kernel/build/layoutEngine";
 import { ROW_PROPERTIES, type FormDefinitions, type FormRow } from "../../src/kernel/model/formDefinition";
 
 /** Properties every row may have whatever its kind. */
-const ALWAYS = new Set([
-  "type",
-  "note",
-  "source",
-]);
+const ALWAYS = new Set(["type", "note"]);
 
 /** The properties of a row its kind does not list. */
 function unlisted(row: FormRow): string[] {
@@ -30,12 +24,8 @@ function unlisted(row: FormRow): string[] {
   return Object.keys(row).filter((p) => !ALWAYS.has(p) && !listed.has(p));
 }
 
-/** The test forms, converted from the fixture workbook. */
-async function testForms(): Promise<FormDefinitions> {
-  const ports = await createNodeBuildPorts();
-  const bytes = new Uint8Array(await readFile(join(__dirname, "..", "fixtures", "blankettdefinitioner.xlsx")));
-  return convertWorkbook(await ports.spreadsheet.readSheets(bytes));
-}
+/** The test forms. */
+const testForms = testDefinitions;
 
 describe("ROW_PROPERTIES", () => {
   it("lists every property the test forms use", async () => {

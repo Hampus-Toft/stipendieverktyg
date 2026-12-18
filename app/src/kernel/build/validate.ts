@@ -10,8 +10,7 @@
  * field name is unique and usable as a column name in the review workbook.
  *
  * Reading the definitions already guarantees their shape: every row has a
- * known type and numbers are numbers (`definitionsFile.ts`,
- * `convertWorkbook.ts`). The checks here are the ones that look at what the
+ * known type and numbers are numbers (`definitionsFile.ts`). The checks here are the ones that look at what the
  * values mean, or at several rows at once.
  *
  * **Problems know where they are:** each {@link DefinitionProblem} says which
@@ -29,13 +28,12 @@ import {
   LINE_ROW_TYPES,
   type FormDefinition,
   type FormDefinitions,
-  type FormRow,
   type RowType,
   type Scholarship,
 } from "../model/formDefinition";
 import { DOC_TYPES } from "../import/classify";
 import { msg, type Message, type ParamValue } from "../i18n/messages";
-import { rowRef } from "./texts";
+import { itemRef, rowRef } from "./texts";
 
 /** What a problem is in. Positions count from 0, as in the lists of the model. */
 export type ProblemPlace =
@@ -69,14 +67,14 @@ const NEEDS_KEY = new Set<RowType>([
 /** Row types whose choices are required and whose choice keys become part of field names. */
 const NEEDS_CHOICES = new Set<RowType>(["choice", "checklist", "table"]);
 
-/** Where a row is, for messages: its workbook row while converting, otherwise its position counted from 1. */
-function placeOf(form: FormDefinition, row: FormRow, index: number): ParamValue {
-  return row.source ?? rowRef(form.id, index + 1);
+/** Where a row is, for messages: the form and the row's position counted from 1. */
+function placeOf(form: FormDefinition, index: number): ParamValue {
+  return rowRef(form.id, index + 1);
 }
 
 /** Where a scholarship is, for messages. */
-function scholarshipPlace(s: Scholarship, index: number): ParamValue {
-  return s.source ?? rowRef("Stipendier", index + 1);
+function scholarshipPlace(index: number): ParamValue {
+  return itemRef(msg("design-main-heading-scholarships"), index + 1);
 }
 
 /**
@@ -106,7 +104,7 @@ export function validateForm(form: FormDefinition, scholarships: Scholarship[]):
   let witnessRow = -1;
 
   form.rows.forEach((row, index) => {
-    const where = placeOf(form, row, index);
+    const where = placeOf(form, index);
     const place: ProblemPlace = { kind: "row", formId: form.id, row: index };
     const problem = (property: string | undefined, message: Message) => errs.push(property ? { place, property, message } : { place, message });
     const add = (name: string) => {
@@ -161,13 +159,13 @@ export function validateForm(form: FormDefinition, scholarships: Scholarship[]):
  * @returns One problem per key that is not lower-case a-z, digits and `_`.
  */
 export function validateScholarships(scholarships: Scholarship[]): DefinitionProblem[] {
-  return keyProblems(scholarships, (index) => ({ kind: "scholarship", index }), (index) => scholarshipPlace(scholarships[index], index));
+  return keyProblems(scholarships, (index) => ({ kind: "scholarship", index }), scholarshipPlace);
 }
 
-/** The sheet each list was read from, for messages until the workbook is gone (#150). */
-const LIST_SHEETS = {
-  sharedText: "Gemensamt",
-  documentKind: "Dokumenttyper",
+/** The name of each list in messages, as the designer shows it. */
+const LIST_NAMES = {
+  sharedText: "design-main-heading-sharedTexts",
+  documentKind: "design-main-heading-documentKinds",
 } as const;
 
 /**
@@ -177,8 +175,8 @@ const LIST_SHEETS = {
  * @param items - The list.
  * @returns One problem per key that is not lower-case a-z, digits and `_`, or is used twice.
  */
-export function validateListKeys(kind: keyof typeof LIST_SHEETS, items: readonly { key: string }[]): DefinitionProblem[] {
-  return keyProblems(items, (index) => ({ kind, index }), (index) => rowRef(LIST_SHEETS[kind], index + 1));
+export function validateListKeys(kind: keyof typeof LIST_NAMES, items: readonly { key: string }[]): DefinitionProblem[] {
+  return keyProblems(items, (index) => ({ kind, index }), (index) => itemRef(msg(LIST_NAMES[kind]), index + 1));
 }
 
 /**
@@ -223,7 +221,7 @@ export function validateRequirements(defs: FormDefinitions): DefinitionProblem[]
       if (!known.has(kind)) errs.push({ place, property: "requires", message: msg("build-dialog-error-unknownDocumentKind", { where, kind }) });
     }
   };
-  forms.forEach((f, index) => check({ kind: "form", formId: f.id }, f.source ?? rowRef("Blanketter", index + 1), f.requires));
-  defs.scholarships.forEach((s, index) => check({ kind: "scholarship", index }, scholarshipPlace(s, index), s.requires));
+  forms.forEach((f) => check({ kind: "form", formId: f.id }, f.id, f.requires));
+  defs.scholarships.forEach((s, index) => check({ kind: "scholarship", index }, scholarshipPlace(index), s.requires));
   return errs;
 }
