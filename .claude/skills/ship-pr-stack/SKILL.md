@@ -7,7 +7,8 @@ description: Deliver a feature or rollout that needs several PRs as a GitHub sta
 
 A stack is a chain of PRs where each one is based on the branch of the one
 below it, and the bottom one is based on `main`. GitHub's native stacks merge
-them bottom up and retarget and rebase the next PR by themselves.
+them bottom up and rebase the PRs above by themselves, both after a merge and
+after a fix to a lower PR.
 
 Each PR in the stack is still an ordinary PR: **use the `open-pull-request`
 skill for every one of them** (issue first, one topic, branch name, commit
@@ -43,9 +44,9 @@ For step *k*, branch from step *k-1*:
 git switch -c <type>/<sub-issue>-<short-description>   # while on step k-1's branch
 ```
 
-- **One commit per branch.** The PR is squash-merged and its commit message
-  becomes the commit on `main`, so keep it one clean commit
-  (`git commit --amend` for fixes). The message follows `open-pull-request`,
+- **One commit per branch when you open the PR.** The PR is squash-merged and
+  its commit message becomes the commit on `main`. Later review fixes are new
+  commits (step 6). The message follows `open-pull-request`,
   step 4: Conventional title, a real body that says what and why,
   `Closes #<sub-issue>`. Never just `Refs #N`, and **no trailers**
   (`Co-authored-by:`, `Claude-Session:` or tool signatures).
@@ -96,26 +97,24 @@ If there is no stack yet, create it with the first PRs
 the owner to create it from the PR page. Then list the stacks again and check
 that every PR of the plan is in it, in plan order.
 
-## 6. Watch every PR and keep the stack linear
+## 6. Watch every PR and fix review comments
 
 - **Watch all PRs in the stack** for review comments and CI results, not just
   the bottom one (in Claude Code: subscribe to the activity of each PR). Fix a
   comment on the branch it is about.
-- **After a merge, do nothing:** GitHub retargets the next PR to `main` and
-  rebases it.
-- **After you push a fix to a lower branch**, rebase every branch above it,
-  in order, so the stack stays linear (a stack can only merge with linear
-  history). Each branch stays one commit:
+- **Let GitHub do the rebasing.** After a merge, GitHub retargets the next
+  PR to `main` and rebases it. After a fix to a lower PR, GitHub also rebases
+  the PRs above it, as long as the fix is made the right way:
+  - commit the fix **on the branch of the PR it belongs to**, as a new commit
+    on top of that branch, and push it normally (no force-push);
+  - do not rebase, merge or cherry-pick the branches above by hand.
 
-  ```bash
-  git switch <step k+1 branch>
-  git rebase --onto <step k branch> <old step k commit>
-  git push --force-with-lease
-  ```
-
-  Repeat for each branch above. Force-pushing your own PR branches is allowed
-  for this; if your tooling blocks it, ask the owner, or ask them to use
-  "Rebase stack" on the stack page.
+  The squash merge folds the fix into the PR's one commit on `main`. The
+  repository builds the squash message from all the PR's commit messages, so
+  give the fix commit a real message too (what changed and why, no trailers,
+  no "fix review comment"); it is added to the squash message. Only if GitHub reports that it cannot rebase
+  the stack (a conflict), tell the owner which PRs are affected; they can use
+  "Rebase stack" on the stack page or ask you to resolve the conflict.
 - Before the owner merges, check that the bottom PR is green and based on the
   newest `main`.
 
