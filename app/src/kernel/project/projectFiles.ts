@@ -55,6 +55,8 @@ export interface ProjectPaths {
   root: string;
   /** `blankettdefinitioner.xlsx`. */
   definitions: string;
+  /** `blanketter.json`, the form designer's file (ADR 0015). */
+  definitionsFile: string;
   /** `blanketter/`: the PDFs to publish. */
   outputDir: string;
   /** `mallar/`: the archive the importer needs. */
@@ -72,6 +74,7 @@ export function projectPaths(projectDir: string): ProjectPaths {
   return {
     root: projectDir,
     definitions: joinPath(projectDir, DEFINITIONS_FILE),
+    definitionsFile: joinPath(projectDir, DEFINITIONS_JSON_FILE),
     outputDir: joinPath(projectDir, OUTPUT_DIR),
     templateDir,
     templateIndex: joinPath(templateDir, INDEX_FILE),

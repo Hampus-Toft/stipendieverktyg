@@ -7,12 +7,14 @@
  * of the chosen form ({@link setUpRowEditor}), and shows a live preview of it
  * in the chosen language that follows every change.
  *
- * **Where the forms come from:** until the designer can save
- * `blanketter.json` (#146), the forms are read from the project's
- * `blankettdefinitioner.xlsx` and converted, exactly as *Build forms* does.
+ * **Where the forms come from:** the project's `blanketter.json`, or, until it
+ * has one, its `blankettdefinitioner.xlsx`, converted as *Build forms* does.
  *
- * **Changes are not saved yet:** edits change the forms in memory only;
- * *Read again* throws them away. Saving to `blanketter.json` comes with #146.
+ * **Saving:** edits change the forms in memory until *Save* (or Ctrl+S)
+ * writes them all to `blanketter.json`, also when they still have problems so
+ * no work is lost (the build refuses them until fixed). From then on the
+ * designer and *Build forms* read that file. With unsaved changes, *Read
+ * again* and closing the window ask first.
  *
  * **Lists:** below the forms, *Shared texts*, *Scholarships* and *Document
  * kinds* open the {@link setUpListEditor | list editor} in place of the rows;
@@ -24,7 +26,7 @@
  * their own undo) step through it, also across forms.
  *
  * **Design:** thin, like the main window. It calls the kernel's
- * `loadDefinitions`, `validateForm` and `previewForm` and only shows what they
+ * `readDefinitions`, `saveDefinitions`, `validateForm` and `previewForm` and only shows what they
  * return. The preview's grey page pictures are drawn on `<canvas>` elements.
  * After a change the preview waits {@link PREVIEW_DELAY_MS} for typing to pause,
  * so a quick typist does not start one build per letter.
@@ -34,7 +36,7 @@
  * @packageDocumentation
  */
 import type { AllPorts, GrayImage } from "../../kernel/ports";
-import { loadDefinitions } from "../../kernel/build/buildForms";
+import { readDefinitions, saveDefinitions } from "../../kernel/build/buildForms";
 import { previewForm } from "../../kernel/build/previewForm";
 import {
   validateForm,
@@ -46,6 +48,7 @@ import {
 import type { Lang } from "../../kernel/build/layoutEngine";
 import type { FormDefinition, FormDefinitions } from "../../kernel/model/formDefinition";
 import { UserError } from "../../kernel/model/errors";
+import { DEFINITIONS_JSON_FILE } from "../../kernel/project/projectFiles";
 import { msg, type Message } from "../../kernel/i18n/messages";
 import { escapeHtml } from "../html";
 import { setUpRowEditor } from "./rowEditor";
@@ -166,15 +169,42 @@ export function setUpFormsView(ctx: FormsViewContext): () => void {
     }
   }
 
+  /** Whether there are changes not saved to `blanketter.json`. */
+  let dirty = false;
+  const saveButton = $<HTMLButtonElement>("designer-save");
+
+  /**
+   * Notes whether there are unsaved changes, and shows it.
+   * @param value - `true` after a change, `false` after reading or saving.
+   */
+  function setDirty(value: boolean) {
+    dirty = value;
+    $("designer-unsaved").hidden = !value;
+    saveButton.disabled = !value || !defs;
+  }
+
+  /** Writes every form and list to `blanketter.json`. */
+  async function save() {
+    const dir = ctx.projectDir();
+    if (!defs || !dir) return;
+    try {
+      const path = await saveDefinitions(await ctx.ports, dir, defs);
+      setDirty(false);
+      status.innerHTML = ctx.html(msg("design-main-text-saved", { path }));
+    } catch (e) {
+      status.innerHTML = `<div class="error">${escapeHtml(e instanceof UserError ? e.toText(ctx.t) : String(e))}</div>`;
+    }
+  }
+
   /** The chosen form, if any. */
   const chosenForm = () => defs?.forms.find((f) => f.id === chosen);
 
   /** Reads the forms of the project and lists them. */
   async function load() {
     defs = null;
+    setDirty(false);
     list.innerHTML = "";
     $("designer-preview").hidden = true;
-    $("designer-unsaved").hidden = true;
     editor.hide();
     listEditor.hide();
     lists.innerHTML = "";
@@ -187,12 +217,13 @@ export function setUpFormsView(ctx: FormsViewContext): () => void {
     }
     status.innerHTML = `<em>${ctx.html(msg("common-main-text-working"))}</em>`;
     try {
-      defs = await loadDefinitions(await ctx.ports, dir);
+      const loaded = await readDefinitions(await ctx.ports, dir, true);
+      defs = loaded.defs;
+      status.innerHTML = ctx.html(msg(loaded.file === DEFINITIONS_JSON_FILE ? "design-main-text-introFile" : "design-main-text-introWorkbook"));
     } catch (e) {
       status.innerHTML = `<div class="error">${escapeHtml(e instanceof UserError ? e.toText(ctx.t) : String(e))}</div>`;
       return;
     }
-    status.innerHTML = ctx.html(msg("design-main-text-intro"));
     renderForms();
     const first = chosen && defs.forms.some((f) => f.id === chosen) ? chosen : defs.forms[0]?.id;
     if (first) choose(first);
@@ -281,7 +312,7 @@ export function setUpFormsView(ctx: FormsViewContext): () => void {
   function afterChange() {
     renderForms();
     updateUndo();
-    $("designer-unsaved").hidden = false;
+    setDirty(true);
     clearTimeout(pending);
     pending = setTimeout(() => void preview(), PREVIEW_DELAY_MS);
   }
@@ -325,13 +356,25 @@ export function setUpFormsView(ctx: FormsViewContext): () => void {
     lang = languageSelect.value as Lang;
     void preview();
   });
-  reload.addEventListener("click", () => void load());
+  reload.addEventListener("click", () => {
+    if (!dirty || window.confirm(ctx.t(msg("design-main-text-confirmDiscard")))) void load();
+  });
+  saveButton.addEventListener("click", () => void save());
+  window.addEventListener("beforeunload", (e) => {
+    if (dirty) e.preventDefault();
+  });
   undoButton.addEventListener("click", () => travel((d) => history.undo(d)));
   redoButton.addEventListener("click", () => travel((d) => history.redo(d)));
   $("forms-view").addEventListener("keydown", (e) => {
     const target = e.target as HTMLElement;
-    if (!(e.ctrlKey || e.metaKey) || target.matches("input, textarea, select")) return;
+    if (!(e.ctrlKey || e.metaKey)) return;
     const key = e.key.toLowerCase();
+    if (key === "s") {
+      e.preventDefault();
+      void save();
+      return;
+    }
+    if (target.matches("input, textarea, select")) return;
     if (key === "z" && !e.shiftKey) travel((d) => history.undo(d));
     else if (key === "y" || (key === "z" && e.shiftKey)) travel((d) => history.redo(d));
     else return;

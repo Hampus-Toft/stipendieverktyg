@@ -10,7 +10,8 @@
  * appears only when its feature toggle is switched on, lists the forms,
  * previews them, redraws the preview when a row is changed, and adds,
  * duplicates, moves and removes rows with undo and redo, and edits a form's
- * settings and the scholarship and shared-text lists.
+ * settings and the scholarship and shared-text lists, saves them to
+ * `blanketter.json` and builds from it.
  *
  * **Why it exists:** it is the only test of the app's own wiring
  * (`composition/tauri.ts`): the browser picture decoder, pdf.js with its
@@ -260,6 +261,22 @@ async function main() {
   await page.click("#designer-lists button[data-list='sharedTexts']");
   if (!(await page.locator(".list-item").count())) fail("the shared texts are not listed");
   await page.click("#designer-forms button[data-form='bevakning']");
+  // 10. saving writes blanketter.json; reading again keeps the changes, and Build forms now uses the file
+  await page.click("#designer-save");
+  // The status names blanketter.json before saving too, so wait for the unsaved note to go instead.
+  await page.waitForFunction("document.querySelector('#designer-unsaved').hidden", undefined, { timeout: 15_000 })
+    .catch(() => fail("the unsaved note stayed after saving"));
+  await page.click("#designer-reload");
+  await waitFor("#designer-pages canvas", "#designer-status", 60_000);
+  if (!(await page.locator("#designer-status").innerText()).includes("blanketter.json")) fail("reading again did not use blanketter.json");
+  if ((await page.locator("#designer-forms button[data-form='bevakning'] .form-title").innerText()) !== "Bevakning, ändrad") fail("the saved title was lost");
+  await page.click("#tab-main");
+  await page.evaluate("document.querySelector('#build-result').innerHTML = ''");
+  await page.click("#build");
+  await waitFor("#build-result table", "#build-result", 120_000);
+  const rebuilt = await page.locator("#build-result").innerText();
+  if (rebuilt.includes("2440ec")) fail("Build forms did not use the saved blanketter.json");
+  await page.click("#tab-forms");
   await page.click("#tab-main");
   if (!(await page.locator("#build-card").isVisible())) fail("the main tab did not switch back");
 
