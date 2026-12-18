@@ -248,6 +248,16 @@ documentation cannot quietly fall behind the code.
 6. **Record** the version in `mallar/index.json`. Old versions are never removed, so
    forms already handed out stay readable.
 
+### Previewing one form (`kernel/build/previewForm.ts`)
+
+The form designer (ADR 0015) shows a live preview. `previewForm` checks one
+form, lays it out (`layOutForm`, the same two passes as a build), draws the PDF
+with the same `PdfFormRenderer`, and draws its pages as grey pictures with the
+`PdfPageRasterizer` the importer uses. Nothing is written. A form with problems
+gets its problems back and no pages. Measured on a slow 4-core test machine
+for the largest form: layout 17 ms, PDF 280 ms (mostly embedding the font),
+pictures 130 ms for three pages.
+
 ### Importing applications (`kernel/import/importTerm.ts`)
 
 ```mermaid
