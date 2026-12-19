@@ -368,6 +368,16 @@ p,li{font-size:15.5px}
     <tr><td>Card screenshot</td><td>Picture</td><td>(importer only) a QR code shaped like the card's</td><td>none we can trust</td><td><b>Accepted</b> after a person has looked at it, so it is always <b>could not confirm</b> in the app. The hint says the Registerutdrag is preferred because it shows the whole membership history. See option C for OCR.</td></tr>
     <tr><td>Degree certificate</td><td>Examensbevis</td><td>"Examensbevis | Degree Certificate"</td><td>degree, date</td><td>Recognised as its own kind, so it is no longer "#other". It is not used for grades, because the "word + note number" format is easy to misread.</td></tr>
   </table></div>
+  <h3>Swedish and English versions</h3>
+  <p>Ladok and Kuratorskonventet's member pages give the same documents in English, with the same layout and other words. Every reader therefore matches its labels through a small <b>word list per language</b> (Swedish and English), not words written into the logic. Facts come out the same either way, so the checks don't care which language the document was in. Ladok's English titles, as universities list them:</p>
+  <div class="scroll"><table class="t">
+    <tr><th>Swedish</th><th>English</th></tr>
+    <tr><td>Nationellt resultatintyg</td><td>National official transcript of records</td></tr>
+    <tr><td>Resultatintyg</td><td>Official transcript of records</td></tr>
+    <tr><td>Registreringsintyg</td><td>Certificate of registration</td></tr>
+    <tr><td>Intyg över förväntat deltagande</td><td>Certificate of anticipated participation</td></tr>
+  </table></div>
+  <p>The column headings ("Kod, Benämning, Omfattning, Betyg, Datum"), section names ("Avslutade kurser", "Delar i ej avslutade kurser"), the grading-scale lines ("Betygsskala: … (5)"), "Startperiod", "Inget förväntat deltagande" and the Kuratorskonventet labels ("Medlemskap", "Medlemsid") need their exact English wording too. I will take it from English copies read on the owner's PC only, like the Swedish ones, and the generated test documents will come in both languages. The grading-scale list (<code>gradeScales</code>) also gets the English grade words, such as "Pass with distinction" and "Excellent". Credits written as "7.5 credits" are read as well as "7,5 hp". Skatteverket's personbevis is Swedish. If an English version turns up, its words go in the same list.</p>
   <h3>Same person on every document</h3>
   <p>Every sample shows a personnummer, but written three ways: <code>19900101-1238</code>, <code>199001011238</code> and <code>900101-1238</code>. The check compares the normalised number with the form's. A different number → <b>problem</b> (someone else's document). No number found → could not confirm. Names are not compared, because personbevis shows middle names and the others do not.</p>
   <h3>How old a document may be</h3>
@@ -567,7 +577,7 @@ p,li{font-size:15.5px}
   <ol>
     <li><b>ADR</b>: attachment readers, facts and the 3/4/5 conversion as data (status Accepted in the PR).</li>
     <li><b>Feature toggle</b> <code>attachmentReaders</code> (off) in <code>ui/features.ts</code>.</li>
-    <li><b>Synthetic attachments generator</b> (<code>test/support/attachments.ts</code>) for all 8 layouts, plus <code>layout.ts</code> (lines and columns from positions).</li>
+    <li><b>Synthetic attachments generator</b> (<code>test/support/attachments.ts</code>) for all 8 layouts in Swedish and English, the per-language word list, plus <code>layout.ts</code> (lines and columns from positions).</li>
     <li><b>Personbevis reader</b> + citizenship check + same-person check.</li>
     <li><b>Ladok readers</b>: national transcript, single-university transcript, expected participation, registration certificate (programme, size, start term, registered courses), degree certificate.</li>
     <li><b>Kuratorskonventet readers</b>: register extract and payment certificate; unbroken-chain membership check against the form; card picture accepted after manual review.</li>
@@ -586,7 +596,7 @@ p,li{font-size:15.5px}
   <ul>
     <li><a href="https://www.uu.se/en/students/your-rights/examination/grading-scales">Uppsala University: grading scales</a> (U/G, U/G/VG, U/3/4/5, U/B/Ba/AB, F–A)</li>
     <li><a href="https://app.lth.lu.se/ECTScalc/doc/ECTS.pdf">LTH: converting 3/4/5 to ECTS grades</a> (direct mapping 5 = A, 4 = C, 3 = E)</li>
-    <li><a href="https://www.kth.se/student/it/studenttjanster/ladok/intyg-1.322667">KTH: Ladok certificates and their verification code</a></li>
+    <li><a href="https://www.kth.se/student/it/studenttjanster/ladok/intyg-1.322667">KTH: Ladok certificates and their verification code</a>; <a href="https://kth.se/en/student/it/studenttjanster/ladok/intyg-1.322667">English names of the Ladok certificates</a></li>
     <li>Repository: ADR 0011 (self-check page), ADR 0012 (scholarship requirements), ADR 0014 (generated test applications), <code>app/src/kernel/import/classify.ts</code></li>
   </ul>
 </section>
