@@ -256,6 +256,7 @@ p,li{font-size:15.5px}
     <li><a href="#found">What the sample files showed</a></li>
     <li><a href="#change">The change, drawn</a></li>
     <li><a href="#proofs">Recognising each proof</a></li>
+    <li><a href="#ask">Which documents to ask for, and the form texts</a></li>
     <li><a href="#extra">Extra requirements per scholarship</a></li>
     <li><a href="#grades">Checking credits and grades</a></li>
     <li><a href="#verdicts">Problem, could not confirm or information</a></li>
@@ -371,6 +372,31 @@ p,li{font-size:15.5px}
   <p>Every sample shows a personnummer, but written three ways: <code>19900101-1238</code>, <code>199001011238</code> and <code>900101-1238</code>. The check compares the normalised number with the form's. A different number → <b>problem</b> (someone else's document). No number found → could not confirm. Names are not compared, because personbevis shows middle names and the others do not.</p>
   <h3>How old a document may be</h3>
   <p>Every document has a print date. <b>Decided:</b> no hard limit. The app shows each document's print date and its age in days before the committee meeting (a term setting in the definitions; the import date when none is set). The reviewer judges it. Documents printed more than 3 months before the meeting are highlighted in the review workbook, and that is all. On the self-check page the age is information and never blocks "complete".</p>
+</section>
+
+<section class="doc" id="ask"><h2>Which documents to ask for, and the form texts</h2>
+  <div class="eli5"><b>In plain words</b>If you want a receipt you can scan at the till, you ask for the receipt, not "some proof of purchase". The form should name the exact document whose layout the app can read, right next to the question it proves.</div>
+  <p>Now that the readers are known, the form can ask for exactly the documents they understand. I recommend a short line under each question that needs proof, in the owner's wording: <i>"A copy of &lt;document&gt; is required to verify your application. Attach it to your application."</i> The attachment list at the end of the form then repeats the same names.</p>
+  <div class="scroll"><table class="t">
+    <tr><th>Form part (row)</th><th>Recommended document</th><th>When</th><th>Where the applicant gets it</th><th>What the app checks with it</th></tr>
+    <tr><td>Studies: credits (<code>hp_*</code>), "Inskriven vid Uppsala universitet sedan"</td><td><b>Nationellt resultatintyg</b> (Ladok)</td><td>Always</td><td>Ladok for students → Intyg</td><td>Credits, grades, scales, form totals</td></tr>
+    <tr><td>Same rows, "Perioder med studieavbrott"</td><td><b>Registreringsintyg</b> (Ladok)</td><td>Always <span class="pill info">new</span></td><td>Ladok for students → Intyg</td><td>Programme, size, start term, summer courses, empty terms</td></tr>
+    <tr><td>"Denna termin studerar jag", "Jag ämnar avlägga följande examen"</td><td><b>Intyg över förväntat deltagande</b> (Ladok)</td><td>Always <span class="pill info">new</span></td><td>Ladok for students → Intyg</td><td>Continued studies</td></tr>
+    <tr><td>"Medlem av Gästrike-Hälsinge nation sedan", "Inskriven denna termin vid följande nationer"</td><td><b>Registerutdrag</b> from Kuratorskonventet's member pages (a screenshot of the membership card is accepted but checked by hand)</td><td>Always; replaces "Kopia av nationskort"</td><td>medlem.kuratorskonventet.se → Medlemssidor → Registerutdrag</td><td>Joining term, unbroken chain, other nations</td></tr>
+    <tr><td>"Svensk medborgare", "Födelseort och församling"</td><td><b>Personbevis</b> from Skatteverket, purpose <b>Fondansökan/Stipendium</b> (not "Adress" or "Hemortsbevis": they leave out citizenship)</td><td>When a ticked scholarship requires citizenship, birthplace or residence</td><td>Skatteverket's e-service for ordering a personbevis</td><td>Citizenship, birthplace and county, home county</td></tr>
+    <tr><td>"Avgångsbetyg från gymnasieskolan i"</td><td><b>Slutbetyg / gymnasieexamen</b></td><td>Only when it is a merit for a ticked scholarship</td><td>The school</td><td>School name if the text can be read; otherwise checked by hand</td></tr>
+    <tr><td>"Eventuellt släktskap med en donator"</td><td>Documents proving the relation</td><td>Only when claimed</td><td>—</td><td>Always checked by hand</td></tr>
+  </table></div>
+  <h3>Example texts</h3>
+  <div class="scroll"><table class="t">
+    <tr><th>Swedish (form)</th><th>English (form)</th></tr>
+    <tr><td>En kopia av ditt <b>Nationella resultatintyg</b> och ditt <b>Registreringsintyg</b> från Ladok krävs för att verifiera din ansökan. Bifoga dem i din ansökan.</td><td>A copy of your <b>national transcript of records</b> and your <b>registration certificate</b> from Ladok is required to verify your application. Attach them to your application.</td></tr>
+    <tr><td>En kopia av ditt <b>Intyg över förväntat deltagande</b> från Ladok krävs för att verifiera din ansökan. Bifoga det i din ansökan.</td><td>A copy of your <b>certificate of expected participation</b> from Ladok is required to verify your application. Attach it to your application.</td></tr>
+    <tr><td>En kopia av ditt <b>Registerutdrag</b> från Kuratorskonventets medlemssidor krävs för att verifiera din ansökan. Bifoga det i din ansökan.</td><td>A copy of your <b>register extract</b> from Kuratorskonventet's member pages is required to verify your application. Attach it to your application.</td></tr>
+    <tr><td>Om ett stipendium du söker kräver svenskt medborgarskap, födelseort eller boendeort krävs en kopia av ett <b>Personbevis</b> från Skatteverket med ändamål <b>Fondansökan/Stipendium</b> för att verifiera din ansökan. Bifoga det i din ansökan.</td><td>If a scholarship you apply for requires Swedish citizenship, a place of birth or a place of residence, a copy of a <b>personbevis</b> from the Swedish Tax Agency with the purpose <b>Fondansökan/Stipendium</b> is required to verify your application. Attach it to your application.</td></tr>
+  </table></div>
+  <p>Each line is a help text or a small-text row in <code>blanketter.json</code>, edited in the form designer like any other form text. The form's <code>requires</code> list then names the new document kinds (<code>nationellt_resultatintyg</code>, <code>registreringsintyg</code>, <code>forvantat_deltagande</code>, <code>registerutdrag</code>) instead of the single <code>ladok_intyg</code>. The personbevis stays a per-scholarship requirement (ADR 0012). The self-check page then names the exact missing document, for example "Registreringsintyg saknas", instead of a general "Ladok document".</p>
+  <div class="callout warn">Changing the wording of the form is the committee's call. The texts above are a draft. They are applied through the form designer, never by editing <code>blanketter.json</code> by hand.</div>
 </section>
 
 <section class="doc" id="extra"><h2>Extra requirements per scholarship</h2>
@@ -549,6 +575,7 @@ p,li{font-size:15.5px}
     <li><b>Grading scales</b> in <code>blanketter.json</code> + designer list with the five scales (UG, UV, TH, UM, EC), and <code>grades.ts</code> (conversion and totals up to the cut-off).</li>
     <li><b>Study-attempt credits</b>: credits per term in the current programme, progress against its size, the form-totals consistency check, a new <code>information</code> result that never blocks "complete", and review-workbook columns.</li>
     <li><b>Scholarship conditions</b> in the definitions + designer editor (region, school, manual).</li>
+    <li><b>Form texts and document kinds</b>: the committee applies the recommended attachment lines in the form designer; split <code>ladok_intyg</code> into the four new kinds and update the forms' <code>requires</code>.</li>
     <li><b>Self-check texts</b> and new cases in the generated test set (ADR 0014).</li>
     <li><b>Toggle on</b> by default.</li>
     <li><b>Remove the toggle.</b></li>
