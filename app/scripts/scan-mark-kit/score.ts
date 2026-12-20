@@ -2,10 +2,18 @@
 import type { GrayImage, PointPair, ScanPorts } from "../../src/kernel/ports";
 import { cropImage, enlargeImage } from "../../src/kernel/util/image";
 import { inkRatio, INK_THRESHOLD } from "../../src/kernel/import/readFields";
-import { CELL_H, CELL_W, MM, TO_TICK, VARIANTS, markerCorners, qrBox, qrText, tickBoxes } from "./variants";
+import { CELL_H, CELL_W, MM, TO_TICK, VARIANTS, idCell, markerCorners, qrBox, qrText, tickBoxes } from "./variants";
 const S = 3, QR_MARGIN = 6 * MM, QR_PX = 10;
 export interface CellScore { cell: number; code: string; markers: number; straightened: boolean; qr: boolean; ticks: boolean; ok: boolean }
-export async function scorePhoto(scans: ScanPorts, img: GrayImage): Promise<CellScore[]> {
+/** Scores a photo. Sheets 2 and 4 share marker numbers: both are tried and the one whose codes read wins (ties: `preferSheet4`). */
+export async function scorePhoto(scans: ScanPorts, img: GrayImage, preferSheet4 = false): Promise<CellScore[]> {
+  const a = await scoreSheet(scans, img, null);
+  if (a.length === 0 || a[0].cell !== 4) return a;
+  const b = await scoreSheet(scans, img, 3);
+  const hits = (r: CellScore[]) => r.filter((c) => c.qr).length;
+  return hits(b) > hits(a) || (hits(b) === hits(a) && preferSheet4) ? b : a;
+}
+async function scoreSheet(scans: ScanPorts, img: GrayImage, forceSheet: number | null): Promise<CellScore[]> {
   const det = await scans.rectifier.detectMarkers(img, "DICT_4X4_50");
   const byCell = new Map<number, Map<number, [number, number][]>>();
   for (const d of det) {
@@ -14,11 +22,12 @@ export async function scorePhoto(scans: ScanPorts, img: GrayImage): Promise<Cell
     if (!byCell.has(cell)) byCell.set(cell, new Map());
     byCell.get(cell)!.set(d.id % 4, d.corners);
   }
-  const sheet = Math.floor(([...byCell.keys()][0] ?? 0) / 4);
+  if (byCell.size === 0) return [];
+  const sheet = forceSheet ?? Math.floor([...byCell.keys()][0] / 4);
   const out: CellScore[] = [];
   for (let cell = sheet * 4; cell < sheet * 4 + 4; cell++) {
     const v = VARIANTS[cell];
-    const found = byCell.get(cell) ?? new Map();
+    const found = byCell.get(idCell(cell)) ?? new Map();
     const res: CellScore = { cell, code: v.code, markers: found.size, straightened: false, qr: false, ticks: false, ok: false };
     out.push(res);
     if (found.size < 2) continue;

@@ -2,7 +2,7 @@
 export const MM = 72 / 25.4;
 export const CELL_W = 105 * MM, CELL_H = 148.5 * MM; // A4 split in 2x2
 export const INSET = 6 * MM;
-export interface Variant { code: string; mk: number; mkInk: number; qk: number; qrInk: number; note: string; logoInk?: number; quiet?: number }
+export interface Variant { code: string; mk: number; mkInk: number; qk: number; qrInk: number; note: string; logoInk?: number; quiet?: number; sym?: "dm" }
 // sheet 1 = cells 0-3, sheet 2 = cells 4-7 (top-left, top-right, bottom-left, bottom-right)
 export const VARIANTS: Variant[] = [
   { code: "A", mk: 8, mkInk: 0, qk: 8, qrInk: 0, note: "today" },
@@ -18,10 +18,20 @@ export const VARIANTS: Variant[] = [
   { code: "J", mk: 6, mkInk: 120, qk: 8, qrInk: 0, note: "dark logo, white margin", logoInk: 140, quiet: 2 },
   { code: "K", mk: 6, mkInk: 120, qk: 8, qrInk: 0, note: "faint logo, no margin", logoInk: 210, quiet: 0 },
   { code: "L", mk: 8, mkInk: 0, qk: 8, qrInk: 0, note: "today's markers, dark logo, white margin", logoInk: 140, quiet: 2 },
+  // sheet 4 (printed as "ark 5"): Data Matrix instead of QR. The marker family has only 50 numbers, so these cells
+  // reuse the marker numbers of sheet 2 (E-H, same 6 mm markers); the reader tells them apart by the code it reads.
+  { code: "M", mk: 6, mkInk: 120, qk: 6, qrInk: 0, note: "Data Matrix 6 mm", sym: "dm" },
+  { code: "N", mk: 6, mkInk: 120, qk: 5, qrInk: 0, note: "Data Matrix 5 mm", sym: "dm" },
+  { code: "O", mk: 6, mkInk: 120, qk: 4.5, qrInk: 0, note: "Data Matrix 4.5 mm", sym: "dm" },
+  { code: "P", mk: 6, mkInk: 120, qk: 8, qrInk: 0, note: "QR 8 mm (control, same as B)" },
 ];
+/** Printed sheet number (1-based) of a sheet index; the Data Matrix sheet is printed as 5 because page 4 of the print pack is taken. */
+export const sheetLabel = (sheet: number) => (sheet === 3 ? 5 : sheet + 1);
+/** Cells whose marker numbers are reused. */
+export const idCell = (cell: number) => (cell >= 12 ? cell - 8 : cell);
 export const SHEETS = Math.ceil(VARIANTS.length / 4);
 export const CORNERS = ["tl", "tr", "br", "bl"] as const;
-export const markerId = (cell: number, c: number) => cell * 4 + c;
+export const markerId = (cell: number, c: number) => idCell(cell) * 4 + c;
 /** Marker box (x, y bottom-left, size) in cell points, y-up. */
 export function markerBox(v: Variant, c: number) {
   const s = v.mk * MM, i = INSET;
@@ -36,7 +46,7 @@ export function qrBox(v: Variant) {
   const s = v.qk * MM;
   return { x: (CELL_W - s) / 2, y: CELL_H - INSET - s, size: s };
 }
-export const qrText = (cell: number) => `GH:7E57${String(cell).padStart(2, "0")}:${cell + 1}`;
+export const qrText = (cell: number) => (VARIANTS[cell].sym === "dm" ? String(9000000000 + cell) : `GH:7E57${String(cell).padStart(2, "0")}:${cell + 1}`);
 /** Six tick boxes, 2 rows x 3; returns [x0,y0,x1,y1] in cell points y-up. */
 export function tickBoxes(): [number, number, number, number][] {
   const out: [number, number, number, number][] = [];
@@ -48,4 +58,4 @@ export function tickBoxes(): [number, number, number, number][] {
   return out;
 }
 /** Which boxes (0-5) the tester ticks by hand in each cell. */
-export const TO_TICK: number[][] = [[0, 4], [1, 5], [2, 3], [0, 5], [1, 3], [2, 4], [0, 4], [1, 5], [2, 3], [0, 5], [1, 4], [2, 3]];
+export const TO_TICK: number[][] = [[0, 4], [1, 5], [2, 3], [0, 5], [1, 3], [2, 4], [0, 4], [1, 5], [2, 3], [0, 5], [1, 4], [2, 3], [0, 4], [1, 5], [2, 3], [0, 5]];

@@ -5,7 +5,7 @@ import { createNodePorts } from "../../src/composition/node";
 import { loadOpenCvWithRequire } from "../../src/adapters/opencv/nodeLoader";
 import { S, penCross, rng } from "../../test/support/paper";
 import type { GrayImage } from "../../src/kernel/ports";
-import { CELL_H, CELL_W, SHEETS, TO_TICK, tickBoxes } from "./variants";
+import { CELL_H, CELL_W, SHEETS, TO_TICK, sheetLabel, tickBoxes } from "./variants";
 const { cv } = await loadOpenCvWithRequire();
 const { createCanvas, loadImage } = await import("@napi-rs/canvas");
 const ports = await createNodePorts();
@@ -71,7 +71,7 @@ for (let sheet = 0; sheet < SHEETS; sheet++) {
     const cc = createCanvas(p.width, p.height); const cx = cc.getContext("2d"); const dd = cx.createImageData(p.width, p.height);
     for (let i = 0; i < p.pixels.length; i++) dd.data.set([p.pixels[i], p.pixels[i], p.pixels[i], 255], i * 4);
     cx.putImageData(dd, 0, 0);
-    await writeFile(join(OUT, `ark${sheet + 1}-${name}-${seed}.jpg`), await cc.encode("jpeg", 92));
+    await writeFile(join(OUT, `ark${sheetLabel(sheet)}-${name}-${seed}.jpg`), await cc.encode("jpeg", 92));
   }
 }
 process.exit(0);

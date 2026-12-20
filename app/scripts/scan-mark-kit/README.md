@@ -1,8 +1,8 @@
 # Scan-mark test kit (issue #170, proposal only)
 
-Three A4 sheets, each split into four A6 test cells. Every cell has its own four
+Four A4 sheets (printed as ark 1, 2, 3 and 5), each split into four A6 test cells. Every cell has its own four
 corner markers, QR code and six tick boxes, drawn with one marker/QR variant
-(A-L, see `variants.ts`; sheet 3 puts a large made-up logo under the markers). A photo of a whole A4 sheet gives each cell the same
+(A-P, see `variants.ts`; ark 3 puts a large made-up logo under the markers, ark 5 tests Data Matrix codes; it reuses the marker numbers of ark 2, so name its photos `ark5-...`; `ark4-...` photos are skipped). A photo of a whole A4 sheet gives each cell the same
 pixel density as a photo of a real A4 form.
 
 Run from `app/`:

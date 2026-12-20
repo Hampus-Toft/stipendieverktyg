@@ -3,8 +3,20 @@ import PDFDocument from "pdfkit";
 import { createWriteStream } from "node:fs";
 import { ArucoQrMarkerEncoder } from "../../src/adapters/aruco-qrcode/ArucoQrMarkerEncoder";
 import { loadNodeFormFonts } from "../../src/composition/node";
-import { CELL_H, CELL_W, CORNERS, INSET, MM, SHEETS, TO_TICK, VARIANTS, markerBox, markerId, qrBox, qrText, tickBoxes } from "./variants";
+import { CELL_H, CELL_W, CORNERS, INSET, MM, SHEETS, sheetLabel, TO_TICK, VARIANTS, markerBox, markerId, qrBox, qrText, tickBoxes } from "./variants";
 const enc = new ArucoQrMarkerEncoder();
+// Data Matrix codes come from zxing-wasm's writer (zxing-wasm is already a dependency, for reading).
+import { readFile } from "node:fs/promises";
+import { createRequire } from "node:module";
+import { prepareZXingModule } from "zxing-wasm/writer";
+const ww = await readFile(createRequire(import.meta.url).resolve("zxing-wasm/writer/zxing_writer.wasm"));
+const writer: any = await prepareZXingModule({ overrides: { wasmBinary: ww.buffer.slice(ww.byteOffset, ww.byteOffset + ww.byteLength) } as any, fireImmediately: true });
+function dataMatrix(text: string): boolean[][] {
+  const r = writer.writeBarcodeFromText(text, { format: "DataMatrix", options: "forceSquare", scale: 1, rotate: 0, invert: false, addHRT: false, addQuietZones: false });
+  if (r.error) throw new Error(r.error);
+  const { width, height, data } = r.symbol;
+  return Array.from({ length: height }, (_, y) => Array.from({ length: width }, (_, x) => data[y * width + x] < 128));
+}
 const fonts = await loadNodeFormFonts();
 const doc = new PDFDocument({ size: "A4", margin: 0, autoFirstPage: false, info: { Title: "Scan mark test sheets" } });
 doc.pipe(createWriteStream(process.argv[2]));
@@ -62,12 +74,12 @@ for (let sheet = 0; sheet < SHEETS; sheet++) {
     const qb = qrBox(v);
     const qq = (v.quiet ?? 0) * MM + (v.logoInk !== undefined ? 1.5 * MM : 0); // a QR code needs its own white margin over a logo
     if (qq) doc.fillColor("#ffffff").rect(ox + qb.x - qq, Y(qb.y + qb.size) - qq, qb.size + 2 * qq, qb.size + 2 * qq).fill();
-    modules(enc.qrCode(qrText(cell)), ox + qb.x, Y(qb.y + qb.size), qb.size, v.qrInk);
+    modules(v.sym === "dm" ? dataMatrix(qrText(cell)) : enc.qrCode(qrText(cell)), ox + qb.x, Y(qb.y + qb.size), qb.size, v.qrInk);
     // content, kept clear of marks
     const left = ox + 16 * MM, top = oy + INSET + 8 * MM + 6 * MM;
-    doc.fillColor("#000").font("b").fontSize(13).text(`Testruta ${v.code}  (ark ${sheet + 1})`, left, top, { lineBreak: false });
+    doc.fillColor("#000").font("b").fontSize(13).text(`Testruta ${v.code}  (ark ${sheetLabel(sheet)})`, left, top, { lineBreak: false });
     doc.font("r").fontSize(7.5).fillColor("#5A6270")
-      .text(`Markörer ${v.mk} mm ${v.mkInk ? "grå " + v.mkInk : "svart"} · QR ${v.qk} mm ${v.qrInk ? "grå " + v.qrInk : "svart"}`, left, top + 17, { lineBreak: false });
+      .text(`Markörer ${v.mk} mm ${v.mkInk ? "grå " + v.mkInk : "svart"} · ${v.sym === "dm" ? "Data Matrix" : "QR"} ${v.qk} mm ${v.qrInk ? "grå " + v.qrInk : "svart"}`, left, top + 17, { lineBreak: false });
     if (v.logoInk !== undefined) doc.text(`Logga grå ${v.logoInk} under markörerna · vit kant runt markör ${v.quiet} mm`, left, top + 26, { lineBreak: false });
     const fieldY = top + 38;
     for (const [i, lbl] of ["Namn", "Personnummer", "E-post"].entries()) {

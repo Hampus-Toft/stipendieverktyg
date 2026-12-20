@@ -3,7 +3,9 @@ import { readdir, readFile, stat } from "node:fs/promises";
 import { extname, join } from "node:path";
 import { createNodePorts } from "../../src/composition/node";
 import { scorePhoto } from "./score";
+import { kitCodeReader } from "./codeReader";
 const ports = await createNodePorts();
+const scans = { ...ports.scans, qr: await kitCodeReader() };
 const files: string[] = [];
 for (const a of process.argv.slice(2)) {
   if ((await stat(a)).isDirectory()) for (const f of (await readdir(a)).sort()) { if (/\.(jpe?g|png|heic|webp)$/i.test(f)) files.push(join(a, f)); }
@@ -18,10 +20,12 @@ const add = (key: string, c: { markers: number; qr: boolean; ticks: boolean }) =
   sum.set(key, s);
 };
 for (const f of files) {
+  const name = f.split(/[\\/]/).pop()!;
+  if (/^ark4-/i.test(name)) { console.log(`${f}: skipped (page 4 of the print pack is scored by the layout-controls thread)`); continue; }
   const img = await ports.scans.images.decode(new Uint8Array(await readFile(f)), extname(f).toLowerCase());
   if (!img) { console.log(`${f}: could not open (send JPEG or PNG, not HEIC)`); continue; }
-  const cells = await scorePhoto(ports.scans, img);
-  console.log(`${f}: ` + cells.map((c) => `${c.code} ${c.markers >= 2 && c.qr ? "OK" : "FAIL"}(markers ${c.markers}/4${c.qr ? "" : ", no QR"}${c.straightened && !c.ticks ? ", ticks wrong" : ""})`).join("  "));
+  const cells = await scorePhoto(scans, img, /^ark5-/i.test(name));
+  console.log(`${f}: ` + cells.map((c) => `${c.code} ${c.markers >= 2 && c.qr ? "OK" : "FAIL"}(markers ${c.markers}/4${c.qr ? "" : ", no code"}${c.straightened && !c.ticks ? ", ticks wrong" : ""})`).join("  "));
   for (const c of cells) { add(`${c.code}\tall`, c); add(`${c.code}\t${cond(f)}`, c); }
 }
 console.log("\nvariant\tcondition\tidentified (>=2 markers + QR)\t>=2 markers\tticks right");
