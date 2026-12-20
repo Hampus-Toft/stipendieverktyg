@@ -304,15 +304,15 @@ export class FormLayout {
   private drawScanMarks() {
     const encoder = this.markerEncoder!;
     for (const marker of markerPlacements(this.page, PAGE_W, PAGE_H, encoder.maxId)) {
-      this.drawModules(encoder.alignmentMarker(marker.id), marker.x, marker.y, marker.size);
+      this.drawModules(encoder.alignmentMarker(marker.id), marker.x, marker.y, marker.size, Number(process.env.POC_MARK_GREY ?? 0));
       this.markers.push(marker);
     }
     const qr = qrPlacement(PAGE_W, PAGE_H);
-    this.drawModules(encoder.qrCode(qrPayload(this.hash, this.page)), qr.x, qr.y, qr.size);
+    this.drawModules(encoder.qrCode(qrPayload(this.hash, this.page)), qr.x, qr.y, qr.size, Number(process.env.POC_QR_GREY ?? 0));
   }
 
   /** Draw a module matrix as black rectangles, merging horizontal runs. */
-  private drawModules(modules: boolean[][], x: number, y: number, size: number) {
+  private drawModules(modules: boolean[][], x: number, y: number, size: number, ink = 0) {
     const moduleCount = modules.length;
     const cell = size / moduleCount;
     // white backing so nothing underneath can interfere (PoC: plus a quiet zone around it)
@@ -338,7 +338,7 @@ export class FormLayout {
           y: y + size - (rowIndex + 1) * cell,
           width: (column - runStart) * cell,
           height: cell,
-          fill: process.env.POC_MARK_GREY ? { r: Number(process.env.POC_MARK_GREY), g: Number(process.env.POC_MARK_GREY), b: Number(process.env.POC_MARK_GREY) } : BLACK,
+          fill: { r: ink, g: ink, b: ink },
           lineWidth: 0,
         });
       }
